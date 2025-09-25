@@ -1,0 +1,364 @@
+﻿@{
+    ViewBag.Title = "采购确认";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        gridList();
+        $.rangeDate("#txtIDStart", "#txtIDEnd");
+        $.rangeDate("#txtDateStart", "#txtDateEnd");
+        $("#ddlDays").change(function () {
+            $("#gridList").jqGrid('setGridParam', {
+                postData: {
+                    txtIDStart: $("#txtIDStart").val(),
+                    txtIDEnd: $("#txtIDEnd").val(),
+                    txtName: $("#txtName").val(),
+                    txtAnalysis: $("#txtAnalysis").val(),
+                    ddlState: $("#ddlState").val(),
+                    txtDateStart: $("#txtDateStart").val(),
+                    txtDateEnd: $("#txtDateEnd").val(),
+                    txtTitcks: $("#txtTitcks").val(),
+                    ddlDays: $("#ddlDays").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    })
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/PurchaseManage/Purchase/GetSQLList",
+            height: $(window).height() - 150,
+            postData: {
+                txtIDStart: $("#txtIDStart").val(),
+                txtIDEnd: $("#txtIDEnd").val(),
+                txtName: $("#txtName").val(),
+                txtAnalysis: $("#txtAnalysis").val(),
+                ddlState: $("#ddlState").val(),
+                txtDateStart: $("#txtDateStart").val(),
+                txtDateEnd: $("#txtDateEnd").val(),
+                txtTitcks: $("#txtTitcks").val(),
+                ddlDays: $("#ddlDays").val()
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: "序列", name: "ITM", hidden: true },
+                {
+                    label: '单据日期', name: 'OS_DD', width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "厂商简称", name: "SNM", width: 50, align: "left" },
+                { label: '采购单号', name: 'OS_NO', width: 75, align: 'left' },
+                { label: "物料编码", name: "PRD_NO", width: 70, align: "left" },
+                { label: '物料名称', name: 'PRD_NAME', width: 75, align: 'left' },
+                { label: '型号', name: 'NAME_ENG', width: 50, align: 'left' },
+                { label: "规格", name: "SPC", width: 60, align: "left" },
+                { label: "仓位号", name: "REM1", width: 50, align: "left" },
+                {
+                    label: '采购数量', name: 'QTY', width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        return parseFloat(cellvalue).toFixed(4);
+                    }
+                },
+                { label: '单位', name: 'UT', width: 40, align: 'left' },
+                {
+                    label: "单价", name: "UP", width: 50, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                             return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                        
+                   }
+                },
+                {
+                    label: '定价政策', name: 'UPPrice', width: 60, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue!="") {
+                            return parseFloat(cellvalue).toFixed(3);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: '警示', name: 'AlertMessage', width: 40, align: 'left' },
+                { label: '备注', name: 'REM', width: 40, align: 'left' },
+                {
+                    label: "交期", name: "EST_DD", width: 70, align: "left",
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: '期望交期', name: 'hopeDate', width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: '收货仓', name: 'WH', width: 40, align: 'left' },
+                { label: '货架号', name: 'WARE', width: 70, align: 'left' },
+                { label: '分析单号', name: 'BIL_NO', width: 75, align: 'left' },
+                { label: "表面颜色", name: "simpleName", width: 60, align: "left" },
+                { label: '主供应商', name: 'sup1', width: 50, align: 'left' },
+                { label: '厂商反馈信息', name: 'suggest', width: 70, align: 'left', hidden: true }
+            ],
+            loadComplete: function () {
+                var status = $("#ddlState").val();
+                if (status == 2) {
+                    $("#gridList").setGridParam().showCol("suggest");
+                    $("#gridList").setGridParam().showCol("REM1");
+                } else {
+                    $("#gridList").setGridParam().hideCol("suggest");
+                    $("#gridList").setGridParam().hideCol("REM1");
+                }
+            },
+            multiselect: true,
+            rowNum:-1,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    txtIDStart: $("#txtIDStart").val(),
+                    txtIDEnd: $("#txtIDEnd").val(),
+                    txtName: $("#txtName").val(),
+                    txtAnalysis: $("#txtAnalysis").val(),
+                    ddlState: $("#ddlState").val(),
+                    txtDateStart: $("#txtDateStart").val(),
+                    txtDateEnd: $("#txtDateEnd").val(),
+                    txtTitcks: $("#txtTitcks").val(),
+                    ddlDays: $("#ddlDays").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_outgoing() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            var newRow = '{"OS_NO":"' + rowData.OS_NO + '","ITM":"' + rowData.ITM + '","PRD_NO":"' + rowData.PRD_NO + '"}';
+            AllData += newRow; 
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        if (AllData == "") {
+            $.modalAlert("未选择数据");
+            return false;
+        }
+        $.submitForm({
+            url: "/PurchaseManage/Purchase/OutGoing",
+            param: { AllData: AllData },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function btn_execute() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        if (AllData == "") {
+            $.modalAlert("未选择数据");
+            return false;
+        }
+        $.submitForm({
+            url: "/PurchaseManage/Purchase/Execute",
+            param: { AllData: AllData, hopeDays: $("#ddlDays").val(), chkOut: $("#chkOut").is(':checked') },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function ChangePanel() {
+        var status = $("#ddlState").val();
+        if (status != 0) {
+            $(".action-hope").css("display", "none");
+        } else {
+            $(".action-hope").css("display", "inline-block");
+        }
+        if (status == 2) {
+            $("#gridList").setGridParam().showCol("suggest");
+            $("#gridList").setGridParam().showCol("REM1");
+        }
+        $("#gridList").jqGrid('setGridParam', {
+            postData: {
+                txtIDStart: $("#txtIDStart").val(),
+                txtIDEnd: $("#txtIDEnd").val(),
+                txtName: $("#txtName").val(),
+                txtAnalysis: $("#txtAnalysis").val(),
+                ddlState: $("#ddlState").val(),
+                txtDateStart: $("#txtDateStart").val(),
+                txtDateEnd: $("#txtDateEnd").val(),
+                txtTitcks: $("#txtTitcks").val(),
+                ddlDays: $("#ddlDays").val()
+            },
+        }).trigger('reloadGrid');
+    }
+    function btn_export() {
+        var keyValue = ".xls";
+        $.ajax({
+            url: '/PurchaseManage/Purchase/ExportExcel',
+            type: "GET",
+            data: {
+                keyValue:keyValue,
+                txtIDStart: $("#txtIDStart").val(),
+                txtIDEnd: $("#txtIDEnd").val(),
+                txtName: $("#txtName").val(),
+                txtAnalysis: $("#txtAnalysis").val(),
+                ddlState: $("#ddlState").val(),
+                txtDateStart: $("#txtDateStart").val(),
+                txtDateEnd: $("#txtDateEnd").val(),
+                txtTitcks: $("#txtTitcks").val(),
+                ddlDays: $("#ddlDays").val()
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel" style="height:100px;">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>单据日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="txtIDStart" class="form-control" style="width:85px;" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="txtIDEnd" class="form-control" style="width:85px;" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>采购厂商：</label>
+                            <div class="input-group">
+                                <input type="text" id="txtName" class="form-control" style="width:130px;" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>分析单号：</label>
+                            <div class="input-group">
+                                <input type="text" id="txtAnalysis" class="form-control" style="width:130px;" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>状态：</label>
+                            <div class="input-group">
+                                <select id="ddlState" class="form-control" onclick="ChangePanel()">
+                                    <option value="0">未外发</option>
+                                    <option value="1">审核中</option>
+                                    <option value="2">已外发</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                        
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>交　　期：</label>
+                            <div class="input-group">
+                                <input type="text" id="txtDateStart" class="form-control" style="width:85px;" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="txtDateEnd" class="form-control" style="width:85px;" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>采购单号：</label>
+                            <div class="input-group">
+                                <input type="text" id="txtTitcks" class="form-control" style="width:130px;" />
+                            </div>
+                        </div>
+                        <panel class="action-hope">
+                            <div class="form-group">
+                                <label>期望交期提前天数</label>
+                                <div class="input-group">
+                                    <select id="ddlDays" class="form-control">
+                                        <option value="0">0</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                        <option value="10">10</option>
+                                        <option value="15">15</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>是否期望交期提前后立即外发：</label>
+                                <input type="checkbox" id="chkOut" />
+                            </div>
+                            <div class="form-group">
+                                <div class="btn-group">
+                                    <a id="order_execute" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_execute()">执行</a>
+                                </div>
+                            </div>
+                        </panel>
+                        <div class="form-group">
+                             <div class="btn-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+               </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <panel class="action-hope">
+            <div class="btn-group">
+                <a id="order_outgoing" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_outgoing()">外发</a>
+            </div>
+        </panel>
+        <div class="btn-group">
+            <a id="order_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>

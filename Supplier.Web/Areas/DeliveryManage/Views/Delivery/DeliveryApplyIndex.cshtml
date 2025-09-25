@@ -1,0 +1,505 @@
+﻿@{
+    ViewBag.Title = "DeliveryApplyIndex";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<style>
+    .theme-blue-gradient .btn-primary:disabled {
+        background: #808080;
+    }
+</style>
+<script>
+    var isSupplier;
+    $(function () {
+        WhetherSupplier();
+        gridList();
+        $.rangeDate("#startDate", "#endDate");
+    })
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/DeliveryManage/Delivery/GetSendGoodsApplyFor",
+            height: $(window).height() - 178,
+            postData: {
+                sendGoodsNo: $("#sendGoodsNo").val(),
+                orderId: $("#orderId").val(),
+                prdNo: $("#prdNo").val(),
+                orderId: $("#orderId").val(),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                sign: $("#sign").val(),
+                supplier: $("#supplier").val()
+            },
+            colModel: [
+                { label: "主键", name: "ID", hidden: true, key: true },
+                { label: "EST_ITM1", name: "EST_ITM1", hidden: true },
+                { label: "EST_ITM", name: "EST_ITM", hidden: true },
+                { label: "PROMPT_SIGN", name: "PROMPT_SIGN", hidden: true },
+                { label: "STORE_NO", name: "STORE_NO", hidden: true },
+                { label: "OS_NO", name: "OS_NO", hidden: true },
+                {
+                    label: "送货日期", name: "CS_SH_DD", width: 66, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: '厂商简称', name: 'CUS', width: 55, align: 'left' },
+                { label: "厂商代号", name: "CUS_NO", width: 50, align: "left" },
+                { label: '送货单号', name: 'CS_SH_NO', width: 80, align: 'left' },
+                { label: "采购单号", name: "OS_NO1", width: 80, align: "left" },
+                { label: '物料编码', name: 'PRD_NO', width: 90, align: 'left' },
+                { label: '物料名称', name: 'NAME', width: 80, align: 'left' },
+                { label: '规格', name: 'SPC', width: 90, align: 'left' },
+                {
+                    label: '预交日期', name: 'HOPE_DD', width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: '实际日期', name: 'EST_DD', width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: '收货仓', name: 'WH', width: 40, align: 'left' },
+                { label: '货架号', name: 'WARE', width: 90, align: 'left' },
+                {
+                    label: "订单数量", name: "QTY", width: 50, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                { label: "单位", name: "UT", width: 40, align: "left" },
+                {
+                    label: "副数量", name: "QTY1", width: 50, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                { label: "副单位", name: "UT1", width: 40, align: "left" },
+                {
+                    label: '已送数量', name: 'QTY_RK', width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(3);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '预送数量', name: 'QTY_REDAY', width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(3);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '实收数量', name: 'QTY_REDAY1', width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(3);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: '箱数', name: 'CARTON', width: 30, align: 'left' },
+                { label: '送检区', name: 'MAT_POSITION', width: 40, align: 'left' },
+                { label: '订单备注', name: 'REM', width: 60, align: 'left' },
+                { label: '厂商备注', name: 'CS_REM', width: 60, align: 'left' },
+                {
+                    label: '送货状态', name: 'QTY_ID', width: 60, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        var text;
+                        switch (parseInt(cellvalue)) {
+                            case 1:
+                                text = "未提交";
+                                break;
+                            case 2:
+                                text = "已提交";
+                                break;
+                            case 3:
+                                text = "已收货";
+                                break;
+                            case 4:
+                                text = "已废弃";
+                                break;
+                            case 5:
+                                text = "已拒收";
+                                break;
+                            default:
+                                text = cellvalue;
+                                break;
+                        }
+                        return text;
+                    }
+                },
+                {
+                    label: '超缴状态', name: 'OUTSTRIP_QTY', width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        var text;
+                        switch (parseInt(cellvalue)) {
+                            case 1:
+                                text = "未超缴";
+                                break;
+                            default:
+                                text = "已超缴";
+                                break;
+                        }
+                        return text;
+                    }
+                },
+                { label: '雄义备注', name: 'XY_REM', width: 60, align: 'left' },
+                {
+                    label: '雄义审核', name: 'TEST_ID', width: 45, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        var text;
+                        switch (cellvalue) {
+                            case "N":
+                                text = "不同意";
+                                break;
+                            case "Y":
+                                text = "同意";
+                                break;
+                            default:
+                                text = "审核中";
+                                break;
+                        }
+                        return text;
+                    }
+                },
+                { label: 'SEND_QTY', name: 'SEND_QTY', hidden:true }
+            ],
+            gridComplete: function () {
+                if (isSupplier) {
+                            $gridList.setGridParam().hideCol("CUS").hideCol("CUS_NO")
+                                .hideCol("EST_DD").hideCol("QTY1").hideCol("UT1")
+                                .hideCol("QTY_REDAY1").hideCol("MAT_POSITION").trigger("reloadGrid");
+                }
+
+            },
+            ondblClickRow: function (row) {
+                var rowData = $gridList.jqGrid('getRowData', row);
+                if (!isSupplier) {
+                    if ($("input[name='choice']:checked").val() == "N") {
+                        btn_edit(rowData);
+                    } else {
+                        btn_edit1(rowData);
+                    }
+                } else {
+                    if ($("#sign").val()=="1")
+                    {
+                        btn_edit2(rowData);
+                    }
+                }
+                
+            },
+            pager: "#gridPager",
+            multiselect: true,
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    sendGoodsNo: $("#sendGoodsNo").val(),
+                    orderId: $("#orderId").val(),
+                    prdNo: $("#prdNo").val(),
+                    orderId: $("#orderId").val(),
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    sign: $("#sign").val(),
+                    supplier: $("#supplier").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_edit(rowData) {
+        var queryParts = []; 
+        $.each(rowData, function (key, value) {
+            var cleanValue = String(value).replace(/["']/g, '');
+            queryParts.push(key + "=" + encodeURIComponent(cleanValue));
+        });
+        var query = queryParts.join("&");
+        $.modalOpen({
+            id: "Form",
+            title: "修改送货数量",
+            url: "/DeliveryManage/Delivery/EditForm?" + query + "&&isSupplier=" + isSupplier,
+            width: "600px",
+            height: "450px",
+            callBack: function (iframeId) {
+                top.frames[iframeId].submitForm();
+            }
+        });
+    }
+    function btn_edit1(rowData) {
+        var queryParts = [];
+        $.each(rowData, function (key, value) {
+            var cleanValue = String(value).replace(/["']/g, '');
+            queryParts.push(key + "=" + encodeURIComponent(cleanValue));
+        });
+        var query = queryParts.join("&");
+        $.modalOpen({
+            id: "Form",
+            title: "修改订单",
+            url: "/DeliveryManage/Delivery/EditOrderForm?" + query,
+            width: "700px",
+            height: "450px",
+            callBack: function (iframeId) {
+                top.frames[iframeId].submitForm();
+            }
+        });
+    }
+    function btn_edit2(rowData) {
+        var queryParts = [];
+        $.each(rowData, function (key, value) {
+            var cleanValue = String(value).replace(/["']/g, '');
+            queryParts.push(key + "=" + encodeURIComponent(cleanValue));
+        });
+        var query = queryParts.join("&");
+        $.modalOpen({
+            id: "Form",
+            title: "修改",
+            url: "/DeliveryManage/Delivery/SupplierEditForm?" + query,
+            width: "700px",
+            height: "450px",
+            callBack: function (iframeId) {
+                top.frames[iframeId].submitForm();
+            }
+        });
+    }
+    function btn_delete(){
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+        var keyValue = ids.join(",");
+        $.deleteForm({
+            url: "/DeliveryManage/Delivery/Delete",
+            param: { keyValue: keyValue },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function WhetherSupplier() {
+        $.ajax({
+            url: '/DeliveryManage/Delivery/WhetherSupplier',
+            type: 'GET',
+            async: false,
+            dataType: 'json',
+            success: function (data) {
+                isSupplier = data;
+                if (!isSupplier) {
+                    $("#sign option[value='1']").remove();
+                } else {
+                    $("#choose").remove();
+                }
+            },
+            error: function () {
+
+            }
+        });
+    }
+    function ChangePanel() {
+        var sign = $("#sign").val();
+        $(".visible").children(0).attr("disabled", true);
+        switch (parseInt(sign))
+        {
+            case 1:
+                $(".visible").children(0).removeAttr("disabled");
+                break;
+            case 2:
+                $(".warehouse").children(0).removeAttr("disabled");
+                $(".refuse").children(0).removeAttr("disabled");
+                break;
+            case 4:
+                $(".del").children(0).removeAttr("disabled");
+                break;
+        }
+    }
+    function btn_sumbit() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.submitForm({
+            url: "/DeliveryManage/Delivery/Sumbit",
+            param: { AllData: AllData },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function btn_refuse() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+        //var AllData = "[";
+        //for (var i = 0; i < ids.length; i++) {
+        //    var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+        //    AllData += JSON.stringify(rowData);
+        //    if (i != ids.length - 1) {
+        //        AllData += ",";
+        //    }
+        //}
+        //AllData += "]";
+        $.submitForm({
+            url: "/DeliveryManage/Delivery/Refuse",
+            param: { keyValue: ids.join(",") },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function btn_warehousing() {
+        var val = window.prompt("是否检验？检验输入T,免检输入F", "T");
+        if (val == "F" || val == "T") {
+            $("#hfIsNotCheck").val(val);
+        } else {
+            alert("只允许输入F或者T");
+            return false;
+        }
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.submitForm({
+            url: "/DeliveryManage/Delivery/ADDERP",
+            param: { AllData: AllData ,hfIsNotCheck:$("#hfIsNotCheck").val() },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    //function btn_add() {
+    //    $.modalOpen({
+    //        id: "Form",
+    //        title: "增加",
+    //        url: "/DeliveryManage/Delivery/Form",
+    //        width: "400px",
+    //        height: "450px",
+    //        callBack: function (iframeId) {
+    //            top.frames[iframeId].submitForm();
+    //        }
+    //    });
+    //}
+</script>
+<div class="topPanel" style="height:100px;">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>送货单号：</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="sendGoodsNo" placeholder="请输入送货单号" style="width:120px;" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>采购单号：</label>
+                            <div class="input-group">
+                                <input type="text" id="orderId" class="form-control" style="width:120px;"/>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>送货状态：</label>
+                            <div class="input-group">
+                                <select id="sign" class="form-control" onclick="ChangePanel()">
+                                    <option value="1">未提交</option>
+                                    <option value="2">已提交</option>
+                                    <option value="3">已收货</option>
+                                    <option value="5">已拒收</option>
+                                    <option value="4">已废弃</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group" id="choose">
+                            <label>选择：</label>
+                            <div class="input-group">
+                                <input name="choice" type="radio" value="Y" />是
+                                <input name="choice" type="radio" value="N" checked="checked" />否
+                            </div>
+                        </div>
+                    </form>
+
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>预交日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control"  style="width:100px;"/>
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" style="width:100px;" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>物料编码：</label>
+                            <div class="input-group">
+                                <input type="text" id="prdNo" class="form-control" style="width:100px;"/>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>厂商代号：</label>
+                            <div class="input-group">
+                                <input type="text" id="supplier" class="form-control" style="width:100px;"/>
+                                <input type="hidden" id="hfIsNotCheck" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group visible">
+            <a id="order_sumbit" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_sumbit()">提交</a>
+        </div>
+        <div class="btn-group visible del">
+            <a id="order_del" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_delete()">删除</a>
+        </div>
+        <div class="btn-group visible refuse">
+            <a id="order_refuse" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_refuse()">拒收</a>
+        </div>
+        <div class="btn-group visible warehouse">
+            <a id="order_warehousing" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_warehousing()">入库</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>

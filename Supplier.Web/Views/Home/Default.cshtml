@@ -1,0 +1,524 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title></title>
+    <link href="~/Content/css/framework-font.css" rel="stylesheet" />
+    <link href="~/Content/css/framework-ui.css" rel="stylesheet" />
+    <script src="~/Content/js/jquery/jquery-2.1.1.min.js"></script>
+    <link href="~/Content/css/framework-theme.css" rel="stylesheet" />
+    <link href="~/Content/js/bootstrap/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/css/framework-theme.css" rel="stylesheet" />
+    <script src="~/Content/js/charts/Chart.js"></script>
+    <script>
+        var role = 0;
+        $(function () {
+            $('#newtab').on('click', top.$.ZFinetab.addTab);
+            $(".rows").css('display','none');
+            checkUserRole();
+            switch (role){
+                case 1:
+                    $(".order").css('display', 'block');
+                    initOrderIndex();
+                    break;
+                case 2:
+                    $(".supplier").css('display', 'block');
+                    initSupplierIndex();
+                    break;
+                case 3:
+                    $(".finance").css('display', 'block');
+                    initReconcileIndex();
+                    break;
+                default:
+                    break;
+            }
+        });
+        function checkUserRole()
+        {
+            $.ajax({
+                url: '/Home/CheckUserRole',
+                type: 'GET',
+                async: false,
+                success: function (data) {
+                    role = data;
+                },
+                error: function () { }
+            });
+        }
+        function initSupplierIndex()
+        {
+            $.ajax({
+                url: '/Home/GetSupplierList',
+                type: 'GET',
+                dataType: 'JSON',
+                success: function (data) {
+                    $("#unconfirmedCount").html(data.unconfirmedCount);
+                    $("#changesCount").html(data.changesCount);
+                    $("#regretCount").html(data.regretCount);
+                    $("#deliverGoodsCount").html(data.deliverGoodsCount);
+                    $("#returnOfGoodsCount").html(data.returnOfGoodsCount);
+                    $("#todayReconcileCount").html(data.todayReconcileCount);
+                },
+                error: function () { }
+            });
+        }
+        function initOrderIndex() {
+            $.ajax({
+                url: '/Home/GetOrderList',
+                type: 'GET',
+                dataType: 'JSON',
+                success: function (data) {
+                    $("#outCount").html(data.outCount);
+                    $("#noAffirmCount").html(data.noAffirmCount);
+                    $("#handlePriceCount").html(data.handlePriceCount);
+                    $("#fiveDaysCount").html(data.fiveDaysCount);
+                    $("#hopeDeliveryNotCaseCount").html(data.hopeDeliveryNotCaseCount);
+                    $("#pass48HoursCount").html(data.pass48HoursCount);
+                    $("#returnTodayCount").html(data.returnTodayCount);
+                    $("#todayChangeCount").html(data.todayChangeCount);
+                    $("#pass95OrdersCount").html(data.pass95OrdersCount);
+                },
+                error: function () { }
+            });
+        }
+        function initReconcileIndex() {
+            $.ajax({
+                url: '/Home/GeReconcileList',
+                type: 'GET',
+                dataType: 'JSON',
+                success: function (data) {
+                    $("#notReconcileCount").html(data.notReconcileCount);
+                },
+                error: function () { }
+            });
+        }
+        function GoToPage(keyValue) {
+            var menuName;
+            switch (keyValue) {
+                case 'unconfirmedCount':
+                    menuName = "订单确认";
+                    break;
+                case 'regretCount':
+                    menuName = "订单反确认";
+                    break;
+                case 'changesCount':
+                    menuName = "订单明细表";
+                    $("#newtab").attr("data-id", newGuid());
+                    $("#newtab").html("订单明细表");
+                    $("#newtab").attr("href", "/PurchaseManage/Order/BuyInfoChangeIndex");
+                    $("#newtab").click();
+                    break;
+                case 'returnOfGoodsCount':
+                    menuName = "退货量";
+                    $("#newtab").attr("data-id", newGuid());
+                    $("#newtab").html("退货详细信息表");
+                    $("#newtab").attr("href", "/PurchaseManage/Order/ReturnGoodsIndex");
+                    $("#newtab").click();
+                    break;
+                case 'todayReconcileCount':
+                    menuName = "对账确认";
+                    break;
+                case 'deliverGoodsCount':
+                    menuName = "今天需送货明细表";
+                    $("#newtab").attr("data-id", newGuid());
+                    $("#newtab").html("今天需送货明细表");
+                    $("#newtab").attr("href", "/PurchaseManage/Order/GoodsInfoCountIndex");
+                    $("#newtab").click();
+                    break;
+                case 'outCount':
+                    menuName = "采购确认";
+                    break;
+                case 'noAffirmCount':
+                    menuName = "当前厂商未确认明细表";
+                    $("#newtab").attr("data-id", newGuid());
+                    $("#newtab").html("当前厂商未确认明细表");
+                    $("#newtab").attr("href", "/PurchaseManage/Order/NotAffirmIndex");
+                    $("#newtab").click();
+                    break;
+                case 'handlePriceCount':
+                    menuName = "当前需处理单价明细表";
+                    $("#newtab").attr("data-id", newGuid());
+                    $("#newtab").html("当前需处理单价明细表");
+                    $("#newtab").attr("href", "/PurchaseManage/Order/NowPriceDetailsIndex");
+                    $("#newtab").click();
+                    break;
+                case 'fiveDaysCount':
+                    menuName = "未来5天需交货";
+                    $("#newtab").attr("data-id", newGuid());
+                    $("#newtab").html("未来5天需要交货明细表");
+                    $("#newtab").attr("href", "/PurchaseManage/Order/NextFiveDaysIndex");
+                    $("#newtab").click();
+                    break;
+                case 'hopeDeliveryNotCaseCount':
+                    menuName = "期望交期已过期未结案订单";
+                    $("#newtab").attr("data-id", newGuid());
+                    $("#newtab").html("期望交期已过期未结案订单");
+                    $("#newtab").attr("href", "/PurchaseManage/Order/HopeDateIndex");
+                    $("#newtab").click();
+                    break;
+                case 'pass48HoursCount':
+                    menuName = "期望交期已过期未结案明细表";
+                    $("#newtab").attr("data-id", newGuid());
+                    $("#newtab").html("已超48小时未转单进货检验单明细表");
+                    $("#newtab").attr("href", "/PurchaseManage/Order/Pass48HoursIndex");
+                    $("#newtab").click();
+                    break;
+                case 'returnTodayCount':
+                    menuName = "今天退货明细表";
+                    $("#newtab").attr("data-id", newGuid());
+                    $("#newtab").html("今天退货明细表");
+                    $("#newtab").attr("href", "/PurchaseManage/Order/ReturnGoodsIndex");
+                    $("#newtab").click();
+                    break;
+                case 'todayChangeCount':
+                    menuName = "今日订单变更";
+                    $("#newtab").attr("data-id", newGuid());
+                    $("#newtab").html("今日订单变更明细表");
+                    $("#newtab").attr("href", "/PurchaseManage/Order/BuyInfoChangeIndex");
+                    $("#newtab").click();
+                    break;
+                case 'pass95OrdersCount':
+                    menuName = "已交数量超过95%的未结案订单明细表";
+                    $("#newtab").attr("data-id", newGuid());
+                    $("#newtab").html("已交数量超过95%的未结案订单明细表");
+                    $("#newtab").attr("href", "/PurchaseManage/Order/Pass95NotCaseIndex");
+                    $("#newtab").click();
+                    break;
+                case 'notReconcileCount':
+                    menuName = "财务对账";
+                    break;
+            }
+            var Items = top.$("#sidebar-nav .submenu .menuItem");
+            for (var i = 0; i < Items.length; i++) {
+                if (Items.eq(i).text() == menuName) {
+                    Items.eq(i).click();
+                }
+            }
+        }
+        function newGuid() {
+            var guid = "";
+            for (var i = 1; i <= 32; i++) {
+                var n = Math.floor(Math.random() * 16.0).toString(16);
+                guid += n;
+                if ((i == 8) || (i == 12) || (i == 16) || (i == 20))
+                    guid += "-";
+            }
+            return guid;
+        }
+    </script>
+</head>
+<body>
+    <div id="areascontent">
+        <div id="" class="rows supplier" style="margin-bottom: 1%; overflow: hidden; padding-left: 1px;">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <i class="fa fa-line-chart fa-lg" style="padding-right: 5px;"></i>供应商实时数据
+                    <div style="float: right; position: relative; top: -4px; right: 0px;">
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="dashboard-stats" onclick="GoToPage('unconfirmedCount')">
+                        <div class="dashboard-stats-item" style="background-color: #fc8675;">
+                            <h2 class="m-top-none" id="unconfirmedCount"></h2>
+                            <h5>未确认订单</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-user fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stats" onclick="GoToPage('regretCount')">
+                        <div class="dashboard-stats-item" style="background-color: #6bafbd;">
+                            <h2 class="m-top-none" id="regretCount"></h2>
+                            <h5>可反确认订单</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-hdd-o fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stats" onclick="GoToPage('changesCount')">
+                        <div class="dashboard-stats-item" style="background-color: #f3ce85;">
+                            <h2 class="m-top-none" id="changesCount"></h2>
+                            <h5>今日订单变更</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-shopping-cart fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div id="" class="rows supplier" style="margin-bottom: 1%; overflow: hidden; padding-left: 1px;">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <i class="fa fa-line-chart fa-lg" style="padding-right: 5px;"></i>供应商实时数据
+                    <div style="float: right; position: relative; top: -4px; right: 0px;">
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="dashboard-stats" onclick="GoToPage('returnOfGoodsCount')">
+                        <div class="dashboard-stats-item" style="background-color: #949FB1;">
+                            <h2 class="m-top-none" id="returnOfGoodsCount"></h2>
+                            <h5>退货量</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-gavel fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stats" onclick="GoToPage('todayReconcileCount')">
+                        <div class="dashboard-stats-item" style="background-color: #65cea7; ">
+                            <h2 class="m-top-none" id="todayReconcileCount"></h2>
+                            <h5>需确认对账单</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-truck fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stats" onclick="GoToPage('deliverGoodsCount')">
+                        <div class="dashboard-stats-item" style="background-color: #65cea7;">
+                            <h2 class="m-top-none" id="deliverGoodsCount"></h2>
+                            <h5>今日需送货</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-truck fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="" class="rows order" style="margin-bottom: 1%; overflow: hidden; padding-left: 1px;">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <i class="fa fa-line-chart fa-lg" style="padding-right: 5px;"></i>订单信息
+                    <div style="float: right; position: relative; top: -4px; right: 0px;">
+
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="dashboard-stats" onclick="GoToPage('outCount')">
+                        <div class="dashboard-stats-item" style="background-color: #fc8675;">
+                            <h2 class="m-top-none" id="outCount"></h2>
+                            <h5>未外发订单</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-user fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stats" onclick="GoToPage('noAffirmCount')">
+                        <div class="dashboard-stats-item" style="background-color: #6bafbd;">
+                            <h2 class="m-top-none" id="noAffirmCount"></h2>
+                            <h5>未确认订单</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-hdd-o fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stats" onclick="GoToPage('handlePriceCount')">
+                        <div class="dashboard-stats-item" style="background-color: #f3ce85;">
+                            <h2 class="m-top-none" id="handlePriceCount"></h2>
+                            <h5>需处理单价</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-shopping-cart fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stats" onclick="GoToPage('fiveDaysCount')">
+                        <div class="dashboard-stats-item" style="background-color: #949FB1;">
+                            <h2 class="m-top-none" id="fiveDaysCount"></h2>
+                            <h5>未来5天需交货</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-gavel fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stats" onclick="GoToPage('hopeDeliveryNotCaseCount')">
+                        <div class="dashboard-stats-item" style="background-color: #65cea7; margin-right: 0px;">
+                            <h2 class="m-top-none" id="hopeDeliveryNotCaseCount"></h2>
+                            <h5>期望交期已过期未结案订单</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-truck fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="" class="rows order" style="margin-bottom: 1%; overflow: hidden; padding-left: 1px;">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <i class="fa fa-line-chart fa-lg" style="padding-right: 5px;"></i>订单信息
+                    <div style="float: right; position: relative; top: -4px; right: 0px;">
+
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="dashboard-stats" onclick="GoToPage('pass48HoursCount')">
+                        <div class="dashboard-stats-item" style="background-color: #fc8675;">
+                            <h2 class="m-top-none" id="pass48HoursCount"></h2>
+                            <h5>超48时未转单进货检验</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-user fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stats" onclick="GoToPage('returnTodayCount')">
+                        <div class="dashboard-stats-item" style="background-color: #6bafbd;">
+                            <h2 class="m-top-none" id="returnTodayCount"></h2>
+                            <h5>今日退货</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-hdd-o fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stats" onclick="GoToPage('todayChangeCount')">
+                        <div class="dashboard-stats-item" style="background-color: #f3ce85;">
+                            <h2 class="m-top-none" id="todayChangeCount"></h2>
+                            <h5>今日订单变更</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-shopping-cart fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stats" onclick="GoToPage('pass95OrdersCount')">
+                        <div class="dashboard-stats-item" style="background-color: #949FB1;">
+                            <h2 class="m-top-none" id="pass95OrdersCount"></h2>
+                            <h5>超过95%未结案</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-gavel fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="" class="rows finance" style="margin-bottom: 1%; overflow: hidden; padding-left: 1px;">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <i class="fa fa-line-chart fa-lg" style="padding-right: 5px;"></i>对账信息
+                    <div style="float: right; position: relative; top: -4px; right: 0px;">
+
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="dashboard-stats" onclick="GoToPage('notReconcileCount')">
+                        <div class="dashboard-stats-item" style="background-color: #fc8675;">
+                            <h2 class="m-top-none" id="notReconcileCount"></h2>
+                            <h5>需对账量</h5>
+                            <div class="stat-icon">
+                                <i class="fa fa-user fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a id="newtab" class="menuItem" style="display:none" data-id="" href="" data-index="3"></a>
+    </div>
+    <style>
+        #copyrightcontent {
+            height: 30px;
+            line-height: 29px;
+            overflow: hidden;
+            position: absolute;
+            top: 100%;
+            margin-top: -30px;
+            width: 100%;
+            background-color: #fff;
+            bPurchase: 1px solid #e6e6e6;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .dashboard-stats {
+            float: left;
+            width: 20%;
+        }
+
+        .dashboard-stats-item {
+            position: relative;
+            overflow: hidden;
+            color: #fff;
+            cursor: pointer;
+            height: 105px;
+            margin-right: 25px;
+            margin-bottom: 10px;
+            padding: 20px 20px;
+        }
+
+            .dashboard-stats-item .m-top-none {
+                margin-top: 2px;
+            }
+
+            .dashboard-stats-item h2 {
+                font-size: 35px;
+                font-family: inherit;
+                line-height: 1.1;
+                font-weight: 500;
+            }
+
+            .dashboard-stats-item h5 {
+                font-size: 14px;
+                font-family: inherit;
+                margin-top: 3px;
+                line-height: 1.1;
+            }
+
+
+            .dashboard-stats-item .stat-icon {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                font-size: 30px;
+                opacity: .3;
+            }
+
+        .dashboard-stats i.fa.stats-icon {
+            width: 50px;
+            padding: 20px;
+            font-size: 50px;
+            text-align: center;
+            color: #fff;
+            height: 50px;
+            bPurchase-radius: 10px;
+        }
+
+        .panel-default {
+            bPurchase: none;
+            bPurchase-radius: 0px;
+            margin-bottom: 0px;
+            box-shadow: none;
+            -webkit-box-shadow: none;
+        }
+
+            .panel-default > .panel-heading {
+                color: #777;
+                background-color: #fff;
+                bPurchase-color: #e6e6e6;
+                padding: 10px 10px;
+            }
+
+            .panel-default > .panel-body {
+                padding: 10px;
+                padding-bottom: 0px;
+            }
+
+                .panel-default > .panel-body ul {
+                    overflow: hidden;
+                    padding: 0;
+                    margin:0px;margin-top: -5px;
+                }
+
+                    .panel-default > .panel-body ul li {
+                        line-height: 27px;
+                        list-style-type: none;
+                        white-space: nowrap;
+                        text-overflow: ellipsis;
+                    }
+
+                        .panel-default > .panel-body ul li .time {
+                            color: #a1a1a1;
+                            float: right;
+                            padding-right: 5px;
+                        }
+    </style>
+</body>
+</html>

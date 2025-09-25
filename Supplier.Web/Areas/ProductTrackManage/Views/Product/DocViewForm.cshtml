@@ -1,0 +1,71 @@
+﻿
+@{
+    ViewBag.Title = "DocViewForm";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script src="~/Content/js/docx-preview/node_modules/jszip/dist/jszip.js"></script>
+<script src="~/Content/js/docx-preview/node_modules/docx-preview/dist/docx-preview.js"></script>
+<script>
+    var keyValue = $.request("keyValue");
+    $(function () {
+        initForm();
+    });
+    function initForm() {
+        $.ajax({
+            url: '/ProductTrackManage/Product/GetBaseProductForm?keyValue=' + keyValue,
+            type: 'GET',
+            dataType: 'JSON',
+            success: function (data) {
+                if (data != null && data[0].ANNEX != null) {
+                    var items = data[0].ANNEX.split(",");
+                    let opts = "";
+                    for (var i = 0; i < items.length; i++) {
+                        opts += "<option value='" + items[i] +"'>" + items[i] +"</option>";
+                    }
+                    $("#fileList").html(opts);
+                    btn_download(items[0]);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.log("请求出错: " + status + ", 错误信息: " + error);
+            }
+        });
+    }
+    function btn_download(fileName) {
+        fileName = fileName == null ? $("#fileList").val() : fileName;
+        var params = { keyValue: keyValue, fileName: fileName };
+        const baseUrl = '/ProductTrackManage/Product/DownloadProductAnnex';
+        const queryString = Object.keys(params).map(key => `${key}=${encodeURIComponent(params[key])}`).join('&');
+        const urlWithParams = `${baseUrl}?${queryString}`;
+        const xhr = new XMLHttpRequest();
+        xhr.open('post', urlWithParams, true);
+        xhr.responseType = 'blob';
+        xhr.onprogress = function (e) {
+            if (e.lengthComputable) {
+                var percentComplete = (e.loaded / e.total) * 100;
+                console.log('下载进度：' + percentComplete + '%');
+            }
+        };
+        xhr.onload = function () {
+            if (this.status === 200) {
+                const blob = xhr.response;
+                const fileType = blob.type;
+                const file = new File([blob], fileName, { type: fileType });
+                docx.renderAsync(file, document.getElementById("container"))
+                    .then(x => console.log("docx: finished"));
+            }
+        };
+        xhr.onerror = function () {
+            console.log("下载出现错误，请检查网络或文件是否存在");
+        };
+        //xhr.onreadystatechange = function () {
+        //    if (xhr.readyState === 4 && xhr.status === 200) {
+                
+        //    }
+        //};
+        xhr.send();
+    }
+
+</script>
+<select id="fileList" class="form-control" onchange="btn_download()"></select>
+<div id="container"></div>

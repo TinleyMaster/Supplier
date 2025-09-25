@@ -1,0 +1,246 @@
+﻿@{
+    ViewBag.Title = "供应商对账查询";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script src="~/Content/js/indextab.js"></script>
+<script>
+    $(function () {
+       $('#newtab').on('click', top.$.ZFinetab.addTab);
+       gridList();
+    });
+    function newGuid()
+    {
+        var guid = "";
+        for (var i = 1; i <= 32; i++){
+            var n = Math.floor(Math.random()*16.0).toString(16);
+            guid +=   n;
+            if((i==8)||(i==12)||(i==16)||(i==20))
+                guid += "-";
+        }
+        return guid;    
+    }
+    function openDetail(keyValue)
+    {
+        $("#newtab").attr("data-id", newGuid());
+        $("#newtab").attr("href", "/ReconciliationManage/Supplier/ReconcQueryDetailIndex?keyValue=" + keyValue);
+        $("#newtab").click();
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ReconciliationManage/Supplier/GetSupplierQueryList",
+            height: $(window).height() - 128,
+            postData: {
+                year1: $('#year1').val(),
+                month1: $('#month1').val(),
+                year2: $('#year2').val(),
+                month2: $('#month2').val(),
+                csId: $("#csId").val()
+            },
+            colModel: [
+            {
+                name: "bill_no", label: "操作", align: "left", width: 180,
+                formatter: function (cellvalue, option, rowObject) {
+                    if (rowObject.cs_dz_id == "Y") {
+                        return (cellvalue == null || cellvalue == "") ?
+                            "<a class='btn btn-primary fa fa-upload' onclick=btn_upload('" + rowObject.cs_sq_no + "') >发票上传</a>" :
+                            "<a class='btn btn-danger fa fa-download' onclick=btn_download('" + rowObject.cs_sq_no + "') >发票下载</a>&nbsp;&nbsp;<a class='btn btn-primary fa fa-upload' onclick=btn_reupload('" + rowObject.cs_sq_no + "') >重新上传</a>";
+                    } else return "";
+
+                }
+            },
+            {
+                name: "cs_sq_no", label: "对账单号", align: "left", width: 120,
+                formatter: function (cellvalue, option, rowObject) {
+                    return "<a onclick=openDetail('"+ cellvalue +"') >" + cellvalue + "</a>";
+                }
+            },
+            {
+                name: "cs_sq_dd", label: "申请日期", align: "left", width: 70,
+                formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+            },
+            { name: "cs_squsr", label: "申请人", align: "left", width: 60 },
+            { name: "cs_no", label: "厂商代号", align: "left", width: 60 },
+            { name: "snm", label: "厂商简称", align: "left", width: 60 },
+            { name:"mf_year", label:"年",align: "left",width:60 },
+            { name:"mf_month",  label:"月",align: "left",width:60 },
+            {
+                name: "xy_dz_id", label: "对帐状态", align: "left", width: 60,
+                formatter: function (cellvalue, option, rowObject) {
+                    if (cellvalue == "0") {
+                        return "对帐申请中";
+                    } else if (cellvalue == "1") {
+                        return "客户已对帐";
+                    } else {
+                        return "重新对帐申请中";
+                    }
+                }
+            },
+            {
+                name: "cs_dz_id", label: "厂商是否确认", align: "left", width: 80,
+                formatter: function (cellvalue, option, rowObject) {
+                    if (cellvalue == "N") {
+                        return "未确认";
+                    } else {
+                        return "已确认";
+                    }
+                }
+            },
+            { name: "xy_dzusr", label: "对帐人", align: "left", width: 80 },
+            { name: "cs_affirmUser", label: "厂商确认人", align: "left", width: 80 },
+            {
+                name: "affirm_time", label: "确认时间", align: "left", width: 60,
+                formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+            }
+
+        ],
+            rowNum: -1,
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    year1: $('#year1').val(),
+                    month1: $('#month1').val(),
+                    year2: $('#year2').val(),
+                    month2: $('#month2').val(),
+                    csId: $("#csId").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+//    function gridList() {
+//    var $gridList = $("#gridList");
+//    $gridList.dataGrid({
+//        url: "/ReconciliationManage/Supplier/GetReconcQueryList",
+//        height: $(window).height() - 128,
+//        colModel: [
+//            {
+//                name: "bill_no", label: "操作", align: "left", width: 120,
+//                formatter: function (cellvalue, option, rowObject) {
+//                    if (rowObject.cs_dz_id == "Y") {
+//                        return (cellvalue == null || cellvalue == "") ?
+//                            "<a class='btn btn-primary fa fa-upload' onclick=btn_upload('" + rowObject.cs_sq_no + "') >发票上传</a>" :
+//                            "<a class='btn btn-danger fa fa-download' onclick=btn_download('" + rowObject.cs_sq_no + "') >发票下载</a>";
+//                    } else return "";
+                    
+//                }
+//            },
+//            {
+//                name: "cs_sq_no", label: "对账单号", align: "left", width: 120,
+//                formatter: function (cellvalue, option, rowObject) {
+//                    return "<a onclick=openDetail('"+ cellvalue +"') >" + cellvalue + "</a>";
+//                }
+//            },
+//            {
+//                name: "cs_sq_dd", label: "申请日期", align: "left", width: 70,
+//                formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+//            },
+//            { name: "cs_squsr", label: "申请人", align: "left", width: 60 },
+//            { name: "cs_no", label: "厂商代号", align: "left", width: 60 },
+//            { name: "snm", label: "厂商简称", align: "left", width: 60 },
+//            { name:"mf_year", label:"年",align: "left",width:60 },
+//            { name:"mf_month",  label:"月",align: "left",width:60 },
+//            {
+//                name: "xy_dz_id", label: "对帐状态", align: "left", width: 60,
+//                formatter: function (cellvalue, option, rowObject) {
+//                    if (cellvalue == "0") {
+//                        return "对帐申请中";
+//                    } else if (cellvalue == "1") {
+//                        return "客户已对帐";
+//                    } else {
+//                        return "重新对帐申请中";
+//                    }
+//                }
+//            },
+//            {
+//                name: "cs_dz_id", label: "是否确认", align: "left", width: 60,
+//                formatter: function (cellvalue, option, rowObject) {
+//                    if (cellvalue == "N") {
+//                        return "未确认";
+//                    } else {
+//                        return "已确认";
+//                    }
+//                }
+//            },
+//            { name: "xy_dzusr", label: "对帐人", align: "left", width: 60 },
+//            { name: "cs_affirmUser", label: "厂商确认人", align: "left", width: 80 },
+//            {
+//                name: "affirm_time", label: "确认时间", align: "left", width: 60,
+//                formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+//            }
+
+//        ],
+//        rowNum: -1,
+//        autowidth: true,
+//        viewrecords: true
+//    });
+//    $("#btn_search").click(function () {
+//        $gridList.jqGrid('setGridParam', {
+//            postData: {
+//                ddlState: $("#ddlState").val(),
+//                startDate: $("#startDate").val(),
+//                endDate: $("#endDate").val(),
+//                condition: $("#condition").val()
+//            },
+//        }).trigger('reloadGrid');
+//    });
+//}
+    function btn_upload(cs_sq_no) {
+        $.modalOpen({
+            id: "Form",
+            title: "发票录入",
+            url: "/ReconciliationManage/Supplier/UploadInvoiceForm?keyValue=" + cs_sq_no,
+            width: "600px",
+            height: "250px",
+            callBack: function (iframeId) {
+                top.frames[iframeId].submitForm();
+            }
+        });
+    }
+    function btn_download(cs_sq_no) {
+        var param = { keyValue: cs_sq_no };
+        var url = '/ReconciliationManage/Supplier/DownloadTicket?keyValue=' + cs_sq_no;
+        var form = $('<form method="POST" action="' + url + '">');
+        $.each(param, function (k, v) {
+            form.append($('<input type="hidden" name="' + k +
+                '" value="' + v + '">'));
+        });
+        $('body').append(form);
+        form.submit();
+    }
+    function btn_reupload(cs_sq_no) {
+        $.modalOpen({
+            id: "Form",
+            title: "发票重录入",
+            url: "/ReconciliationManage/Supplier/UploadInvoiceForm?keyValue=" + cs_sq_no,
+            width: "600px",
+            height: "250px",
+            callBack: function (iframeId) {
+                top.frames[iframeId].submitForm();
+            }
+        });
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+    </div>
+    <div class="gridPanel">
+        <table id="gridList"></table>
+        <div id="gridPager"></div>
+        <a id="newtab" class="menuItem" style="display:none" data-id="" href="" data-index="3">对账单详细信息</a>
+    </div>

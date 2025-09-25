@@ -1,0 +1,402 @@
+﻿@{
+    ViewBag.Title = "检验审核";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    var date = new Date();
+    var checkDate = date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate();
+    $(function () {
+       // $('#newtab').on('click', top.$.ZFinetab.addTab);
+        initDate();
+        initCheckDate();
+        gridList();
+
+    });
+    function initDate() {
+        var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth() + 1;
+        var date = d.getDate() - 7;
+        if (date <= 0) {
+            month = month - 1;
+            if (month == 0) {
+                month = 12;
+                year = year - 1;
+            }
+            switch (month) {
+                case 1:
+                case 3:
+                case 5:
+                case 7:
+                case 8:
+                case 10:
+                case 12:
+                    date = 31 + date;
+                    break;
+                case 4:
+                case 6:
+                case 9:
+                case 11:
+                    date = 30 + date;
+                    break;
+                case 2:
+                    if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                        date = 29 + date;
+                    } else {
+                        date = 28 + date;
+                    }
+                    break;
+            }
+
+        }
+        var start = year + '-' + lay.digit(month) + '-' + lay.digit(date);
+        var end = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        $.rangeDate("#startDate", "#endDate");
+        $('#startDate').val(start);
+        $('#endDate').val(end);
+    }
+    function initCheckDate() {
+        var str = "";
+        str += "<option value='陆永列" + checkDate + "'  >陆永列" + checkDate + "</option>";
+        str += "<option value='袁叶清" + checkDate + "' >袁叶清" + checkDate + "</option>";
+        str += "<option value='张泽团" + checkDate + "' >张泽团" + checkDate + "</option>";
+        $("#chkDate").html(str);
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ExammineManage/Exammine/GetExammineCheckList",
+            height: $(window).height() - 178,
+            postData: {
+                startDate: $.trim($("#startDate").val()),
+                endDate: $.trim($("#endDate").val()),
+                prdNo: $.trim($("#prdNo").val()),
+                supplier: $.trim($("#supplier").val()),
+                chkState: $.trim($("#chkState").val()),
+                type: $.trim($("#type").val())
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true},
+                {
+                    label: "test", name: "test", hidden: true,
+                    formatter: function (cellvalue, option, rowObject) {
+                        return rowObject.WHE_ACC == "N" ? "<div class='color red'></div>" : rowObject.WHE_ACC;
+                    } },
+                { label: "检验单号", name: "TY_NO", width: 75, align: "left" },
+                { label: '厂商', name: 'SNM', width: 50, align: 'left' },
+                { label: "CHK_KND", name: "CHK_KND", hidden: true },
+                { label: "BIL_NO", name: "BIL_NO", hidden: true },
+                { label: 'CHE_ID', name: 'CHE_ID', hidden: true },
+                { label: "项次", name: "ITM", hidden: true },
+                {
+                    label: "单据日期", name: "TY_DD", width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: '物料编码', name: 'PRD_NO', width: 90, align: 'left' },
+                { label: '物料名称', name: 'PRD_NAME', width: 120, align: 'left' },
+                { label: '规格', name: 'SPC', width: 200, align: 'left' },
+                {
+                    label: '数量', name: 'QTY_CHK', width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '合格数', name: 'QTY_OK', width: 50, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '不合格数', name: 'QTY_LOST', width: 50, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: '单位', name: 'UT', width: 35, align: 'left' },
+                { label: '图纸号', name: 'WH', width: 45, align: 'left' },
+                {
+                    label: '打印', name: 'PRINT_TAG', width: 40, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue == "Y") {
+                            return "已打印";
+                        } else {
+                            return "未打印";
+                        }
+                    }
+                },
+                { label: '检验员', name: 'CHK_MAN', width: 45, align: 'left' },
+                {
+                    label: '状态', name: '', width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        var text = "";
+                        switch (rowObject.CHE_ID) {
+                            case "7":
+                                text = "未审核";
+                                break;
+                            default:
+                                text = "已审核";
+                                break;
+                        }
+                        return text;
+                    }
+                },
+            ],
+            loadComplete: function () {
+                $("div.color.red").parent().parent().css("color","red");
+            },
+            ondblClickRow: function (rowId) {
+                var rowData = $gridList.jqGrid('getRowData', rowId);
+                var type = rowData.CHK_KND;
+                var href = "";
+                if (type == "1")
+                    href = "/ExammineManage/Exammine/AccessoryTypeForm?state=" + encodeURIComponent($("#state").val()) + "&&AllData=" + encodeURIComponent(JSON.stringify(rowData)) + "&&returnUrl=../Exammine/ExammineCheckIndex&&CHE_ID="+rowData.CHE_ID;
+                else if (type == "2")
+                    href = "/ExammineManage/Exammine/ELeEquTypeForm?state=" + encodeURIComponent($("#state").val()) + "&&AllData=" + encodeURIComponent(JSON.stringify(rowData)) + "&&returnUrl=../Exammine/ExammineCheckIndex&&CHE_ID=" + rowData.CHE_ID;
+                else if (type == "3")
+                    href = "/ExammineManage/Exammine/SurfaceTreatmentForm?state=" + encodeURIComponent($("#state").val()) + "&&AllData=" + encodeURIComponent(JSON.stringify(rowData)) + "&&returnUrl=../Exammine/ExammineCheckIndex&&CHE_ID=" + rowData.CHE_ID;
+                else
+                    href = "/ExammineManage/Exammine/PartForm?state=" + encodeURIComponent($("#state").val()) + "&&AllData=" + encodeURIComponent(JSON.stringify(rowData)) + "&&returnUrl=../Exammine/ExammineCheckIndex&&CHE_ID=" + rowData.CHE_ID;
+                window.location.href = href;
+                //$("#newtab").attr("data-id", rowData.TY_NO);
+                //$("#newtab").attr("href", href);
+                //$("#newtab").text(rowData.TY_NO);
+                //$("#newtab").click();
+            },
+            //pager: "#gridPager",
+            rowNum: -1,
+            //rowList: [10, 20, 30],
+            multiselect: true,
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    startDate: $.trim($("#startDate").val()),
+                    endDate: $.trim($("#endDate").val()),
+                    prdNo: $.trim($("#prdNo").val()),
+                    supplier: $.trim($("#supplier").val()),
+                    chkState: $.trim($("#chkState").val()),
+                    type: $.trim($("#type").val())
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function QueryType() {
+        $("#gridList").jqGrid('setGridParam', {
+                postData: {
+                startDate: $.trim($("#startDate").val()),
+                endDate: $.trim($("#endDate").val()),
+                prdNo: $.trim($("#prdNo").val()),
+                supplier: $.trim($("#supplier").val()),
+                chkState: $.trim($("#chkState").val()),
+                type: $.trim($("#type").val())
+                },
+            }).trigger('reloadGrid');
+    } 
+    function btn_exammine() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+        if (ids == "") {
+            return false;
+        }
+        if ($("#chkDate").val() == "") {
+            $.modalMsg("请选择审核人");
+            return false;
+        }
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.submitForm({
+            url: "/ExammineManage/Exammine/ExammineCheck",
+            param: { AllData: encodeURIComponent(AllData), ddlChkDate: $("#chkDate").val(), rablAgree: $("input[name='rablAgree']:checked").val() },
+            success: function (resp) {
+               $("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+    function btn_judgecheck() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        if (ids == "") {
+            return false;
+        }
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.submitForm({
+            url: "/ExammineManage/Exammine/JudgeExammineCheck",
+            param: { AllData: encodeURIComponent(AllData) },
+            success: function (resp) {
+               $("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+    function btn_print() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+        if ($("#type").val() == "0") {
+            $.modalMsg("请选择打印类型！");
+            return;
+        }
+        if (ids == "") {
+            $.modalMsg("请勾选打印记录！");
+            return false;
+        }
+        var items = "";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            items += rowData.TY_NO;
+            if (i != ids.length - 1) {
+                items += ",";
+            }
+        }
+        items += "";
+        switch ($("#type").val()) {
+            case "1":
+                window.open("~/../AccessoryTypePrint?items=" + items, "_blank", null);
+                break;
+            case "2":
+                window.open("~/../ELeEquTypePrint?items=" + items, "_blank", null);
+                break;
+            case "3":
+                window.open("~/../SurfaceTreatmentPrint?items=" + items, "_blank", null);
+                break;
+            case "4":
+                window.open("~/../PartPrint?items=" + items, "_blank", null);
+                break;
+            default:
+               // window.open("~/../AccessoryTypePrint?items=" + items, "_blank", null);
+                break;
+        }
+    }
+</script>
+<div class="topPanel" style="height:100px;">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label id="lab_date">单据日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>厂商：</label>
+                            <div class="input-group">
+                                <input type="text" id="supplier" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>物料编码：</label>
+                            <div class="input-group">
+                                <input type="text" id="prdNo" class="form-control" />
+                            </div>
+                        </div>
+                    </form>
+
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>审核人：</label>
+                            <div class="input-group">
+                                <select id="chkDate" class="form-control"></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>审核状态：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="chkState">
+                                    <option value="7">未审核</option>
+                                    <option value="4">已审核</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>打印类型：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="type" onchange="QueryType()">
+                                    <option selected="selected" Value="0">=请选择=</option>
+                                    <option value="1">辅料类</option>
+                                    <option value="2">电器类</option>
+                                    <option value="3">表面处理类</option>
+                                    <option value="4">零件类</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                                <div class="radio-inline">
+                                    <label class="radio">
+                                        <input type="radio" name="rablAgree" value="Y" checked="checked" />同意
+                                    </label>
+                                </div>
+                                <div class="radio-inline">
+                                    <label class="radio">
+                                        <input type="radio" name="rablAgree" value="N" />不同意
+                                    </label>
+                                </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="exammine_check" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_exammine()">审核</a>
+        </div>
+        <div class="btn-group visible ">
+            <a id="exammine_print" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_print()">打印</a>
+        </div>
+        <div class="btn-group visible ">
+            <a id="exammine_judgecheck" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_judgecheck()">反审</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+    <a id="newtab" class="menuItem" style="display:none" data-id="" href="" data-index="3"></a>
+</div>

@@ -1,0 +1,241 @@
+﻿@{
+    ViewBag.Title = "订单查询";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        initDate();
+        gridList();
+    });
+    function gridList() {
+     var $gridList = $("#gridList");
+     $gridList.dataGrid({
+         url: "/ComWorkerOrderManage/Order/GetComWorkerOrderList",
+         height: $(window).height() - 128,
+         postData: {
+             status: $("#status").val(),
+             ddlState: $("#ddlState").val(),
+             startDate: $("#startDate").val(),
+             endDate: $("#endDate").val(),
+             condition: $("#condition").val()
+         },
+         colModel: [
+             //{ name:"TW_DD" ,  label:"委外日期"   ,align: "left",width:70,
+             //  formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+             //},
+             {
+                 name: "ML_DD", label: "提单日期", align: "left", width: 70,
+                 formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+             },
+             { name:"TW_NO",  label:"委外单号",align: "left",width:75 },
+             { name:"CUS_NO",  label:"厂商编号",align: "left",width:50  },
+             { name:"SNM" ,  label:"厂商简称",align: "left",width:50 },
+             { name:"MRP_NO" ,  label:"成品编码",align: "left",width:90 },
+             { name:"NAME" ,  label:"品名",align: "left",width:100 },
+             { name:"REM" ,  label:"加工内容",align: "left",width:100 },
+             { name:"WH" ,  label:"收货仓",align: "left",width:50 },
+             { name:"UT" ,  label:"单位",align: "left",width:40 },
+             { name:"QTY" ,  label:"数量",align: "left",width:50 ,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             }, 
+             { name:"QTY_ML" ,  label:"已领量",align: "left",width:50 ,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             }, 
+             { name:"QTY_RTN" ,  label:"已交量",align: "left",width:50 ,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             }, 
+             { name:"QTY_RK" ,  label:"在检量",align: "left",width:50 ,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             }, 
+             { name:"UP" ,  label:"单价",align: "left",width:50  ,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             }, 
+             { name:"AMT" ,  label:"总价",align: "left",width:50 ,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             }, 
+             { name:"BOS_NM" ,  label:"采购员",align: "left",width:45 },
+             { name:"CLOSE_ID" ,  label:"状态",align: "left",width:55,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue == "T") {
+                            return "已结案";
+                        } else {
+                            return "未结案";
+                        }
+                    }
+             }
+         ],
+         pager: "#gridPager",
+         rowNum: 20,
+         rowList: [10, 20, 30],
+         autowidth: true,
+         viewrecords: true
+     });
+     $("#btn_search").click(function () {
+         $gridList.jqGrid('setGridParam', {
+             postData: {
+                 status: $("#status").val(),
+                 ddlState: $("#ddlState").val(),
+                 startDate: $("#startDate").val(),
+                 endDate: $("#endDate").val(),
+                 condition: $("#condition").val()
+             },
+         }).trigger('reloadGrid');
+     });
+    }
+    function ChangeCondition() {
+        var status = $("#status").val();
+        $("#gridList").jqGrid('setGridParam', {
+            postData: {
+                status: $("#status").val(),
+                ddlState: $("#ddlState").val(),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                condition: $("#condition").val()
+            }
+        });
+    }
+    function initDate() {
+         $.rangeDate("#startDate", "#endDate");
+     }
+    function btn_export() {
+        $.ajax({
+            url: '/ComWorkerOrderManage/Order/ExportComWorkerOrderExcel',
+            type: "GET",
+            data: {
+                status: $("#status").val(),
+                ddlState: $("#ddlState").val(),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                condition: $("#condition").val()
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>筛选条件：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="ddlState" onchange="ChangeCondition()">
+                                    <option value="0">成品编码</option>
+                                    <option value="1">委外单号</option>
+                                    <option value="2">加工内容</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" id="condition" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group box" id="date">
+                            <label>提单日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>状态：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="status" onchange="ChangeCondition()">
+                                    <option value="">请选择</option>
+                                    <option value="F">未结案</option>
+                                    <option value="T">已结案</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group sumbit ">
+            <a id="order_export" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>

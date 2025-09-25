@@ -1,0 +1,133 @@
+﻿@{
+    ViewBag.Title = "Form";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script>
+    var data;
+    function getJson() {
+        var box = location.search.length > 0 ? location.search.slice(1) : '';
+        var box2 = box.split('&');
+        var box3 = null, box4 = [], name = null, value = null;
+        for (var i = 0; i < box2.length; i++) {
+            box3 = box2[i].split('=');
+            name = box3[0];
+            value = decodeURI(box3[1]);
+            box4[name] = value;
+        };
+        return box4;
+    };
+    $(function () {
+        data = getJson(); 
+        $("#form1").formSerialize(data);
+        initNum();
+        laydate.render({
+            elem: '#CS_SH_DD',
+            trigger: 'click'
+        });
+    });
+    function initNum()
+    {
+        $.ajax({
+            url: '/DeliveryManage/Delivery/InitNum?keyValue=' + data["ID"],
+            type: 'GET',
+            dataType: 'JSON',
+            async:false,
+            success: function (json) {
+                $("#QTY_VAL").val(json);
+            },
+            error: function () {
+
+            }
+        });
+    }
+    function submitForm() {
+        if (!$('#form1').formValid()) {
+            return false;
+        }
+        if (isNaN($("#CARTON").val())) {
+            $.modalMsg("箱数必须是数字！", "error");
+            return false;
+        }
+        if (parseFloat($("#QTY_REDAY").val()) > parseFloat($("#QTY_VAL").val()))
+        {
+            $.modalMsg("预送数量超出订单最大数量", "error");
+            return false;
+        }
+        $.submitForm({
+            url: "/DeliveryManage/Delivery/SubmitEditForm",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").resetSelection();
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+</script>
+<form name="myForm" id="form1">
+    <div style="padding-top: 20px; margin-right: 20px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">厂商简称</th>
+                <td class="formValue">
+                    <input id="EST_ITM1" type="hidden" />
+                    <input id="ID" type="hidden" />
+                    <input id="QTY1" type="hidden" />
+                    <input id="QTY_REDAY1" type="hidden" />
+                    <input id="MAT_POSITION" type="hidden" />
+                    <input id="XY_REM" type="hidden" />
+                    <input id="CUS" name="CUS" class="form-control required" disabled="disabled">
+                </td>
+                <th class="formTitle">采购单号</th>
+                <td class="formValue">
+                    <input id="OS_NO1" name="OS_NO1" type="text" class="form-control" disabled="disabled" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">物料编码</th>
+                <td class="formValue">
+                    <input id="PRD_NO" name="PRD_NO" type="text" class="form-control required" disabled="disabled" />
+                </td>
+                <th class="formTitle">物料名称</th>
+                <td class="formValue">
+                    <input id="NAME" name="NAME" type="text" class="form-control required" disabled="disabled" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">送货日期</th>
+                <td class="formValue">
+                    <input id="CS_SH_DD" name="CS_SH_DD" class="form-control" />
+                </td>
+                <th class="formTitle">预交日期</th>
+                <td class="formValue">
+                    <input id="HOPE_DD" name="HOPE_DD" type="text" class="form-control" style="width: 100%;" readonly="readonly" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">预送数量</th>
+                <td class="formValue">
+                    <input id="QTY_REDAY" name="QTY_REDAY" class="form-control required" />
+                </td>
+                <th class="formTitle">最大可送货量</th>
+                <td class="formValue">
+                    <input id="QTY_VAL" class="form-control required" disabled="disabled"/>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">箱　　数</th>
+                <td class="formValue">
+                    <input id="CARTON" name="CARTON" class="form-control" />
+                </td>
+                <th class="formTitle">单　　位</th>
+                <td class="formValue">
+                    <input id="UT" name="UT" class="form-control required" disabled="disabled" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">备　　注</th>
+                <td class="formValue" colspan="3">
+                    <textarea id="CS_REM" name="CS_REM" class="form-control"></textarea>
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>

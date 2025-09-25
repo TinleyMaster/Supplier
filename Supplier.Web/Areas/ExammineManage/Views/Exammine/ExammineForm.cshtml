@@ -1,0 +1,112 @@
+﻿@{
+    ViewBag.Title = "ExammineForm";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script>
+    var keyValue = $.request("keyValue");
+    $(function () {
+       
+    });
+    function changeType() {
+        var chkValue = $("#checktype").val();
+        if (chkValue == "1") {
+            $("#span-type").show();
+            $("#span-vol-power").hide();
+            $("#span-unit").hide();
+        }
+        if (chkValue == "2") {
+            $("#span-vol-power").show();
+            $("#span-type").hide();
+            $("#span-unit").hide();
+        }
+        if (chkValue == "4") {
+            $("#span-unit").show();
+            $("#span-type").hide();
+            $("#span-vol-power").hide();
+        }
+        if (chkValue == "3") {
+            $("#span-vol-power").hide();
+            $("#span-type").hide();
+            $("#span-unit").hide();
+        }              
+    }
+    function submitForm() {
+        if (!$('#form1').formValid()) {
+            return false;
+        }
+        $.submitForm({
+            url: "/ExammineManage/Exammine/SubmitExammine",
+            param: { keyValue: keyValue, type: $("#checktype").val(), unit: $("input[name='unit']:checked").val(), txtVol: $("#txtVol").val(), txtPower: $("#txtPower").val(), AccType: $("input[name='AccType']:checked").val() },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+</script>
+<form id="form1">
+    <div style="margin-top: 10px; margin-left: 10px; margin-right: 10px;">
+        <table class="form" id="form1">
+            <tr>
+                <th class="formTitle" colspan="2">选择检验报告类型</th>
+                <td class="formValue" colspan="2">
+                    <select id="checktype" name="checktype" type="text" class="form-control required" onchange="changeType()">
+                        <option value="1" selected="selected">辅料</option>
+                        <option value="2">电器类</option>
+                        <option value="3">表面处理</option>
+                        <option value="4">零件</option>
+                    </select>
+                </td>
+            </tr>
+            <tr id="span-type">
+                <th colspan="4" class="formValue">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="AccType" value="1" checked="checked" />包装材料
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="AccType" value="2" />电脑码
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="AccType" value="3" />说明书
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="AccType" value="4" />标贴
+                            </label>
+                        </div>
+                </th>
+            </tr>
+            <tr id="span-vol-power" style="display:none;">
+                <th class="formTitle">电压:</th>
+                <td class="formValue" style="width:100px; display: inline-block;"><input id="txtVol" name="txtVol" type="text" value="0.00" style="width:80px;" />V</td>
+                <th class="formTitle">功率:</th>
+                <td class="formValue" style="width:100px; display: inline-block;">
+                    <input type="text"  id="txtPower" name="txtPower" value="0.00" style="width:80px;" />W
+                </td>
+            </tr>
+            <tr id="span-unit" style="display:none;">
+                <th class="formTitle">
+                    单位：
+                </th>
+                <td colspan="3" class="formValue">
+                    <div class="radio-inline">
+                        <label class="radio">
+                            <input type="radio" name="unit" value="mm" checked="checked" />毫米
+                        </label>
+                    </div>
+                    <div class="radio-inline">
+                        <label class="radio">
+                            <input type="radio" name="unit" value="in." />英尺
+                        </label>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>
+

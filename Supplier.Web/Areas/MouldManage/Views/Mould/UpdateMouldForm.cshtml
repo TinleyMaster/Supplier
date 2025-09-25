@@ -1,0 +1,271 @@
+﻿@{
+    ViewBag.Title = "修改模具资料";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<link href="~/Content/js/select2/select2.min.css" rel="stylesheet" />
+<script src="~/Content/js/select2/select2.min.js"></script>
+<style>
+    .form .formValue {
+        padding: 1px;
+    }
+</style>
+<script>
+    function getJson() {
+        var query = decodeURIComponent(location.search);
+        var box = query.length > 0 ? query.slice(1) : '';
+        var box2 = box.split('&');
+        var box3 = null, box4 = [], name = null, value = null;
+        for (var i = 0; i < box2.length; i++) {
+            box3 = box2[i].split('=');
+            name = box3[0];
+            value = box3[1];
+            box4[name] = value;
+        };
+        return box4;
+    };
+    $(function () {
+        var data = getJson();
+        $("#form1").formSerialize(data);
+        $("#MOULDCS").val(data.MOULDCS.substr(data.MOULDCS.indexOf('(') + 1, 6)); 
+        $("#ADDRESS").val(data.ADDRESS.substr(data.ADDRESS.indexOf('(') + 1, 6)); 
+    });
+    function submitForm() {
+        var form = new FormData(document.getElementById("form1"));
+        $.ajax({
+            url: "/MouldManage/Mould/SubmitEditMouldForm",
+            type: "post",
+            data: form,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                var icon = "";
+                if (data.state == "success") {
+                    icon = "fa-check-circle";
+                    top.layer.msg(data.message, { icon: icon, time: 4000, shift: 5 });
+                    top.$(".layui-layer-msg").find('i.' + icon).parents('.layui-layer-msg').addClass('layui-layer-msg-' + data.state);
+                } else {
+                    top.layer.msg(data.message);
+                }
+                $.currentWindow().$("#gridList").resetSelection();
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+    }
+</script>
+<form name="myForm" id="form1">
+    <div style=" margin-right: 20px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">模具编号</th>
+                <td class="formValue">
+                    <input id="MOULDID" name="MOULDID" type="text" class="form-control required" readonly="readonly">
+                </td>
+                <th class="formTitle">开模供应商</th>
+                <td class="formValue">
+                    <input id="MOULDCS" name="MOULDCS" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">合约编号</th>
+                <td class="formValue">
+                    <input id="CONTRACTNO" name="CONTRACTNO" type="text" class="form-control required" />
+                </td>
+                <th class="formTitle">模具所在地</th>
+                <td class="formValue">
+                    <input id="ADDRESS" name="ADDRESS" type="text" class="form-control required" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">客户</th>
+                <td class="formValue">
+                    <input id="CUSTOMER" name="CUSTOMER" type="text" class="form-control required" />
+                </td>
+                <th class="formTitle">物料编码</th>
+                <td class="formValue">
+                    <input id="PRD_NO" name="PRD_NO" type="text" class="form-control required" readonly="readonly" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">产品名称</th>
+                <td class="formValue">
+                    <input id="NAME" name="NAME" type="text" class="form-control required" readonly="readonly" />
+                </td>
+                <th class="formTitle">产品型号</th>
+                <td class="formValue">
+                    <input id="ENG" name="ENG" type="text" class="form-control required" readonly="readonly" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">模具类型</th>
+                <td class="formValue">
+                    <select id="MOULDTYPE" name="MOULDTYPE" class="form-control select">
+                        <option value="冲压模">冲压模</option>
+                        <option value="旋压模">旋压模</option>
+                        <option value="压铸模">压铸模</option>
+                        <option value="锻造模">锻造模</option>
+                        <option value="注塑模">注塑模</option>
+                        <option value="挤压模">挤压模</option>
+                        <option value="压制模">压制模</option>
+                        <option value="吹制模">吹制模</option>
+                        <option value="其它">其它</option>
+                    </select>
+                </td>
+                <th class="formTitle">数量</th>
+                <td class="formValue">
+                    <input id="NUM" name="NUM" type="text" class="form-control required" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">模具费（元）</th>
+                <td class="formValue">
+                    <input id="COST" name="COST" type="text" class="form-control required" />
+                </td>
+                <th class="formTitle">模/腔</th>
+                <td class="formValue">
+                    <input id="ANTRUM" name="ANTRUM" type="text" class="form-control required" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">开模日期</th>
+                <td class="formValue">
+                    <input id="STARTDATE" name="STARTDATE" type="text" class="form-control required" />
+                </td>
+                <th class="formTitle">开模周期（天）</th>
+                <td class="formValue">
+                    <input id="CYCLE" name="CYCLE" type="text" class="form-control required" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">要求完成日期</th>
+                <td class="formValue">
+                    <input id="FINISHDATE" name="FINISHDATE" type="text" class="form-control" />
+                </td>
+                <th class="formTitle">厂商回签日期</th>
+                <td class="formValue">
+                    <input id="SUPDATE" name="SUPDATE" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">评审日期</th>
+                <td class="formValue">
+                    <input id="REVIEWDATE" name="REVIEWDATE" type="text" class="form-control" />
+                </td>
+                <th class="formTitle">首次送样日期</th>
+                <td class="formValue">
+                    <input id="SAMPLEDATE" name="SAMPLEDATE" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">样件确认日期</th>
+                <td class="formValue">
+                    <input id="SAMPLEOK" name="SAMPLEOK" type="text" class="form-control" />
+                </td>
+                <th class="formTitle">模具确认日期</th>
+                <td class="formValue">
+                    <input id="MOULDOK" name="MOULDOK" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">模具尺寸</th>
+                <td class="formValue">
+                    <input id="MOULDSIZE" name="MOULDSIZE" type="text" class="form-control" />
+                </td>
+                <th class="formTitle">税率</th>
+                <td class="formValue">
+                    <input id="EXCHANGERATE" name="EXCHANGERATE" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">备注</th>
+                <td class="formValue" colspan="3">
+                    <input id="REMARK" name="REMARK" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">模具图片</th>
+                <td class="formValue">
+                    <input type="file" id="IMG" name="IMG" class="form-control" />
+                </td>
+                <th class="formTitle">模具图纸</th>
+                <td class="formValue">
+                    <input type="file" id="DWG" name="DWG" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">模具确认书附件</th>
+                <td class="formValue">
+                    <input type="file" id="AFFANNEX" name="AFFANNEX" class="form-control" />
+                </td>
+                <th class="formTitle">模具合约书附件</th>
+                <td class="formValue">
+                    <input type="file" id="CONTRACTANNEX" name="CONTRACTANNEX" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">模具寿命数量</th>
+                <td class="formValue">
+                    <input id="LIFETIMESUM" name="LIFETIMESUM" type="text" class="form-control" />
+                </td>
+                <th class="formTitle">需预付款</th>
+                <td class="formValue">
+                    <input id="ADVBUYERPAY" name="ADVBUYERPAY" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">状态</th>
+                <td class="formValue">
+                    <div class="radio-inline">
+                        <label class="radio">
+                            <input type="radio" id="ISVALID" name="ISVALID" value="1" checked="checked" />正在使用
+                        </label>
+                    </div>
+                    <div class="radio-inline">
+                        <label class="radio">
+                            <input type="radio" id="ISVALID" name="ISVALID" value="2" />暂停使用
+                        </label>
+                    </div>
+                    <div class="radio-inline">
+                        <label class="radio">
+                            <input type="radio" name="ISVALID" value="3" />已废弃
+                        </label>
+                    </div>
+                </td>
+                <th class="formTitle">是否退模具费用</th>
+                <td class="formValue">
+                    <div class="radio-inline">
+                        <label class="radio">
+                            <input type="radio" id="ISRETURNFEE" name="ISRETURNFEE" value="Y" checked="checked" />是
+                        </label>
+                    </div>
+                    <div class="radio-inline">
+                        <label class="radio">
+                            <input type="radio" id="ISRETURNFEE" name="ISRETURNFEE" value="N" />否
+                        </label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">模具付款方式</th>
+                <td class="formValue">
+                    <div class="radio-inline">
+                        <label class="radio">
+                            <input type="radio" id="PAYTYPE" name="PAYTYPE" value="Z" checked="checked" />自投
+                        </label>
+                    </div>
+                    <div class="radio-inline">
+                        <label class="radio">
+                            <input type="radio" id="PAYTYPE" name="PAYTYPE" value="C" />客户投
+                        </label>
+                    </div>
+                </td>
+                <th class="formTitle"></th>
+                <th class="formValue"></th>
+            </tr>
+        </table>
+    </div>
+</form>

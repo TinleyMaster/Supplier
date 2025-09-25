@@ -1,0 +1,178 @@
+﻿@{
+    ViewBag.Title = "期望交期已过期未结案明细表";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        gridList();
+    })
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/PurchaseManage/Order/GetHopeDateList",
+            height: $(window).height-98,
+            caption: '期望交期已过期未结案明细表',
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    label: "单据日期", name: "OS_DD", width: 75, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "厂商简称", name: "SNM", width: 60, align: 'left' },
+                { label: "采购单号", name: "OS_NO", width: 90, align: 'left' },
+                { label: "物料编码", name: "PRD_NO", width: 90, align: 'left' },
+                { label: "物料名称", name: "PRD_NAME", width: 90, align: 'left' },
+                { label: "型号", name: "NAME_ENG", width: 80, align: 'left' },
+                { label: "规格", name: "SPC", width: 90, align: 'left' },
+                {
+                    label: "采购数量", name: "QTY", width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "单位", name: "UT", width: 50, align: 'left' },
+                {
+                    label: "交期", name: "EST_DD", width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: "期望交期", name: "hopeDate", width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: "已送数量", name: "YiSongNo", width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                {
+                    label: "在检数量", name: "ZaiJianNo", width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                {
+                    label: "已接数量", name: "YiJieNo", width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                {
+                    label: "判退数量", name: "PanTuiNo", width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                {
+                    label: "未送数量", name: "WeiSongNo", width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                {
+                    label: "单价", name: "UP", width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                { label: "收货仓", name: "WH", width: 50, align: 'left' },
+                { label: "分析单号", name: "BIL_NO", width: 50, align: 'left' },
+                { label: "外发否", name: "isout", width: 50, align: 'left' },
+                { label: "确认否", name: "isAffirm", width: 50, align: 'left' },
+                { label: "厂商反馈信息", name: "SUGGEST", width: 70, align: 'left' }
+               
+            ],
+            rowNum: -1
+        });
+    }
+    function btn_export() {
+        var keyValue = ".xls";
+        $.ajax({
+            url: '/PurchaseManage/Order/ExportHopeDateExcel',
+            type: "GET",
+            data: {
+                keyValue: keyValue
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {  ``
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td></td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="fivedays_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+</div>

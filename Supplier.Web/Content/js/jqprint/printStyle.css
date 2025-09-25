@@ -1,0 +1,64 @@
+﻿table th, td {
+ font-size:13px;
+}
+/*.price-info table .formTitle{ 
+    text-align: right;
+    font-size: 1em;
+}
+.price-info table .formValue {
+    font-size: 1em;
+}*/
+.price-title {
+    color: #000;
+    font-size: 20px;
+    line-height: 20px;
+    font-weight: normal;
+}
+.title-font {
+    font-weight: normal;
+    font-size: 0.7em;
+}
+.price-table th {
+    width: auto;
+    height: 20px;
+    border: 1px solid #000;
+    text-align: center;
+    font-family: 'SimHei';
+    font-size: 0.7em;
+    color: #000;
+    font-weight: normal;
+}
+
+.price-info th, td {
+    font-family: 'SimHei';
+    font-size: 0.7em;
+    height: 20px;
+    color: #000;
+    font-weight: normal;
+}
+
+.print-p {
+    font-family: 'SimHei';
+    font-weight:normal;
+}
+.print-p span {
+        font-family: 'SimHei';
+        font-weight: normal;
+    }
+.formValue, .formTitle {
+   color:#000;
+}
+.bottom {
+    margin-top:20px;
+    margin-bottom:20px;
+}
+.price-table table {
+    border-left: 0px;
+}
+
+.price-table tr.noboder td {
+    border: 0px;
+}
+
+
+

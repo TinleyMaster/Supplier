@@ -1,0 +1,246 @@
+﻿
+@{
+    ViewBag.Title = "BatchDistributionIndex";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        initSelect();
+        gridList();
+    })
+    function initSelect() {
+        $.ajax({
+            url: '/DispatchManage/Dispath/GetDistributeDepartList',
+            type: 'GET',
+            dataType: 'json',
+            success: function (data) {
+                var opts = "  <option value=''></option>";
+                for (var i = 0; i < data.length; i++) {
+                    opts += "<option value='" + data[i].NAME + "'>" + data[i].NAME + "</option>";
+                }
+                $("#department").html(opts);
+            },
+            error: function () { }
+        });
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/DispatchManage/Dispath/GetBatchDistributionList",
+            height: $(window).height() - 128,
+            postData: {
+                status: $("#status").val(),
+                department: $("#department").val(),
+                qty: $("#qty").val(),
+                customer: $("#customer").val(),
+                supplier: $("#supplier").val(),
+                cus_os_no: $("#cus_os_no").val()
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: "托工单号", name: "TW_NO", width: 90, align: 'left', key: true },
+                { label: "托外货品", name: "MRP_NO", width: 100, align: 'left' },
+                { label: "货品名称", name: "NAME", width: 300, align: 'left' },
+                { label: "客户", name: "CUS_NO", width: 60, align: 'left' },
+                { label: "供应商", name: "SNM", width: 60, align: 'left' },
+                {
+                    label: "预交日期", name: "EST_DD", width: 80, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: "制造数量", name: "QTY", width: 50, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "尾数", name: "REMAIN_QTY", width: 50, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "制造部门", name: "DEP", width: 150, align: 'left' },
+                { label: "领料单号", name: "TW_ML4", width: 100, align: 'left' },
+                { label: "客户单号", name: "CUS_OS_NO", width: 90, align: 'left' }
+            ],
+            subGrid: true,
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                bindSubGrid(subgrid_id, row_id);
+            },
+            pager: "#gridPager",
+            multiselect: true,
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    status: $("#status").val(),
+                    department: $("#department").val(),
+                    qty: $("#qty").val(),
+                    customer: $("#customer").val(),
+                    supplier: $("#supplier").val(),
+                    cus_os_no: $("#cus_os_no").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_distribute() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        if (ids == "") {
+            return false;
+        }
+        var keyValues = ids.join(",");
+        $.submitForm({
+            url: "/DispatchManage/MOML/BatchDistribute",
+            param: { keyValues : keyValues },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function bindSubGrid(subgrid_id, row_id) {
+        var subgrid_table_id = subgrid_id + "_t";
+        var subgrid_pager_id = subgrid_id + "_pgr";
+        $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "' class='scroll'></table><div id='" + subgrid_pager_id + "' class='scroll'></div>");
+        $("#" + subgrid_table_id).dataGrid({
+            url: '/DispatchManage/Dispath/GetBatchDistributeBody?keyValue=' + row_id,
+            colModel: [
+                { label: '‎物料编码', name: 'PRD_NO', width: 150, align: 'left' },
+                { label: '物料名称‎', name: 'PRD_NAME', width: 300, align: 'left' },
+                { label: '仓库', name: 'WH', width: 60, align: 'left' },
+                {
+                    label: '应领量', name: 'QTY', width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '库存量', name: 'INV_QTY', width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue);
+                        } else {
+                            return "";
+                        }
+                    }
+                }
+            ]
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        // 获取DOM元素
+        const statusSelect = document.getElementById('status');
+        const qtySelect = document.getElementById('qty');
+
+        // 初始状态检查
+        updateQtySelectStatus();
+
+        // 监听发放状态选择框的变化
+        statusSelect.addEventListener('change', updateQtySelectStatus);
+
+        // 更新尾数选择框状态的函数
+        function updateQtySelectStatus() {
+            // 如果发放状态为"未发放"(value=0)，禁用尾数选择框
+            if (statusSelect.value === '0') {
+                qtySelect.disabled = true;
+                // 同时清空尾数选择框的选中值
+                qtySelect.value = '';
+            } else {
+                // 否则启用尾数选择框
+                qtySelect.disabled = false;
+            }
+        }
+    });
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>发放状态：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="status">
+                                    <option value="0">未发放</option>
+                                    <option value="1">已发放</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>部门：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="department"></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>尾数：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="qty">
+                                    <option></option>
+                                    <option value="0-10">0-10</option>
+                                    <option value="11-50">11-50</option>
+                                    <option value="101-500">101-500</option>
+                                    <option value="501">500以上</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>客户：</label>
+                            <div class="input-group">
+                                <input class="form-control" id="customer" type="text" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>供应商：</label>
+                            <div class="input-group">
+                                <input class="form-control" id="supplier" type="text" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>客户订单：</label>
+                            <div class="input-group">
+                                <input class="form-control" id="cus_os_no" type="text" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="dispath_distribute" class="btn btn-primary dropdown-text" onclick="btn_distribute()">发放</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>
+
+

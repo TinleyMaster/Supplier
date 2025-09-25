@@ -1,0 +1,364 @@
+﻿@{
+    ViewBag.Title = "AccessoryTypeTagPrint";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<link href="~/Content/js/treeview/jquery.treeview.css" rel="stylesheet" />
+<script src="~/Content/js/treeview/jquery.treeview.js"></script>
+<script src="~/Content/js/jqprint/jquery.jqprint-0.3.js"></script>
+<link media="print" href="~/Content/js/jqprint/jquery.jqprint.css" rel="stylesheet" />
+<link href="~/Content/js/jqprint/printStyle1.css" rel="stylesheet" media="print" />
+<style>
+    html, body {
+        -webkit-text-size-adjust: none;
+    }
+    .formTitle {
+        position: relative;
+        left: 0px;
+        text-align: right;
+        white-space: nowrap;
+        font-weight: normal;
+        min-width: 60px;
+        padding-right: 15px;
+    }
+
+    .formValue {
+        position: relative;
+        padding: 5px;
+        width: auto;
+        min-width: 80px;
+    }
+</style>
+<script>
+    var keyValue="@Model[0].IS_QUA";
+    var TY_NO = $.request("TY_NO");
+    var date = new Date();
+    var checkDate = date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate();
+    $(function () {
+        top.$(".content-iframe").css("background-color", "#f9f9f9");
+        $("#browser").treeview();
+    });
+    function btn_print() {
+        var strs = new Array(); //定义一数组
+        $("#" + keyValue).jqprint({
+            debug: false, //如果是true则可以显示iframe查看效果（iframe默认高和宽都很小，可以再源码中调大），默认是false
+            importCSS: true, //true表示引进原来的页面的css，默认是true。（如果是true，先会找$("link[media=print]")，若没有会去找$("link")中的css文件）
+            printContainer: true, //表示如果原来选择的对象必须被纳入打印（注意:设置为false可能会打破你的CSS规则）。
+            operaSupport: true//表示如果插件也必须支持歌opera浏览器，在这种情况下，它提供了建立一个临时的打印选项卡。默认是true
+        });
+    }
+    function btn_back() {
+        top.$(".content-tabs .page-tabs .active.menuTab i").click();
+    }
+    function changeBill(key) {
+        keyValue = key;
+        $(".tableinfo").css("display", "none");
+        $("#"+key).css("display", "block");
+    }
+</script>
+<div style="position: absolute; top: 22px; left: 8px;">
+    <ul id="browser" class="filetree treeview-famfamfam">
+        <li>
+            <span>@Model[0].PRD_NO</span>
+            <ul>
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    <li>
+                        <a onclick="changeBill('@Model[i].IS_QUA')">@Model[i].IS_QUA</a>
+                    </li>
+                }
+            </ul>
+        </li>
+    </ul>
+</div>
+<div style="position: absolute; top: 22px; right: 8px;">
+    <a class="btn btn-default " onclick="btn_print()"><i class="fa fa-print" style="margin-right: 5px; font-size: 13px;"></i>直接打印</a>
+    <a class="btn btn-default" onclick="btn_back()">退出</a>
+</div>
+<div class="price-box" style="width:350px;">
+    @if (Model.Count > 0)
+    {
+        for (int i = 0; i < Model.Count; i++)
+        {
+            if (i > 0)
+            {
+                if (Model[i].IS_QUA == "N")
+                {
+                    <div id="@Model[i].IS_QUA" class="tableinfo" style="display:none;margin:0 auto;">
+                        <table style="border-collapse:collapse;width:280px;height:260px;table-layout:auto;word-wrap:break-word;word-break:break-all;font-size:15px;-webkit-transform: scale(1);">
+                            <tr>
+                                <td colspan="4" style="text-align:center;">广州雄义精密五金有限公司</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" style="text-align:center;border-bottom:1px solid #000" id="title">
+                                    @if (Model[i].IS_QUA == "N")
+                                    {
+                                        <div>不合格</div> }
+                                    else
+                                    { <div>合格</div>}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="width:60px;">检验单号:</td>
+                                <td style="width:80px;" id="TY_NO">@Model[i].TY_NO</td>
+                                <td style="width:60px;">供应商:‎</td>
+                                <td style="width:70px;" id="SNM">@Model[i].SNM</td>
+                            </tr>
+                            <tr>
+                                <td>物料编码:</td>
+                                <td id="PRD_NO">@Model[i].PRD_NO</td>
+                                <td>数量:‎</td>
+                                <td id="QTY">@Model[i].QTY</td>
+                            </tr>
+                            <tr>
+                                <td>产品名称:</td>
+                                <td colspan="3" id="PRD_NAME">@Model[i].PRD_NAME</td>
+                            </tr>
+                            <tr>
+                                <td>规格:</td>
+                                <td colspan="3" id="SPC">@Model[i].SPC</td>
+                            </tr>
+                            <tr>
+                                @if (Model[i].IS_QUA == "N")
+                                {
+                                    <td id="">处理措施:</td>
+                                    <td colspan="3" id="DIS_WAY">@Model[i].DIS_WAY</td>
+                                }
+                                else
+                                {
+                                    <td id="">仓位:</td>
+                                    <td id="WH">@Model[i].WH</td>
+                                    <td id="">总箱数:</td>
+                                    <td id="BOX_QTY">@Model[i].BOX_QTY</td>
+                                }
+
+                            </tr>
+                            <tr>
+                                <td>检验员:</td>
+                                <td id="QC_MAN">@Model[i].QC_MAN</td>
+                                <td>检验日期‎:</td>
+                                <td id="TY_DD">@DateTime.Now.ToShortDateString()</td>
+                            </tr>
+                            @if (Model[i].IS_QUA == "N")
+                            {
+                                <tr>
+                                    <td>不良原因:</td>
+                                    <td colspan="3" id="DISQUA_DES">@Model[i].DISQUA_DES</td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+
+                }
+                else
+                {
+
+                    <div id="@Model[i].IS_QUA" class="tableinfo" style="display:none;margin:0 auto;">
+                        <table style="border-collapse:collapse;width:250px;height:220px;table-layout:auto;word-wrap:break-word;word-break:break-all;font-size:14px;-webkit-transform: scale(1);">
+                            <tr>
+                                <td colspan="4" style="text-align:center;">广州雄义精密五金有限公司</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" style="text-align:center;border-bottom:1px solid #000" id="title">
+                                    @if (Model[i].IS_QUA == "N")
+                                    {
+                                        <div>不合格</div> }
+                                    else
+                                    { <div>合格</div>}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="width:60px;">检验单号:</td>
+                                <td style="width:80px;" id="TY_NO">@Model[i].TY_NO</td>
+                                <td style="width:60px;">供应商:‎</td>
+                                <td style="width:70px;" id="SNM">@Model[i].SNM</td>
+                            </tr>
+                            <tr>
+                                <td>物料编码:</td>
+                                <td id="PRD_NO">@Model[i].PRD_NO</td>
+                                <td>数量:‎</td>
+                                <td id="QTY">@Model[i].QTY</td>
+                            </tr>
+                            <tr>
+                                <td>产品名称:</td>
+                                <td colspan="3" id="PRD_NAME">@Model[i].PRD_NAME</td>
+                            </tr>
+                            <tr>
+                                <td>规格:</td>
+                                <td colspan="3" id="SPC">@Model[i].SPC</td>
+                            </tr>
+                            <tr>
+                                @if (Model[i].IS_QUA == "N")
+                                {
+                                    <td id="">处理措施:</td>
+                                    <td colspan="3" id="DIS_WAY">@Model[i].DIS_WAY</td>
+                                }
+                                else
+                                {
+                                    <td id="">仓位:</td>
+                                    <td id="WH">@Model[i].WH</td>
+                                    <td id="">总箱数:</td>
+                                    <td id="BOX_QTY">@Model[i].BOX_QTY</td>
+                                }
+
+                            </tr>
+                            <tr>
+                                <td>检验员:</td>
+                                <td id="QC_MAN">@Model[i].QC_MAN</td>
+                                <td>检验日期‎:</td>
+                                <td id="TY_DD">@DateTime.Now.ToShortDateString()</td>
+                            </tr>
+                            @if (Model[i].IS_QUA == "N")
+                            {
+                                <tr>
+                                    <td>不良原因:</td>
+                                    <td colspan="3" id="DISQUA_DES">@Model[i].DISQUA_DES</td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                }
+            }
+            else
+            {
+                if (Model[i].IS_QUA == "N")
+                {
+                    <div id="@Model[i].IS_QUA" class="tableinfo" style="margin:0 auto;">
+                        <table style="border-collapse:collapse;width:280px;height:260px;table-layout:auto;word-wrap:break-word;word-break:break-all;font-size:15px;-webkit-transform: scale(1);">
+                            <tr>
+                                <td colspan="4" style="text-align:center;">广州雄义精密五金有限公司</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" style="text-align:center;border-bottom:1px solid #000" id="title">
+                                    @if (Model[i].IS_QUA == "N")
+                                    {
+                                        <div>不合格</div> }
+                                    else
+                                    { <div>合格</div>}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="width:60px;">检验单号:</td>
+                                <td style="width:80px;" id="TY_NO">@Model[i].TY_NO</td>
+                                <td style="width:60px;">供应商:‎</td>
+                                <td style="width:70px;" id="SNM">@Model[i].SNM</td>
+                            </tr>
+                            <tr>
+                                <td>物料编码:</td>
+                                <td id="PRD_NO">@Model[i].PRD_NO</td>
+                                <td>数量:‎</td>
+                                <td id="QTY">@Model[i].QTY</td>
+                            </tr>
+                            <tr>
+                                <td>产品名称:</td>
+                                <td colspan="3" id="PRD_NAME">@Model[i].PRD_NAME</td>
+                            </tr>
+                            <tr>
+                                <td>规格:</td>
+                                <td colspan="3" id="SPC">@Model[i].SPC</td>
+                            </tr>
+                            <tr>
+                                @if (Model[i].IS_QUA == "N")
+                                {
+                                    <td id="">处理措施:</td>
+                                    <td colspan="3" id="DIS_WAY">@Model[i].DIS_WAY</td>
+                                }
+                                else
+                                {
+                                    <td id="">仓位:</td>
+                                    <td id="WH">@Model[i].WH</td>
+                                    <td id="">总箱数:</td>
+                                    <td id="BOX_QTY">@Model[i].BOX_QTY</td>
+                                }
+
+                            </tr>
+                            <tr>
+                                <td>检验员:</td>
+                                <td id="QC_MAN">@Model[i].QC_MAN</td>
+                                <td>检验日期‎:</td>
+                                <td id="TY_DD">@DateTime.Now.ToShortDateString()</td>
+                            </tr>
+                            @if (Model[i].IS_QUA == "N")
+                            {
+                                <tr>
+                                    <td>不良原因:</td>
+                                    <td colspan="3" id="DISQUA_DES">@Model[i].DISQUA_DES</td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+
+                }
+                else
+                {
+                    <div id="@Model[i].IS_QUA" class="tableinfo" style="margin:0 auto;">
+                        <table style="border-collapse:collapse;width:250px;height:220px;table-layout:auto;word-wrap:break-word;word-break:break-all;font-size:14px;-webkit-transform: scale(1);">
+                            <tr>
+                                <td colspan="4" style="text-align:center;">广州雄义精密五金有限公司</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" style="text-align:center;border-bottom:1px solid #000" id="title">
+                                    @if (Model[i].IS_QUA == "N")
+                                    {
+                                        <div>不合格</div> }
+                                    else
+                                    { <div>合格</div>}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="width:60px;">检验单号:</td>
+                                <td style="width:80px;" id="TY_NO">@Model[i].TY_NO</td>
+                                <td style="width:60px;">供应商:‎</td>
+                                <td style="width:70px;" id="SNM">@Model[i].SNM</td>
+                            </tr>
+                            <tr>
+                                <td>物料编码:</td>
+                                <td id="PRD_NO">@Model[i].PRD_NO</td>
+                                <td>数量:‎</td>
+                                <td id="QTY">@Model[i].QTY</td>
+                            </tr>
+                            <tr>
+                                <td>产品名称:</td>
+                                <td colspan="3" id="PRD_NAME">@Model[i].PRD_NAME</td>
+                            </tr>
+                            <tr>
+                                <td>规格:</td>
+                                <td colspan="3" id="SPC">@Model[i].SPC</td>
+                            </tr>
+                            <tr>
+                                @if (Model[i].IS_QUA == "N") 
+                                {
+                                    <td id="">处理措施:</td>
+                                    <td colspan="3" id="DIS_WAY">@Model[i].DIS_WAY</td>
+                                }
+                                else
+                                {
+                                    <td id="">仓位:</td>
+                                    <td id="WH">@Model[i].WH</td>
+                                    <td id="">总箱数:</td>
+                                    <td id="BOX_QTY">@Model[i].BOX_QTY</td>
+                                }
+
+                            </tr>
+                            <tr>
+                                <td>检验员:</td>
+                                <td id="QC_MAN">@Model[i].QC_MAN</td>
+                                <td>检验日期‎:</td>
+                                <td id="TY_DD">@DateTime.Now.ToShortDateString()</td>
+                            </tr>
+                            @if (Model[i].IS_QUA == "N")
+                            {
+                                <tr>
+                                    <td>不良原因:</td>
+                                    <td colspan="3" id="DISQUA_DES">@Model[i].DISQUA_DES</td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                }
+                
+            }
+
+        }
+    }
+</div>
+

@@ -1,0 +1,166 @@
+﻿@{
+    ViewBag.Title = "今天需送货明细表";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        gridList();
+    })
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/PurchaseManage/Order/GetGoodsOfCountList",
+            height: $(window).height-98,
+            caption: '今天需送货明细表',
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    label: "单据日期", name: "os_dd", width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "厂商代号", name: "cus_no", width: 50, align: 'left' },
+                { label: "采购单号", name: "os_no", width: 80, align: 'left' },
+                { label: "物料编码", name: "prd_no", width: 90, align: 'left' },
+                { label: "物料名称", name: "prd_name", width: 90, align: 'left' },
+                { label: "型号", name: "name_eng", width: 70, align: 'left' },
+                { label: "规格", name: "spc", width: 90, align: 'left' },
+                {
+                    label: "采购数量", name: "qty", width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "单位", name: "ut", width: 50, align: 'left' },
+                {
+                    label: "交期", name: "est_dd", width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "收货仓", name: "wh", width: 45, align: 'left' },
+                { label: "备注", name: "rem", width: 50, align: 'left' },
+                {
+                    label: "已送数量", name: "YiSongQty", width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "在检数量", name: "ZaiJianQty", width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "已接收数量", name: "YiJieShouQty", width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "判退数量", name: "PanTuiQty", width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "未送数量", name: "WeiSongQty", width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "是否货迟", name: "IsLater", width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return cellvalue=="Y"?"是":"否";
+                        } else {
+                            return "";
+                        }
+                    }
+                }
+            ],
+            rowNum: -1
+        });
+    }
+    function btn_export() {
+        var keyValue = ".xls";
+        $.ajax({
+            url: '/PurchaseManage/Order/ExportExcel',
+            type: "GET",
+            data: {
+                keyValue: keyValue
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="goods_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+</div>

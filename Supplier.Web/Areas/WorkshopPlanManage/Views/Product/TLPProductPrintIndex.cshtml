@@ -1,0 +1,141 @@
+﻿
+@{
+    ViewBag.Title = "TLPProductPrintIndex";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+
+<script>
+    $(function () {
+        initDate();
+        gridList();
+    });
+    function initDate() {
+        var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth() + 1;
+        var date = d.getDate();
+        var start = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        var end = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        $.rangeDate("#startDate", "#endDate");
+        $("#startDate").val(start);
+        $("#endDate").val(end);
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/WorkshopPlanManage/Product/GetTLPProductPrintList",
+            height: $(window).height() - 128,
+            postData: {
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                poNo: $("#poNo").val(),
+                tag: $("#tag").val()
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    label: "生产日期", name: "PRODUCEDATE", width: 150, align: "left",
+                    formatter: "date", formatoptions: { srcformat: "Y-m-d", newformat: "Y-m-d" }
+                },
+                { label: "PO单号", name: "PONO", width: 150, align: "left" },
+                {
+                    label: "打印状态", name: "TLPPRINTTAG", width: 150, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return cellvalue=="Y"?"已打印":"未打印";
+                        } else {
+                            return "未打印";
+                        }
+                    }
+                },
+            ],
+            pager: "#gridPager",
+            multiselect: true,
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    poNo: $("#poNo").val(),
+                    tag: $("#tag").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_print() {
+        var rows = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        if (rows == "") {
+            return false;
+        }
+        var ponoValues = [];
+        for (var i = 0; i < rows.length; i++) {
+            var rowId = rows[i];
+            var rowData = $("#gridList").jqGrid('getRowData', rowId);
+            ponoValues.push(rowData.PONO);
+        }
+        var keyValue = ponoValues.join(',');
+        window.open("~/../TLPProductPrint?keyValue=" + keyValue, "_blank", null);
+    }
+    </script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>生产日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>PO单号：</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="poNo" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>打印状态：</label>
+                            <div class="input-group">
+                                <select id="tag" class="form-control">
+                                    <option value="N">未打印</option>
+                                    <option value="Y">已打印</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$('#gridList').jqGrid('setGridParam', {postData: {startDate: $('#startDate').val(), endDate: $('#endDate').val(),tag: $('#tag').val(),proType: $('#proType').val()}}).trigger('reloadGrid');"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="tlp_print" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_print()">打印</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>
+

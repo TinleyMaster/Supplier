@@ -1,0 +1,232 @@
+﻿@{
+    ViewBag.Title = "数据统计";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+
+<script>
+    $(function(){
+        initDate();
+        gridList();
+    });
+    function changeCondition()
+    {
+
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ProductionPlanManage/ProductionPlan/GetDataStatisticList",
+            height: $(window).height() - 158,
+            postData: {
+                    ddlState: $("#ddlState").val(),
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    Searchwhere: $("#Searchwhere").val()
+            },
+            colModel: [
+                { name:"C_DATES" ,  label:"统计日期"   ,align: "left",width:100,
+                  formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { name:"NAME",  label:"种类",align: "left",width:60 },
+                { name:"TW_ID",  label:"加工方式",align: "left",width:50,
+                    formatter: function (cellvalue, option, rowObject) {
+                       var value="";
+                        switch (cellvalue)
+                        { 
+                            case "1":
+                                value = "托外";
+                                break;
+                            case "2":
+                                value = "自制";
+                                break;
+                            case "5":
+                                value = "外购";
+                                break;
+                            default:
+                                value=cellvalue;
+                        }
+                        return value;
+                    }
+                },
+                { name:"TOTAL" ,  label:"需求项",align: "left",width:60 },
+                { name:"TERMS" ,  label:"准时项",align: "left",width:60 },
+                { name:"ONTIME" ,  label:"准时率",align: "left",width:60,
+                    formatter: function (cellvalue, option, rowObject) {
+                      return ((parseFloat(rowObject.TERMS)/parseFloat(rowObject.TOTAL))*100).toFixed(2)+"%";
+                    }
+                }
+            ],
+            gridComplete:function(){
+                var rowNum=parseInt($(this).getGridParam("records"));
+                if(rowNum > 0){
+                     $(".ui-jqgrid-sdiv").show();
+                     var estatecount=$(this).getCol("TOTAL",false,"sum");
+                     var realareasum=$(this).getCol("TERMS",false,"sum");
+                     var totalamountsum=$(this).getCol("ONTIME",false,"sum");
+                     $(this).footerData("set",{"TW_ID":"合计","TOTAL":estatecount,"TERMS":realareasum,"ONTIME":totalamountsum}); //将合计值显示出来
+                }else{
+                     $(".ui-jqgrid-sdiv").hide();
+                }
+            },
+            rowNum: -1,
+            footerrow:true, 
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    ddlState: $("#ddlState").val(),
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    Searchwhere: $("#Searchwhere").val()
+                },
+               page:1
+            }).trigger('reloadGrid');
+        });
+    }
+     function initDate() {
+     var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth() + 1;
+        var date = d.getDate();
+        if (date <= 0) {
+            month = month - 1;
+            if (month == 0) {
+                month = 12;
+                year = year - 1;
+            }
+            switch (month) {
+                case 1:
+                case 3:
+                case 5:
+                case 7:
+                case 8:
+                case 10:
+                case 12:
+                    date = 31 + date;
+                    break;
+                case 4:
+                case 6:
+                case 9:
+                case 11:
+                    date = 30 + date;
+                    break;
+                case 2:
+                    if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                        date = 29 + date;
+                    } else {
+                        date = 28 + date;
+                    }
+                    break;
+            }
+
+        }
+        var start = year + '-' + lay.digit(month) + '-' + lay.digit(date);
+        var end = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        $.rangeDate("#startDate", "#endDate");
+        $("#startDate").val(start);
+        $("#endDate").val(end);
+    }
+    function btn_export() {
+         var keyValue = ".xls";
+        $.ajax({
+            url: '/ProductionPlanManage/ProductionPlan/ExportDataStatisticExcel',
+            type: "GET",
+            data: {
+                keyValue: keyValue,
+                ddlState: $("#ddlState").val(),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                Searchwhere: $("#Searchwhere").val()
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>统计项：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="ddlState" onchange="changeCondition()">
+                                    <option value="Purchase">采购准时率</option>
+                                    <option value="Workshop">车间任务达成率</option>
+                                    <option value="Product">成品齐套率</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>依据条件：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="Searchwhere" onchange="ChangeCondition()">
+                                    <option value="Category">依种类</option>
+                                    <option value="Purchase">依采购</option>
+                                    <option value="Supplier">依厂商</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group box" id="date">
+                            <label>统计日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="statistics_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>

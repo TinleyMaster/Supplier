@@ -1,0 +1,357 @@
+﻿
+@{
+    ViewBag.Title = "ExammineProductDetail";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+@{
+    ViewBag.Title = "BaseProductForm";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script src="~/Content/js/dialog/dialog.js"></script>
+<style>
+    table td, th {
+        padding: 0;
+        font-size: 18px;
+    }
+
+    .proceTable {
+        width: 100%;
+        table-layout: fixed;
+    }
+
+        .proceTable td.formValue {
+            padding-right: 1%;
+        }
+
+        .proceTable td img {
+            height: 100px;
+        }
+
+    .btncontrainer {
+        float: right;
+    }
+
+        .btncontrainer input[type="text"] {
+            display: inline-block;
+        }
+
+    input[type="radio"] {
+        transform: scale(1.2);
+        margin-right: 4px;
+    }
+
+    textarea {
+        width: 100%;
+        height: 100%;
+    }
+
+    .qualified {
+        width: 100%;
+        height: 99%;
+        overflow-y: scroll;
+    }
+
+    .qualifiedbtn {
+        width: 100%;
+        height: 100%;
+        display: block;
+        padding: 0px;
+        line-height: 100px;
+    }
+
+    .input-btn-height {
+        padding: 10px 16px;
+        font-size: 18px;
+        line-height: 1.3333333;
+    }
+
+    .col-lg-1, .col-lg-10, .col-lg-11, .col-lg-12, .col-lg-2, .col-lg-3, .col-lg-4, .col-lg-5, .col-lg-6, .col-lg-7, .col-lg-8, .col-lg-9, .col-md-1, .col-md-10, .col-md-11, .col-md-12, .col-md-2, .col-md-3, .col-md-4, .col-md-5, .col-md-6, .col-md-7, .col-md-8, .col-md-9, .col-sm-1, .col-sm-10, .col-sm-11, .col-sm-12, .col-sm-2, .col-sm-3, .col-sm-4, .col-sm-5, .col-sm-6, .col-sm-7, .col-sm-8, .col-sm-9, .col-xs-1, .col-xs-10, .col-xs-11, .col-xs-12, .col-xs-2, .col-xs-3, .col-xs-4, .col-xs-5, .col-xs-6, .col-xs-7, .col-xs-8, .col-xs-9 {
+        position: relative;
+        min-height: 1px;
+        padding: 0px !important;
+    }
+
+    .col-md-5 {
+        width: 44.66%;
+    }
+
+    .div-container {
+        height: 100%;
+        width: 100%;
+        float: left;
+    }
+
+    .float-div {
+        padding: 0;
+        float: left;
+        width: 25%;
+        margin: 0px;
+    }
+
+    .div-title {
+        width: 100%;
+        height: 50px;
+        line-height: 50px;
+        text-align: center;
+        border: 1px solid;
+    }
+
+    .div-rule {
+        width: 100%;
+        border: 1px solid;
+        height: 50px;
+        float: left;
+    }
+
+    .div-img {
+        width: 100%;
+        height: 250px;
+        float: left;
+        border: 1px solid;
+        overflow: hidden;
+    }
+
+    .div-img img {
+        width: auto;
+        height: 250px;
+        display: block;
+    }
+
+    .div-num {
+        float: left;
+        width: 100%;
+        border: 1px solid;
+    }
+
+    .div-qualified {
+        width: 100%;
+        float: left;
+        height: 200px;
+        border: 1px solid;
+        overflow-y: scroll;
+        scroll-behavior: smooth;
+    }
+
+    textarea.form-control {
+        padding: 0;
+    }
+</style>
+<script>
+
+    let prdt_num = 0;
+
+    const keyValue = $.request("keyValue");
+
+    $(function () {
+        initForm();
+    });
+
+    function initForm() {
+        $.ajax({
+            url: '/ProductTrackManage/Product/GetExamineProductForm?keyValue=' + keyValue,
+            type: 'GET',
+            dataType: 'JSON',
+            success: function (data) {
+                let width = parseInt($('#processList').width() / data.length) - (data.length * 2);
+                let numwidth = parseInt(width / 2) - 2;
+                for (var i = 0; i < data.length; i++) {
+                    if (i == 0) {
+                        $("#PRD_NO").val(data[i].PRD_NO);
+                        $("#SPC").val(data[i].SPC);
+                        $("#PRD_NAME").val(data[i].PRD_NAME);
+                        $("#REMARK").val(data[i].REMARK);
+                        prdt_num = parseFloat(data[i].TEMPNUM == "" ? 0 : data[i].TEMPNUM);
+                    }
+                    if (data[i].ITM != "") {
+                        if ($("#preview_" + data[i].ITM).length == 0) {
+                            addITMProcesse(data[i].ITM, width, numwidth);
+                        }
+                        $("#remainder_" + data[i].ITM).text(data[i].REMAINNUM == "" ? 0 : data[i].REMAINNUM);
+                        $("#verified_" + data[i].ITM).text(data[i].VERIFNUM == "" ? 0 : data[i].VERIFNUM);
+                        $("#preview_" + data[i].ITM).attr("src", location.origin + data[i].IMGURL);
+                        $("#RULE_" + data[i].ITM).html(data[i].RULE);
+                        var QUALIFIED = data[i].QUALIFIED.split(',');
+                        var DISQUALIFIED = data[i].DISQUALIFIED.split(',');
+                        QUALIFIED = QUALIFIED.filter((q) => q != "");
+                        DISQUALIFIED = DISQUALIFIED.filter((q) => q != "");
+                        showItems(QUALIFIED, DISQUALIFIED, data[i].ITM);
+                        if (i == data.length - 1 && $("table tfoot").length == 0) {
+                            addFootBtn();
+                            $("#EXAMINER").val(data[i].EXAMINER);
+                            $("#REMARK").val(data[i].REMARK);
+                        }
+                    }
+                }
+                $(".img").click(function () {
+                    var src = $(this).attr("src");
+                    showImage(src);
+                });
+            },
+            error: function (xhr, status, error) {
+                console.log("请求出错: " + status + ", 错误信息: " + error);
+            }
+        });
+    }
+    
+    function addFootBtn() {
+        var htmlStr = '<tfoot><tr><td colspan="4"><div class="col-md-12">'
+            + '<textarea id="REMARK" class="form-control" style="height:80px;" placeholder="备注"></textarea>'
+            + '</div><div class="btncontrainer">检查人：<input type="text" id="EXAMINER" class="form-control input-btn-height" />'
+            + '</div></td></tr></tfoot>';
+        $("#exammineList").append(htmlStr);
+    }
+
+    function addITMProcesse(itm, width, numwidth) {
+        var htmlStr = '<div class="float-div" style="width:' + width + 'px;height:100%;">'
+            + '<div class="div-title">工序' + itm + '</div>'
+            + '<div class="div-img"><img class="img" id="preview_' + itm + '" /></div>'
+            + '<div class="div-rule" id="RULE_' + itm + '"></div>'
+            + '<div class="div-num"><div style="width:' + numwidth + 'px;float:left;">剩余数量：<span id="remainder_' + itm + '"></span></div>'
+            + '<div style="width:' + (numwidth + 1) + 'px;float:left;">已检数量：<span id="verified_' + itm + '"></span></div></div>'
+            + '<div class="div-qualified" id="qualified_' + itm + '"></div>'
+            + '</div>';
+        $("#processList").append(htmlStr);
+    }
+
+    function addQualified(itm) {
+        let ve_num = parseInt($("#verified_" + itm).text() == "" ? 0 : $("#verified_" + itm).text());
+        let re_num = parseInt($("#remainder_" + itm).text() == "" ? 0 : $("#remainder_" + itm).text());
+        if (re_num == 0 || ve_num >= prdt_num) {
+            return;
+        }
+        ve_num++; re_num--;
+        $.ajax({
+            url: '/ProductTrackManage/Product/SaveItems',
+            data: { VERIF_TAG: true, QC_NO: keyValue, PRD_NO: $("#PRD_NO").val(), ITM: itm, VERIFNUM: ve_num, REMAINNUM: re_num },
+            type: 'POST',
+            dataType: 'JSON',
+            success: function (data) {
+                if (data.state = "success") {
+                    if (data.message == "已检完!") {
+                        $.modalMsg(data.message, data.state);
+                    }
+                    initForm();
+                } else { $.modalMsg(data.message); }
+            },
+            error: function (xhr, status, error) {
+                console.log("请求出错: " + status + ", 错误信息: " + error);
+            }
+        });
+    }
+
+    function addDisQualified(itm) {
+        let ve_num = parseInt($("#verified_" + itm).text() == "" ? 0 : $("#verified_" + itm).text());
+        let re_num = parseInt($("#remainder_" + itm).text() == "" ? 0 : $("#remainder_" + itm).text());
+        if (re_num == 0 || ve_num >= prdt_num) {
+            return;
+        }
+        $.ajax({
+            url: '/ProductTrackManage/Product/SaveItems',
+            data: { VERIF_TAG: false, QC_NO: keyValue, PRD_NO: $("#PRD_NO").val(), ITM: itm, VERIFNUM: ve_num, REMAINNUM: re_num },
+            type: 'POST',
+            dataType: 'JSON',
+            success: function (data) {
+                if (data.status = "success") {
+                    if (data.message == "已检完!") {
+                        $.modalMsg(data.message, data.state);
+                    }
+                    initForm();
+                } else { $.modalMsg(data.message, data.state); }
+            },
+            error: function (xhr, status, error) {
+                console.log("请求出错: " + status + ", 错误信息: " + error);
+            }
+        });
+    }
+
+    function delVerfied(itm) {
+        let ve_num = parseInt($("#verified_" + itm).text() == "" ? 0 : $("#verified_" + itm).text());
+        let re_num = parseInt($("#remainder_" + itm).text() == "" ? 0 : $("#remainder_" + itm).text());
+        if (ve_num == 0) {
+            return;
+        }
+        $.ajax({
+            url: '/ProductTrackManage/Product/DeleteItems',
+            data: {
+                QC_NO: keyValue, PRD_NO: $("#PRD_NO").val(), ITM: itm,
+                VERIFNUM: ve_num, REMAINNUM: re_num
+            },
+            type: 'POST',
+            dataType: 'JSON',
+            success: function (data) {
+                ve_num--; re_num++;
+                initForm();
+            },
+            error: function (xhr, status, error) {
+                alert("请求出错: " + status + ", 错误信息: " + error);
+            }
+        });
+    }
+
+    function showItems(qualified, disqualified, itm) {
+        let svgs = '';
+        if (qualified.length == 0 && disqualified.length == 0) {
+            $("#qualified_" + itm).html("");
+            return;
+        }
+        for (var i = 1; i <= qualified.length + disqualified.length; i++) {
+            let color = '';
+            if (qualified.filter(t => parseInt(t) == i).length > 0) {
+                color = 'green';
+            } else {
+                color = 'red';
+            }
+            svgs += '<svg width="25" height="25" viewBox="0 0 40 40"><circle cx = "20" cy = "20" r = "18" fill = "' + color + '"/>'
+                + '<text x="20" y="26" text-anchor="middle" font-size="18" fill="white">' + i + '</text></svg>';
+        }
+        $("#qualified_" + itm).html(svgs);
+    }
+
+</script>
+<form name="myForm" id="form1">
+    <div style="padding-top: 5px; margin-left: 10px;margin-right: 10px;">
+        <table class="form" id="exammineList">
+            <thead>
+                <tr>
+                    <th class="formTitle">成品编码</th>
+                    <td class="formValue">
+                        <input id="PRD_NO" name="PRD_NO" class="form-control required" readonly="readonly">
+                    </td>
+                    <th class="formTitle">产品型号</th>
+                    <td class="formValue">
+                        <input id="SPC" name="SPC" type="text" class="form-control" readonly="readonly" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle">中文名称</th>
+                    <td class="formValue">
+                        <input id="PRD_NAME" name="PRD_NAME" class="form-control required" readonly="readonly">
+                    </td>
+                    <th class="formTitle">备注</th>
+                    <td class="formValue">
+                        <input id="REMARK" name="REMARK" type="text" class="form-control" readonly="readonly" />
+                    </td>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="4" style="padding:0px;">
+                        <div class="div-container" id="processList">
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</form>
+<div id="showImage_Form" class="modal">
+    <div class="modal-body">
+        <button data-dismiss="modal" class="close" type="button" style="color: white; transform: scale(2,2); opacity: 0.8;">&times;</button>
+        <div id="img_show">
+        </div>
+    </div>
+</div>
+
+
+
+

@@ -1,0 +1,128 @@
+﻿
+@{
+    ViewBag.Title = "SaveExmineProductForm";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<style>
+    table td, th {
+        border: 1px solid;
+        padding: 0px;
+        font-size: 14px;
+    }
+
+    .proceTable td.formValue {
+        padding-right: 1%;
+    }
+
+    input[type="radio"] {
+        transform: scale(1.2);
+        margin-right: 4px;
+    }
+
+    textarea {
+        width: 100%;
+        height: 100%;
+    }
+</style>
+<script>
+    let row = 1;
+    const keyValue = $.request("keyValue");
+    $(function () {
+        initLine();
+        laydate.render({
+            elem: '#NEED_DD',
+            trigger: 'click'
+        });
+    });
+    function initLine() {
+        $.ajax({
+            url: '/ProductTrackManage/Product/GetAllProduceLineList',
+            type: 'GET',
+            async: false,
+            dataType: 'JSON',
+            success: function (data) {
+                var opts = '';
+                for (var i = 0; i < data.length; i++) {
+                    opts += '<option value="' + data[i].DEP + '">' + data[i].DEP + '</option>';
+                }
+                $("#DEP").html(opts);
+            },
+            error: function () { }
+        });
+    }
+    function submitForm() {
+        if (!$('#form1').formValid()) {
+            return false;
+        }
+        if (isNaN($("#QTY").val()) || isNaN($("#TEMPNUM").val()) || isNaN($("#UNITTIME").val())) {
+            $.modalMsg("非法数据格式!", "error");
+            return false;
+        }
+        $.submitForm({
+            url: "/ProductTrackManage/Product/SubmitExammineProduct",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+</script>
+<form name="myForm" id="form1">
+    <div style="padding-top: 20px; margin-right: 20px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">组别</th>
+                <td class="formValue">
+                    <select id="DEP" name="DEP" class="form-control"></select>
+                </td>
+                <th class="formTitle">制令单号</th>
+                <td class="formValue">
+                    <input id="MO_NO" name="MO_NO" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">成品编码</th>
+                <td class="formValue">
+                    <input id="MRP_NO" name="MRP_NO" class="form-control required">
+                </td>
+                <th class="formTitle">产品型号</th>
+                <td class="formValue">
+                    <input id="NAME_ENG" name="NAME_ENG" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">中文名称</th>
+                <td class="formValue">
+                    <input id="NAME" name="NAME" class="form-control required">
+                </td>
+                <th class="formTitle">订单数</th>
+                <td class="formValue">
+                    <input id="QTY" name="QTY" class="form-control required">
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">检验数量</th>
+                <td class="formValue">
+                    <input id="TEMPNUM" name="TEMPNUM" class="form-control required">
+                </td>
+                <th class="formTitle">标准工时(H)</th>
+                <td class="formValue">
+                    <input id="UNITTIME" name="UNITTIME" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">需求日期</th>
+                <td class="formValue">
+                    <input id="NEED_DD" name="NEED_DD" type="text" class="form-control" />
+                </td>
+                <th class="formTitle">领料单号</th>
+                <td class="formValue">
+                    <input id="NEW_ML_NO" name="NEW_ML_NO" type="text" class="form-control" />
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>
+
+
+

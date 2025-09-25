@@ -1,0 +1,124 @@
+﻿@{
+    ViewBag.Title = "EditForm";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script>
+    function getJson() {
+        var box = location.search.length > 0 ? location.search.slice(1) : '';
+        var box2 = box.split('&');
+        var box3 = null, box4 = [], name = null, value = null;
+        for (var i = 0; i < box2.length; i++) {
+            box3 = box2[i].split('=');
+            name = box3[0];
+            value = decodeURI(box3[1]);
+            box4[name] = value;
+        };
+        return box4;
+    };
+    $(function () {
+        var data = getJson();
+        $("#form1").formSerialize(data);
+        if (data.isSupplier) {
+            $("#CS_REM").val(data.XY_REM);
+        }
+    });
+    function submitForm() {
+        if (isNaN($("#CARTON").val())) {
+            $.modalMsg("箱数必须是数字！", "error");
+            return false;
+        }
+        $.submitForm({
+                url: "/DeliveryManage/Delivery/SubmitEditForm",
+                param: $("#form1").formSerialize(),
+                success: function () {
+                    $.currentWindow().$("#gridList").resetSelection();
+                    $.currentWindow().$("#gridList").trigger("reloadGrid");
+                }
+            })
+        
+    }
+</script>
+<form name="myForm" id="form1">
+    <div style="padding-top: 20px; margin-right: 20px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">厂商简称</th>
+                <td class="formValue">
+                    <input id="EST_ITM1" type="hidden" />
+                    <input id="ID" type="hidden" />
+                    <input id="CUS" name="CUS" class="form-control required" disabled="disabled">
+                </td>
+                <th class="formTitle">采购单号</th>
+                <td class="formValue">
+                    <input id="OS_NO1" name="OS_NO1" type="text" class="form-control" disabled="disabled" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">物料编码</th>
+                <td class="formValue">
+                    <input id="PRD_NO" name="PRD_NO" type="text" class="form-control required"  disabled="disabled"/>
+                </td>
+                <th class="formTitle">物料名称</th>
+                <td class="formValue">
+                    <input id="NAME" name="NAME" type="text" class="form-control required" disabled="disabled" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">预交日期</th>
+                <td class="formValue">
+                    <input id="HOPE_DD" name="HOPE_DD" class="form-control required" style="width: 100%;" disabled="disabled"/>
+                </td>
+                <th class="formTitle">送货日期</th>
+                <td class="formValue">
+                    <input id="EST_DD" name="CS_SH_DD" disabled="disabled" class="form-control required" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">预送数量</th>
+                <td class="formValue">
+                    <input id="QTY_REDAY" name="QTY_REDAY" class="form-control required" disabled="disabled"/>
+                </td>
+                <th class="formTitle">单　　位</th>
+                <td class="formValue">
+                    <input id="UT" name="UT" class="form-control required" disabled="disabled" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">实收数量</th>
+                <td class="formValue">
+                    <input id="QTY_REDAY1" name="QTY_REDAY1" class="form-control required" />
+                </td>
+                <th class="formTitle">已送数量</th>
+                <td class="formValue">
+                    <input id="QTY_RK" name="QTY_RK" class="form-control required" disabled="disabled"/>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">副 数 量</th>
+                <td class="formValue">
+                    <input id="QTY1" name="QTY1" class="form-control required"/>
+                </td>
+                <th class="formTitle">副 单 位</th>
+                <td class="formValue">
+                    <input id="UT1" name="UT1" class="form-control required" disabled="disabled"/>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">箱　　数</th>
+                <td class="formValue">
+                    <input id="CARTON" name="CARTON" class="form-control required" />
+                </td>
+                <th class="formTitle">送 检 区　</th>
+                <td class="formValue">
+                    <input id="MAT_POSITION" name="MAT_POSITION" class="form-control required"/>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">备　　注</th>
+                <td class="formValue" colspan="3">
+                    <textarea id="CS_REM" name="CS_REM" class="form-control"></textarea>
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>

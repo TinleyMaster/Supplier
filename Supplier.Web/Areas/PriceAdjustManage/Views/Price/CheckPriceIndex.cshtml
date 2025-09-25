@@ -1,0 +1,477 @@
+﻿@{
+    ViewBag.Title = "调价单审核";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        initDate();
+        gridList();
+        $("#isAll").click(function () {
+            if ($("#isAll").is(":checked")) {
+                var ids = $('#gridList').jqGrid("getDataIDs");
+                for (var i = 0; i < ids.length; i++) {
+                    $('#gridList').jqGrid('setSelection', ids[i]);
+                }
+                var total = $('#gridList').jqGrid('getGridParam', 'records'); //获取查询得到的总记录数量
+                $("#lab_title").html("已选中" + total + "条记录");
+            } else {
+                $("#gridList").jqGrid('resetSelection');
+                $("#lab_title").html("");
+            }
+
+        });
+    });
+    function initDate() {
+        var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth() + 1;
+        var date = d.getDate();
+        switch (month) {
+            case 1:
+            case 3:
+            case 5:
+            case 7:
+            case 8:
+            case 10:
+            case 12:
+                date = 31;
+                break;
+            case 4:
+            case 6:
+            case 9:
+            case 11:
+                date = 30;
+                break;
+            case 2:
+                if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                    date = 29;
+                } else {
+                    date = 28;
+                }
+                break;
+        }
+        var start = year + '-' + lay.digit(month) + '-01';
+        var end = d.getFullYear() + '-' + lay.digit(month) + '-' + lay.digit(date);
+        $.rangeDate("#startDate", "#endDate");
+        $('#startDate').val(start);
+        $('#endDate').val(end);
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/PriceAdjustManage/Price/GetCheckPriceList",
+            height: $(window).height() - 178,
+            postData: {
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                tag: $("#tag").val(),
+                conValue: $("#conValue").val(),
+                isAll: true,
+                CWCHKE_ID: $("#CWCHKE_ID").val(),
+                CHANGE_ID: $("#CHANGE_ID").val()
+            },
+            colModel: [
+                { name: "ID", label: "主键", hidden: true, key: true },
+                {
+                    name: "CUR_ID", label: "币别", align: "left", width: 35,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return cellvalue == "000000" ? "CNY" : cellvalue;
+                    }
+                },
+                {
+                    name: "CHANGE_ID", label: "种类", align: "left", width: 40,
+                    formatter: function (cellvalue, options, rowObject) {
+                        var value = "";
+                        switch (parseInt(cellvalue)) {
+                            case 1:
+                                value = "采购";
+                                break;
+                            case 2:
+                                value = "型材";
+                                break;
+                            case 3:
+                                value = "托工";
+                                break;
+                        }
+                        return value;
+                    }
+                },
+                { name: "CHANGE_NO", label: "调价单号", align: "left", width: 80 },
+                { name: "BUYER", label: "采购员", align: "left", width: 40 },
+                { name: "PRD_NO", label: "物料编码", align: "left", width: 90 },
+                { name: "NAME", label: "物料名称", align: "left", width: 100 },
+                { name: "SPC", label: "规格", align: "left", width: 100 },
+                { name: "OLD_CUS", label: "原厂商", align: "left", width: 70 },
+                { name: "NEW_CUS", label: "新厂商", align: "left", width: 70 },
+                {
+                    name: "OLD_UP", label: "原单价", align: "left", width: 50,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "NEW_UP", label: "新单价", align: "left", width: 50,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "OLD_TAX", label: "原税率", align: "left", width: 50,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue) * 100 + "%";
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "NEW_TAX", label: "新税率", align: "left", width: 50,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue) * 100 + "%";
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                {
+                    name: "START_DATE", label: "调价日期", align: "left", width: 75,
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    name: "RTO_TAX_OLD", label: "原厂商税率", align: "left", width: 62,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2) + "%";
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "RTO_TAX_NEW", label: "新厂商税率", align: "left", width: 62,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2) + "%";
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "CWCHKE_ID", label: "是否审核", align: "left", width: 55,
+                    formatter: function (cellvalue, options, rowObject) {
+                        var value = "";
+                        switch (cellvalue) {
+                            case "F":
+                                value = "未审核";
+                                break;
+                            case "T":
+                                value = "通过";
+                                break;
+                            case "N":
+                                value = "不通过";
+                                break;
+                        }
+                        return value;
+                    }
+                },
+                {
+                    name: "MDJUP", label: "最低启用价", align: "left", width: 65,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "MTDJUP", label: "最近截止价", align: "left", width: 65,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "SUP1_MDJUP", label: "主供应商价", align: "left", width: 65,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { name: "REM", label: "备注", align: "left", width: 50 },
+                { name: "COUNTNUM", label: "记录数", align: "left", width: 40 },
+                { name: "NOT_REASON", label: "不通过理由", align: "left", width: 80 }
+            ],
+            loadComplete: function () {
+                if ($("#isAll").is(":checked")) {
+                    var ids = $('#gridList').jqGrid("getDataIDs");
+                    for (var i = 0; i < ids.length; i++) {
+                        $('#gridList').jqGrid('setSelection', ids[i]);
+                    }
+                    var total = $('#gridList').jqGrid('getGridParam', 'records'); //获取查询得到的总记录数量
+                    $("#lab_title").html("已选中" + total + "条记录");
+                } else {
+                    $("#gridList").jqGrid('resetSelection');
+                    $("#lab_title").html("");
+                }
+            },
+            pager: "#gridPager",
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            multiselect: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    tag: $("#tag").val(),
+                    conValue: $("#conValue").val(),
+                    isAll: true,
+                    CWCHKE_ID: $("#CWCHKE_ID").val(),
+                    CHANGE_ID: $("#CHANGE_ID").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_pass() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        if (!$("#isAll").is(":checked") && ids == "") {
+            $.modalAlert("未选中一条记录", "error");
+            return false;
+        }
+        if ($("#isAll").is(":checked")) {
+            ids = $("#gridList").jqGrid('getDataIDs');
+        }
+        $.submitForm({
+            url: "/PriceAdjustManage/Price/PassPriceForm",
+            param: {
+                AllData: encodeURIComponent(ids),
+                isAll: $("#isAll").is(":checked"),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                tag: $("#tag").val(),
+                conValue: $("#conValue").val(),
+                CWCHKE_ID: $("#CWCHKE_ID").val(),
+                CHANGE_ID: $("#CHANGE_ID").val()
+            },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function btn_dispass() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        if (!$("#isAll").is(":checked") && ids == "") {
+            $.modalAlert("未选中一条记录", "error");
+            return false;
+        }
+        if ($("#isAll").is(":checked")) {
+            ids = $("#gridList").jqGrid('getDataIDs');
+        }
+        $.submitForm({
+            url: "/PriceAdjustManage/Price/NotPassPriceForm",
+            param: {
+                AllData: encodeURIComponent(ids),
+                isAll: $("#isAll").is(":checked"),
+                reson: $("#reson").val(),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                tag: $("#tag").val(),
+                conValue: $("#conValue").val(),
+                CWCHKE_ID: $("#CWCHKE_ID").val(),
+                CHANGE_ID: $("#CHANGE_ID").val()
+            },
+            success: function () {
+                $("#myModal").modal('hide');
+                $("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function btn_export() {
+        var keyValue = ".xls";
+        $.ajax({
+            url: '/PriceAdjustManage/Price/ExportExcel',
+            type: "GET",
+            data: {
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                tag: $("#tag").val(),
+                conValue: $("#conValue").val(),
+                isAll: true,
+                CWCHKE_ID: $("#CWCHKE_ID").val(),
+                CHANGE_ID: $("#CHANGE_ID").val()
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel" style="height:100px;">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>查询条件：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="tag">
+                                    <option value="0">请选择</option>
+                                    <option value="1">调价单号</option>
+                                    <option value="4">物料编码</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <input type="text" id="conValue" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>审核状态：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="CWCHKE_ID">
+                                    <option value="">==请选择==</option>
+                                    <option value="F">未审核</option>
+                                    <option value="T">审核通过</option>
+                                    <option value="N">审核不通过</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>种类：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="CHANGE_ID">
+                                    <option value="">请选择</option>
+                                    <option value="1">采购</option>
+                                    <option value="2">型材</option>
+                                    <option value="3">托工</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>调价日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <input type="checkbox" id="isAll" style="margin-left:15px;margin-top:19px;float:left;" />
+                            <label>全选：</label>
+                            <label id="lab_title" style="color:red;font-size:10px;"></label>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="price_pass" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_pass()">通过</a>
+        </div>
+        <div class="btn-group">
+            <a id="price_dispass" authorize="yes" class="btn btn-primary dropdown-text" data-toggle="modal" data-target="#myModal">不通过</a>
+        </div>
+        <div class="btn-group">
+            <a id="price_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body">
+                <form id="form1">
+                    <div style="margin-top: 10px; margin-left: 10px; margin-right: 10px;">
+                        <table class="form">
+                            <tr>
+                                <th class="formTitle">不合格理由</th>
+                                <td class="formValue">
+                                    <input class="form-control" id="reson" />
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="btn_dispass()">
+                    提交
+                </button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

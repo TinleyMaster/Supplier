@@ -1,0 +1,350 @@
+﻿@{
+    ViewBag.Title = "生产部时间配置";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script src="~/Content/js/jquery/jquery.form.js"></script>
+<script>
+    $(function(){
+     initDate();
+     girdList();
+    });
+    function girdList(){
+    var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/WorkshopPlanManage/Product/GetProductConfigList",
+            height: $(window).height() - 148,
+            postData: {
+                date: $.trim($("#date").val()),
+                depart: $.trim($("#depart").val())
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: "BILLNO", name: "BILLNO",hidden: true },
+                { label: "组号", name: "DEP", width: 100, align: "left" },
+                { label: "组名", name: "NAME", width: 200, align: "left" },
+                {
+                    label: "生产日期", name: "PRODUCTDATE", width: 150, align: "left",
+                    formatter: "date", formatoptions: { srcformat: "Y-m-d", newformat: "Y-m-d" }
+                },
+                { label: "人数", name: "HUMAN", width: 100, align: "left" },
+                { label: "人均工时", name: "WORKTIME", width: 100, align: "left" }
+            ],
+            multiselect: true,
+            rowNum: -1,
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    date: $.trim($("#date").val()),
+                    depart: $.trim($("#depart").val())
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function initDate() {
+        var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth() + 1;
+        var date = d.getDate();
+        switch (month) {
+            case 1:
+            case 3:
+            case 5:
+            case 7:
+            case 8:
+            case 10:
+            case 12:
+                if (date == 31) {
+                    if (month == 12) { year = year + 1; month = 1; date = 1; } else { month = month + 1; date = 01; }
+                } else { date = date + 1; }
+                break;
+            case 4:
+            case 6:
+            case 9:
+            case 11:
+                if (date == 30) {
+                    month = month + 1;
+                    date = 01;
+                } else { date = date + 1; }
+                break;
+            case 2:
+                if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                    if (date == 29) {
+                        month = month + 1;
+                        date = 01;
+                    } else { date = date + 1; }
+                } else {
+                    if (date == 28) {
+                        month = month + 1;
+                        date = 01;
+                    } else { date = date + 1; }
+                }
+                break;
+        }
+        laydate.render({
+            elem: '#date',
+            value: year + '-' + lay.digit(month) + '-' + lay.digit(date),
+            trigger: 'click'
+        });
+    }
+    function btn_lastday()
+    {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        if (ids.length == 0) {
+            $.modalMsg("未选择数据！", "error");
+            return;
+        }
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.submitForm({
+            url: "/WorkshopPlanManage/Product/PriousDayProduct",
+            param: { AllData: encodeURIComponent(AllData), date: $("#date").val(), human: $("#human").val(), time: $("#time").val() },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function btn_import()
+    {
+        $(".butt").css("display","none");
+        $("#myModal").modal('show');
+        $("#confirm").css("display","inline-block");
+    }
+    function btn_importBOM()
+    {
+        $(".butt").css("display", "none");
+        $("#myModal").modal('show');
+        $("#confirmBOM").css("display", "inline-block");
+    }
+    function btn_delete()
+    {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        if (ids.length == 0) {
+            $.modalMsg("未选择数据！", "error");
+            return;
+        }
+        var keyValue = "";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            keyValue += rowData.BILLNO;
+            if (i != ids.length - 1) {
+                keyValue += ",";
+            }
+        }
+        $.deleteForm({
+            url: "/WorkshopPlanManage/Product/DeleteTimeConData",
+            param: { keyValue: keyValue },
+            success: function () {
+               $("#gridList").resetSelection();
+               $("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function fileUpload() {
+        var form = new FormData(document.getElementById("myForm"));
+        $.ajax({
+            url: "/WorkshopPlanManage/Product/UploadFile",
+            type: "post",
+            data: form,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                var icon = "";
+                if (data.state == "success") {
+                    icon = "fa-check-circle";
+                    top.layer.msg(data.message, { icon: icon, time: 4000, shift: 5 });
+                    top.$(".layui-layer-msg").find('i.' + icon).parents('.layui-layer-msg').addClass('layui-layer-msg-' + data.state);
+                } else {
+                    top.layer.msg(data.message);
+                }
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+                $("#myModal").modal('hide');
+
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+    }
+    function fileUploadBOM() {
+        var form = new FormData(document.getElementById("myForm"));
+        $.ajax({
+            url: "/WorkshopPlanManage/Product/UploadFileBOM",
+            type: "post",
+            data: form,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                var icon = "";
+                if (data.state == "success") {
+                    icon = "fa-check-circle";
+                    top.layer.msg(data.message, { icon: icon, time: 4000, shift: 5 });
+                    top.$(".layui-layer-msg").find('i.' + icon).parents('.layui-layer-msg').addClass('layui-layer-msg-' + data.state);
+                } else {
+                    top.layer.msg(data.message);
+                }
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+                $("#myModal").modal('hide');
+
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+    }
+    function btn_save()
+    {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        if (ids.length==0)
+        {
+            $.modalMsg("未选择数据！","error");
+            return;
+        }
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.submitForm({
+            url: "/WorkshopPlanManage/Product/SaveProduct",
+            param: { AllData: encodeURIComponent(AllData), date: $("#date").val(), human: $("#human").val(), time: $("#time").val() },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function btn_download(value) {
+        $.downloadAttach("/File/Temp/", value);
+    }
+</script>
+<div class="topPanel" style="height:100px;">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>生产部门：</label>
+                            <div class="input-group">
+                                <select id="depart" class="form-control">
+                                    <option value="002">装配车间</option>
+                                    <option value="007">表面处理车间</option>
+                                    <option value="005">机加车间</option>
+                                    <option value="018">喷粉车间</option>
+                                    <option value="015">喷漆车间</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>生产日期：</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="date" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>配置人数：</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="human" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>人均工时：</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="time" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="btn-group">
+                                <a id="plan_save" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_save()">保存</a>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="btn-group">
+                                <a id="plan_lastday" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_lastday()">取上日</a>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="plan_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_import()">导入</a>
+        </div>
+        <div class="btn-group">
+            <a id="plan_del" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_delete()">删除</a>
+        </div>
+        <div class="btn-group">
+            <a id="plan_update" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_importBOM()">更新BOM工时</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title" id="myModalLabel">导入</h4>
+            </div>
+            <div class="modal-body">
+                <form name="form" id="myForm" enctype="multipart/form-data" method="post">
+                    <input type="file" name="picpath" id="picpath" style="display:none;" multiple="multiple" onchange="document.form.path.value=this.value" />
+                    <input name="path" readonly="readonly" class="form-inline">
+                    <a id="apply_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="document.form.picpath.click()">选择文件</a>
+                </form>
+                <div class="error" style="color:red;">
+                    <br />导入注意事项：<br />
+                    <br />1.EXCEL的表名称必须为Sheet1。
+                    <br /><a download="WorkTime.xls" id="template" onclick="btn_download('WorkTime.xls')">参考模板下载</a>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                <button type="button" style="display:none;" id="confirm" class="btn btn-primary butt" onclick="fileUpload()">提交</button>
+                <button type="button" style="display:none;" id="confirmBOM" class="btn btn-primary butt" onclick="fileUploadBOM()">提交</button>
+
+            </div>
+        </div>
+    </div>
+</div>

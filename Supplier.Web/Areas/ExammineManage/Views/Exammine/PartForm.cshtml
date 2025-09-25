@@ -1,0 +1,901 @@
+﻿@{
+    ViewBag.Title = "PartForm";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<style>
+    td {
+        border: 1px #00A9FF solid;
+    }
+
+    .ui-jqgrid .ui-jqgrid-bdiv {
+        overflow: hidden;
+    }
+
+    .ui-jqgrid .ui-jqgrid-view input {
+        padding: 3px 0px 0px 0px !important;
+    }
+    .ui-jqgrid .ui-jqgrid-view select {
+        padding: 3px 0px 0px 0px !important;
+    }
+
+    .ui-jqgrid .table-bordered td {
+        line-height: unset;
+        padding-right: 0px;
+    }
+
+    .ui-jqgrid .ui-jqgrid-btable tbody tr.jqgrow td {
+        overflow: hidden;
+        white-space: unset;
+        padding-right: 0px;
+        word-wrap: unset;
+        word-break: unset;
+        line-height: unset;
+    }
+
+    .ui-jqgrid .ui-jqgrid-view input {
+        margin: unset;
+    }
+    .ui-jqgrid .ui-jqgrid-view select {
+        margin: unset;
+    }
+
+   .ui-jqgrid .ui-jqgrid-view input{
+    width:150px;
+    height:25px;
+    line-height:20px;
+    font-size:15px;
+    }
+    .ui-jqgrid .ui-jqgrid-view select {
+        width: 80px;
+        height: 23px;
+        font-size: 15px;
+    }
+</style>
+<script>
+    var AllData, state, returnUrl, isLead = false;
+    var date = new Date(); var lastSel;//在顶部定义
+    var checkDate = date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate();
+    $(function () {
+        GetParam();
+        initRole();
+        initCheckDate();
+        initForm();
+        initButton(parseInt(AllData["CHE_ID"]));
+        gridList();
+        if (AllData["CHE_ID"] == 2 || AllData["CHE_ID"] == 3 || AllData["CHE_ID"] == 6  || (AllData["CHE_ID"] == 7 && isLead)) {
+            $("#divEdit").show();
+            $("#divMsg").hide();
+        } else {
+            $("#divMsg").show();
+            $("#divEdit").hide();
+            $("#btnSave").attr("disabled", "disabled");
+        }
+        $('input[name="rablWheAcc"]').click(function () {
+            if ($(this).val() == "N") {
+                var total = $("#gridList1").jqGrid('getDataIDs');
+                for (var i = 0; i < total.length; i++) {
+                    var rowData = $("#gridList1").jqGrid('getRowData', total[i]);
+                    $("#gridList1").jqGrid('setRowData', total[i], { QTY_LOST: rowData.QTY_CHK, QTY_OK: "0.00" });
+                    rowData = $("#gridList1").jqGrid('getRowData', total[i]);
+                    if (rowData.QTY_QC != null && rowData.QTY_OK != null && rowData.TY_NO != null, rowData.ITM != null) {
+                        $.ajax({
+                            url: '/ExammineManage/Exammine/UpdateQty',
+                            type: 'POST',
+                            async: false,
+                            dataType: 'JSON',
+                            data: { QTY_QC: rowData.QTY_QC, QTY_OK: rowData.QTY_OK, QTY_CHK: rowData.QTY_CHK, TY_NO: rowData.TY_NO, ITM: rowData.ITM },
+                            success: function (resp) {
+                                top.$.modalMsg(resp.message, resp.state);
+                            },
+                            error: function (e) {
+                                $.modalMsg(e.responseText, "error");
+                            }
+                        });
+                    }
+                }
+                $("#gridList1").jqGrid('setGridParam', {
+                    postData: {
+                        TY_NO: AllData["TY_NO"]
+                    }
+                }).trigger('reloadGrid');
+            }
+
+        })
+        
+    });
+    function newGuid() {
+        var guid = "";
+        for (var i = 1; i <= 32; i++) {
+            var n = Math.floor(Math.random() * 16.0).toString(16);
+            guid += n;
+            if ((i == 8) || (i == 12) || (i == 16) || (i == 20))
+                guid += "-";
+        }
+        return guid;
+    }
+    function GetParam() {
+        var param = location.search;
+        if (param != null && param != "") {
+            var param1 = param.split("&&");
+            state = param1[0].substring(param1[0].indexOf("=") + 1, param1[0].length);
+            AllData = param1[1].substring(param1[1].indexOf("=") + 1, param1[1].length);
+            AllData = eval('(' + decodeURIComponent(AllData) + ')'); 
+            returnUrl = param1[2].substring(param1[2].indexOf("=") + 1, param1[2].length);
+        }
+    }
+    function initForm() {
+        $("#lblChkNo").text(AllData["TY_NO"]);
+        $("#lblChkDate").text(AllData["TY_DD"]);
+        $("#lblCheckId").text(AllData["TY_NO"]);
+        $("#lblCheckDate").text(AllData["TY_DD"]);
+        $("#ITM").val(AllData["ITM"]);
+        $("#ddlQCDate").html("<option value=''>==请选择==</option><option value='" + AllData["CHK_MAN"] + checkDate + "'>" + AllData["CHK_MAN"] + checkDate + "</option>");
+        $.ajax({
+            url: '/ExammineManage/Exammine/GetSupplier?TY_NO=' + AllData["TY_NO"],
+            type: 'GET',
+            dataType: 'JSON',
+            success: function (resp) {
+                $("#lblSupplier").text(resp);
+                $("#lblSupplierId").text(resp);
+            },
+            error: function () { }
+        });
+        $.ajax({
+            url: '/ExammineManage/Exammine/SetTable?TY_NO=' + AllData["TY_NO"],
+            type: 'GET',
+            dataType: 'JSON',
+            success: function (data) {
+                for (var i = 0; i < data.length; i++) {
+                    $("#lblQcDate").text(data[i].QC_DATE);
+                    $("#lblFinChkDate").text(data[i].CHK_DATE);
+                    $("#lblManDate").text(data[i].MAN_DATE);
+                    var whe_acc = data[i].WHE_ACC == "Y" ? "■接收 □不接收" : "□接收 ■不接收";
+                    var fin_wheacc = data[i].FIN_WHEACC == "" ? "□接收 □不接收": data[i].FIN_WHEACC== "Y" ? "■接收 □不接收" : "□接收 ■不接收";
+                    $("#lblDisQuaDes").text(data[i].DISQUA_DES);
+                    $("#lblWheAcc").text(whe_acc);
+                    $("#lblDispose").text(data[i].DIS_WAY);
+                    $("#lblFinWheAcc").text(fin_wheacc);
+                    var app_sur = data[i].APP_SUR == "Y" ? "■合格 □不合格" : "□合格 ■不合格";
+                    var ass_res = data[i].ASS_RES == "Y" ? "■合格 □不合格" : "□合格 ■不合格";
+                    $("#lblAppMsg").text(app_sur);
+                    $("#lblAppDes").text(data[i].APPSUR_DES);
+                    $("#lblUnit").text(data[i].UNIT);
+                    $("#lblAssMsg").text(ass_res);
+                    $("#sltDispose").val(data[i].DIS_WAY);
+                    $("#ddlChkDate").val(data[i].CHK_DATE);
+                    $("#txtManDate").val(data[i].MAN_DATE);
+                    if (data[i].QC_DATE!="") {
+                        $("#ddlQCDate").html("<option value='" + data[i].QC_DATE + "'>" + data[i].QC_DATE + "</option>");
+                    }
+                    $("#txtDisQuaDes").html(data[i].DISQUA_DES);
+                    var unit = data[i].UNIT.substring(data[i].UNIT.length-2);
+                    var size = data[i].UNIT.substring(0, data[i].UNIT.length - 2);
+                    $("#valueUnit").val(size);
+                    $("input[name='rablAppSur'][value='" + data[i].APP_SUR +"']").attr("checked", true); 
+                    $("input[name='rablUnit'][value='" + unit +"']").attr("checked", true);
+                    $("input[name='rablAssRes'][value='" + data[i].ASS_RES + "']").attr("checked", true);
+                    $("input[name='rablWheAcc'][value='" + data[i].WHE_ACC + "']").attr("checked", true);
+                    $("input[name='rablFinWheAcc'][value='" + data[i].FIN_WHEACC + "']").attr("checked", true);
+                }
+              
+            },
+            error: function () { }
+        });
+    }
+    function initButton(keyValue) {
+        switch (keyValue) {
+            case 2:
+                $("#btnLabelPrint").attr("disabled", "disabled");
+                $("#btnExport").attr("disabled", "disabled");
+                $("#btnPrint").attr("disabled", "disabled");
+                break;
+            case 3:
+                $("#btnLabelPrint").attr("disabled", "disabled");
+                break;
+            case 4:
+                if (!parseInt(AllData["QTY_LOST_RTN"]) > 0) {
+                    $("#btnSave").attr("disabled", "disabled");
+                }
+                break;
+            case 5:
+                break;
+            default:
+                break;
+        }
+    }
+    function initCheckDate() {
+        var str = "<option value=''>==请选择==</option>";
+        str += "<option value='陆永列" + checkDate + "'  >陆永列" + checkDate + "</option>";
+        $("#ddlChkDate").html(str);
+    }
+    function ExportAreaWord() {
+        initForm();
+        $("#divMsg").wordExport(AllData["TY_NO"]);
+    }
+    function gridList() {
+        var $gridList = $("#gridList1"); 
+        $gridList.dataGrid({
+            url: "/ExammineManage/Exammine/GetPartList",
+            height: 'auto',
+            postData: {
+                TY_NO: AllData["TY_NO"]
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: 'TY_NO', name: 'TY_NO', hidden: true },
+                { label: 'ITM', name: 'ITM', hidden: true },
+                { label: '物料编码', name: 'PRD_NO', width: 100, align: 'left' },
+                { label: '产品名称', name: 'PRD_NAME', width: 200, align: 'left' },
+                { label: '产品规格', name: 'SPC', width: 220, align: 'left' },
+                {
+                    label: '数量', name: 'QTY_CHK', width: 35, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '抽检数量', name: '', width: 50, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        var num = parseFloat(rowObject.QTY_CHK);
+                        var result;
+                        if (num < 2.0) {
+                            result = num;
+                        }
+                        else if (num >= 2.0 && num <= 8.0) {
+                            result = 2.0;
+                        }
+                        else if (num >= 9.0 && num <= 15.0) {
+                            result = 3.0;
+                        }
+                        else if (num >= 16.0 && num <= 25.0) {
+                            result = 5.0;
+                        }
+                        else if (num >= 26.0 && num <= 50.0) {
+                            result = 8.0;
+                        }
+                        else if (num >= 51.0 && num <= 90.0) {
+                            result = 13.0;
+                        }
+                        else if (num >= 91.0 && num <= 150.0) {
+                            result = 20.0;
+                        }
+                        else if (num >= 151.0 && num <= 280.0) {
+                            result = 32.0;
+                        }
+                        else if (num >= 281.0 && num <= 500.0) {
+                            result = 50.0;
+                        }
+                        else if (num >= 501.0 && num <= 1200.0) {
+                            result = 80.0;
+                        }
+                        else if (num >= 1201.0 && num <= 3200.0) {
+                            result = 125.0;
+                        }
+                        else if (num >= 3201.0 && num <= 10000.0) {
+                            result = 200.0;
+                        }
+                        else if (num >= 10001.0 && num <= 35000.0) {
+                            result = 315.0;
+                        }
+                        else if (num >= 35001.0 && num <= 150000.0) {
+                            result = 500.0;
+                        }
+                        else if (num >= 150001.0 && num <= 500000.0) {
+                            result = 800.0;
+                        }
+                        else {
+                            result = 1250.0;
+                        }
+                        return result;
+                    }
+                },
+                {
+                    label: '合格数量', name: 'QTY_OK', width: 50, align: 'left', editable: true,
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '报废数量', name: 'QTY_QC', width: 60, align: 'left', editable: true,
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '不合格数量', name: 'QTY_LOST', width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: '采购单号', name: 'BIL_NO', width: 90, align: 'left' },
+                { label: '送检区', name: 'CHK_AREA', width: 50, align: 'left' }
+            ],
+            cellEdit: false,
+            cellsubmit: 'clientArray',
+            onCellSelect: function (rowid, index, contents, event) {
+                var total = $("#gridList1").jqGrid('getDataIDs');
+                for (var i = 0; i < total.length; i++) {
+                    $("#gridList1").editRow(total[i]);
+                }
+                $(".ui-jqgrid .ui-jqgrid-view #gridList1 input[type=text]").focus(function () {
+                    $(this).get(0).select();
+                });
+                $(".ui-jqgrid .ui-jqgrid-view #gridList1 input[type=text]").keydown(function (e) {
+                    if (e.keyCode == 13) {
+                        var name = $(this).attr("name");
+                        var rowid = $(this).attr("rowid");
+                        var rowData = $("#gridList1").jqGrid('getRowData', rowid);
+                        var obj = $("#gridList1").jqGrid("getDataIDs");
+                        for (var i = 0; i < obj.length; i++) {
+                            var row = $("#gridList1").jqGrid('getRowData', obj[i]);
+                            var parameter = {
+                                url: "/ExammineManage/Exammine/UpdateQty",
+                                mtype: "POST",
+                                extraparam: {
+                                    "TY_NO": row.TY_NO,
+                                    "ITM": row.ITM,
+                                    "QTY_CHK": row.QTY_CHK,
+                                },
+                                successfunc: function (XHR) {
+                                    var data = $.parseJSON(XHR.responseText);
+                                    $.modalMsg(data.message, data.state);
+                                }
+
+                            }
+                            $("#gridList1").saveRow(obj[i], parameter);
+                        }
+                        $("#gridList1").jqGrid('setGridParam', {
+                            postData: {
+                                TY_NO: AllData["TY_NO"]
+                            }
+                        }).trigger('reloadGrid');
+                    }
+                });
+            }
+        });
+        initGridList2();
+        $.ajax({
+            url: '/ExammineManage/Exammine/GetPartList',
+            type: 'GET',
+            data: { TY_NO: AllData["TY_NO"] },
+            dataType: 'JSON',
+            async: false,
+            success: function (data) {
+                var trs = "";
+                for (var i = 0; i < data.length; i++) {
+                    var QTY_CHK = data[i].QTY_CHK == null ? 0 : parseFloat(data[i].QTY_CHK).toFixed(2);
+                    var QTY_OK = data[i].QTY_OK == null ? 0 : parseFloat(data[i].QTY_OK).toFixed(2);
+                    var QTY_LOST = data[i].QTY_LOST == null ? 0 : parseFloat(data[i].QTY_LOST).toFixed(2);
+                    var QTY_QC = data[i].QTY_QC == null ? 0 : parseFloat(data[i].QTY_QC).toFixed(2);
+                    var CHK_AREA = data[i].CHK_AREA == null ? "" : data[i].CHK_AREA;
+                    if (i != data.length - 1) {
+                        trs += "<tr><td style='border-left:0px;'>" + data[i].PRD_NO + "</td><td>" + data[i].PRD_NAME + "</td><td>" + data[i].SPC + "</td><td>"
+                       + QTY_CHK + "</td><td>" + QTY_QC + "</td><td>" + QTY_OK + "</td><td>"
+                       + QTY_LOST + "</td><td>" + data[i].BIL_NO + "</td><td style='border-right:0px;'>" + CHK_AREA + "</td></tr>";
+                    } else {
+                        trs += "<tr><td style='border-left:0px;border-bottom:0px;'>" + data[i].PRD_NO + "</td><td style='border-bottom:0px;'>" + data[i].PRD_NAME + "</td><td style='border-bottom:0px;'>" + data[i].SPC + "</td><td style='border-bottom:0px;'>"
+                       + QTY_CHK + "</td><td style='border-bottom:0px;'>" + QTY_QC + "</td><td style='border-bottom:0px;'>" + QTY_OK + "</td><td style='border-bottom:0px;'>"
+                       + QTY_LOST + "</td><td style='border-bottom:0px;'>" + data[i].BIL_NO + "</td><td style='border-right:0px;border-bottom:0px;'>" + CHK_AREA + "</td></tr>";
+                    }
+                }
+                if (trs != "") {
+                    $("#tbody").html(trs);
+                }
+            }
+
+        });
+        $.ajax({
+            url: '/ExammineManage/Exammine/GetPartList2',
+            type: 'GET',
+            data: {
+                TY_NO: AllData["TY_NO"],
+                PRD_NO: AllData["PRD_NO"]
+            },
+            dataType: 'JSON',
+            async:false,
+            success: function (data) {
+                var trs = "";
+                if (data.length>0) {
+                    for (var i = 0; i < data.length; i++) {
+                        var MEA_VAL1 = data[i].MEA_VAL1 == null ? "" : data[i].MEA_VAL1;
+                        var MEA_VAL2 = data[i].MEA_VAL2 == null ? "" : data[i].MEA_VAL2;
+                        var MEA_VAL3 = data[i].MEA_VAL3 == null ? "" : data[i].MEA_VAL3;
+                        var MEA_VAL4 = data[i].MEA_VAL4 == null ? "" : data[i].MEA_VAL4;
+                        var MEA_VAL5 = data[i].MEA_VAL5 == null ? "" : data[i].MEA_VAL5;
+                        var MEA_VAL6 = data[i].MEA_VAL6 == null ? "" : data[i].MEA_VAL6;
+                        var ISOVERPROOF = data[i].ISOVERPROOF == null ? "" : data[i].ISOVERPROOF=="Y"?"有":"无";
+                        var ISUSE = data[i].ISUSE == null ? "" : data[i].ISUSE == "Y"?"能": "否";
+                        if (i != data.length - 1) {
+                            trs += "<tr><td style='border-left:0px;'>" + (i + 1) + "</td><td>" + data[i].CEN_VAL + "</td><td>" + data[i].UPP_LIM + "</td><td>"
+                                + data[i].LOW_LIM + "</td><td>" + MEA_VAL1 + "</td><td>" + MEA_VAL2 + "</td><td>"
+                                + MEA_VAL3 + "</td><td>" + MEA_VAL4 + "</td><td>" + MEA_VAL5 + "</td><td>" + ISOVERPROOF + "</td><td style='border-right:0px;'>" + ISUSE + "</td></tr>";
+                        } else {
+                            trs += "<tr><td style='border-left:0px;border-bottom:0px;'>" + (i + 1) + "</td><td style='border-bottom:0px;'>" + data[i].CEN_VAL + "</td><td style='border-bottom:0px;'>" + data[i].UPP_LIM + "</td><td style='border-bottom:0px;'>"
+                                + data[i].LOW_LIM + "</td><td style='border-bottom:0px;'>" + MEA_VAL1 + "</td><td style='border-bottom:0px;'>" + MEA_VAL2 + "</td><td style='border-bottom:0px;'>"
+                                + MEA_VAL3 + "</td><td style='border-bottom:0px;'>" + MEA_VAL4 + "</td><td style='border-bottom:0px;'>" + MEA_VAL5 + "</td><td style='border-bottom:0px;'>" + ISOVERPROOF + "</td><td style='border-bottom:0px;border-right:0px;'>" + ISUSE + "</td></tr>";
+                        }
+                    }
+                }else {
+                    trs += "<tr><td style='border-left:0px;border-bottom:0px;'>" + 1 + "</td><td style='border-bottom:0px;'></td><td style='border-bottom:0px;'></td><td style='border-bottom:0px;'>"
+                        + "</td><td style='border-bottom:0px;'></td><td style='border-bottom:0px;'></td><td style='border-bottom:0px;'>"
+                        + "</td><td style='border-bottom:0px;'></td><td style='border-bottom:0px;'></td><td style='border-bottom:0px;'></td><td style='border-bottom:0px;border-right:0px;'></td></tr>";
+                }
+                if (trs != "") {
+                    $("#tbody2").html(trs);
+                }
+            }
+
+        });
+    }
+    function initGridList2() {
+        var $gridList2 = $("#gridList2");
+        $gridList2.dataGrid({
+            url: "/ExammineManage/Exammine/GetPartList2",
+            height: 'auto',
+            postData: {
+                TY_NO: AllData["TY_NO"],
+                PRD_NO: AllData["PRD_NO"]
+            },
+            colModel: [
+                {
+                    label: '操作', name: 'ID', index: 'ID', width: 80, formatter: function (cellvalue, option, rowObject) {
+                        var str = "<div class='btnBox'><a class='editStyle' onclick= editParam(" + option.rowId + ")>编辑</a>"
+                            + "&nbsp;&nbsp;<a class='saveStyle' style='display:none;' onclick='saveParam(" + cellvalue + "," + option.rowId + ")'>保存</a>&nbsp;&nbsp;"
+                            + "<a class='saveStyle' style='display:none;' onclick='cancelParam(" + option.rowId + ")'>取消</a>";
+                        str += "</div>";
+                        return str;
+                    }
+                },
+                { label: '中心值', name: 'CEN_VAL', width: 70, align: 'left'},
+                { label: '上限', name: 'UPP_LIM', width: 70, align: 'left'},
+                { label: '下限', name: 'LOW_LIM', width: 70, align: 'left'},
+                { label: '尺寸1', name: 'MEA_VAL1', width: 70, align: 'left', editable: true, edittype: "input" },
+                { label: '尺寸2', name: 'MEA_VAL2', width: 70, align: 'left', editable: true, edittype: "input" },
+                { label: '尺寸3', name: 'MEA_VAL3', width: 70, align: 'left', editable: true, edittype: "input" },
+                { label: '尺寸4', name: 'MEA_VAL4', width: 70, align: 'left', editable: true, edittype: "input" },
+                { label: '尺寸5', name: 'MEA_VAL5', width: 70, align: 'left', editable: true, edittype: "input" },
+                {
+                    label: '有无超差', name: 'ISOVERPROOF', width: 70, align: 'left', editable: true, edittype: "select", editoptions: { value: "Y:有;N:无" },
+                    formatter: function (cellvalue, option, rowObject) {
+                        return cellvalue == null ? '' : cellvalue == "Y" ? "有" : "无";
+                    }
+                },
+                {
+                    label: '能否使用', name: 'ISUSE', width: 80, align: 'left', editable: true, edittype: "select", editoptions: { value: "Y:能;N:否" },
+                    formatter: function (cellvalue, option, rowObject) {
+                        return cellvalue == null ? '' : cellvalue == "Y" ? "能" : "否";
+                    }
+                }
+            ],
+            rownumbers: true,
+            cellEdit: false,
+            cellsubmit: 'clientArray',
+            loadComplete: function () {
+                $("#gridList2").jqGrid("setGroupHeaders", {
+                    useColSpanStyle: true,
+                    groupHeaders: [
+                        {
+                            startColumnName: "MEA_VAL1",
+                            numberOfColumns: 5, 
+                            titleText: "实测值"
+                        }
+                    ]
+                });
+                if ($("#gridList2").jqGrid('getGridParam', 'records') < 1) {
+                    $("#gridList2").jqGrid("clearGridData");
+                    $("#gridList2").jqGrid('addRowData', 0, {});
+                }
+            },
+
+        });
+    }
+    function addParam() {
+        var last = parseInt($("#gridList2 tr").eq(-1).attr('id'));
+        $("#gridList2").jqGrid('addRowData', last + 1, {});
+    }
+    function editParam(rowId) {
+        $("tr#" + rowId + ".jqgrow.ui-row-ltr .saveStyle").css("display", "inline-block");
+        $("tr#" + rowId + ".jqgrow.ui-row-ltr .editStyle").css("display", "none");
+        $("#gridList2").editRow(rowId);
+    }
+    function cancelParam(rowId) {
+        $("tr#" + rowId + ".jqgrow.ui-row-ltr .saveStyle").css("display", "none");
+        $("tr#" + rowId + ".jqgrow.ui-row-ltr .editStyle").css("display", "inline-block");
+        $('#gridList2').restoreRow(rowId); //用修改前的数据填充当前行
+    }
+    function deleteParam(id) {
+        $.deleteForm({
+            url: "/ExammineManage/Exammine/DeletePart",
+            param: { keyValue: id },
+            success: function () {
+                $("#bottomTd").html('<table id="gridList2"></table>');
+                initGridList2();
+            }
+        });
+    }
+    function saveParam(id, rowId) {
+        var url = "";
+        id == undefined ? url = "/ExammineManage/Exammine/InsertPart" : url = "/ExammineManage/Exammine/UpdatePart?ID=" + id;
+        $("tr#" + rowId + ".jqgrow.ui-row-ltr .saveStyle").css("display", "none");
+        $("tr#" + rowId + ".jqgrow.ui-row-ltr .editStyle").css("display", "inline-block");
+        var parameter = {
+            url: url,
+            mtype: 'POST',
+            extraparam: {
+                checkNo: AllData["TY_NO"], CEN_VAL: $("#" + rowId + "_CEN_VAL").val(),
+                UPP_LIM: $("#" + rowId + "_UPP_LIM").val(), LOW_LIM: $("#" + rowId + "_LOW_LIM").val(),
+                MEA_VAL1: $("#" + rowId + "_MEA_VAL1").val(), MEA_VAL2: $("#" + rowId + "_MEA_VAL2").val(),
+                MEA_VAL3: $("#" + rowId + "_MEA_VAL3").val(), MEA_VAL4: $("#" + rowId + "_MEA_VAL4").val(),
+                MEA_VAL5: $("#" + rowId + "_MEA_VAL5").val(), MEA_VAL6: null,
+                ISOVERPROOF: $('#' + rowId + '_ISOVERPROOF option:selected').val(), ISUSE: $('#' + rowId + '_ISUSE option:selected').val(),
+                id: id
+            },
+            successfunc: function (resp) {
+                var data = eval('(' + resp.responseText + ')');
+                $.modalMsg(data.message, data.state);
+                $("#bottomTd").html('<table id="gridList2"></table>');
+                initGridList2();
+               return true; //返回true会使用修改后的数据填充当前行,同时关闭编辑模式。
+            }
+        };
+        $('#gridList2').saveRow(rowId, parameter);
+    }
+    function btn_tagPrint() {
+        var href = "/ExammineManage/Exammine/LabelPrint?TY_NO=" + AllData["TY_NO"] + "&&prdNo=" + AllData["PRD_NO"];
+        window.location.href = href;
+    }
+    function btn_print() {
+        var href = "/ExammineManage/Exammine/PartPrint?items=" + AllData["TY_NO"] + "&&returnUrl=" + returnUrl;
+        window.location.href = href;
+    }
+    function SavePart() {
+        if (isLead && parseInt(AllData["CHE_ID"]) == 7) {
+            if ($("#ddlChkDate").val() == "") {
+                $("#ddlChkDate").get(0).selectedIndex = 1;
+            }
+        }
+        
+        var postdata = $("#form1").formSerialize();
+        $.submitForm({
+            url: "/ExammineManage/Exammine/SavePart",
+            param: postdata,
+            dataType:"json",
+            success: function (resp) {
+                if (resp.state == "success") {
+                    $("#btnLabelPrint").removeAttr("disabled");
+                    $("#btnExport").removeAttr("disabled");
+                    $("#btnPrint").removeAttr("disabled");
+                    $("#btnSave").attr("disabled", "disabled");
+                    initForm();
+                } else {
+                    $.modalMsg(resp.message,"error");
+                }
+            }
+        })
+    }
+    function addCellAttr(rowId, val, rawObject, cm, rdata) {
+        return "colspan='6'";
+    }
+    function showInput(value) {
+        $value = $(value); //$value.parent().removeClass("form-control");//class='" + $value.parent().attr("class") + "'
+       // $value.html("<input type='text'   role='textbox' rowId=" + $value.attr('rowId') + "  value = '" + $value.text() + "' /> "); 
+        $value.addClass("dirty-cell edit-cell success");
+        $value.children("input").width(50);
+        $value.find("input").eq(0).css("display","block");
+        setTimeout(function () {
+            $value.find("input").eq(0).focus();
+        }, 500);
+    }
+    function SaveEdit(obj) {
+        var $obj = $(obj).parent().parent().parent();
+        var rowData = $("#gridList2").jqGrid('getRowData', $obj.attr("id"));
+        var row = $(obj).parent().parent().find("input.form-control");
+        $.submitForm({
+            url: '/ExammineManage/Exammine/UpdatePart',
+            param: {
+                MEA_VAL1: row.eq(0).val(), MEA_VAL2: row.eq(1).val(),
+                MEA_VAL3: row.eq(2).val(), MEA_VAL4: row.eq(3).val(),
+                MEA_VAL5: row.eq(4).val(), MEA_VAL6: row.eq(5).val(),
+                ISOVERPROOF: rowData.ISOVERPROOF, ISUSE: rowData.ISUSE, ID: rowData.ID
+            },
+            success: function (resp) {
+                $.modalMsg(resp.message, resp.state);
+            },
+            error: function () { }
+        });
+        $obj.parent().html($obj.val());
+    }
+    function btn_show() {
+        var rowData = $("#gridList1").jqGrid("getRowData",1);
+        $.ajax({
+            url: '/ExammineManage/Exammine/ShowHistory',
+            type: 'POST',
+            data: { checkNo: AllData["TY_NO"], productNo: rowData.PRD_NO },
+            dataType: 'JSON',
+            success: function (resp) {
+                if (resp.state == "success") {
+                    $("#gridList2").jqGrid('setGridParam', {
+                        postData: {
+                            TY_NO: AllData["TY_NO"]
+                        }
+                    }).trigger('reloadGrid');
+                }
+                $.modalMsg(resp.message, resp.state);
+            },
+            error: function () { }
+        });
+    }
+    function btn_back() {
+        window.location.href = returnUrl;
+    }
+    function initRole() {
+        $.ajax({
+            url: '/ExammineManage/Exammine/WhetherLead',
+            type: 'GET',
+            dataType: 'JSON',
+            async: false,
+            success: function (resp) {
+                isLead = resp;
+                if (!isLead) {
+                    $("#ddlChkDate").attr('disabled','disabled');
+                }
+            },
+            error: function () {
+            }
+        });
+    }
+</script>
+<div>
+    <div id="divEdit">
+        <form id="form1">
+            <table cellpadding="0" cellspacing="0" align="center" style="border:1px #00A9FF solid;width: 85%;" >
+                <tr><td colspan="6" style="font-size:15pt; font-weight:bold;  text-align:center;">广州雄义精密五金有限公司</td></tr>
+                <tr><td colspan="6" style="font-size:12pt; font-weight:bold; text-align:center; ">零件检验报告</td></tr>
+                <tr>
+                    <td class="right bottom">供应商</td>
+                    <td class="right bottom"><label id="lblSupplier"></label></td>
+                    <td class="right bottom">检验单号</td>
+                    <td class="right bottom"><label id="lblChkNo"></label><input type="hidden" id="ITM" /></td>
+                    <td class="right bottom">检验日期</td>
+                    <td class="bottom"><label id="lblChkDate"></label></td>
+                </tr>
+                <tr>
+                    <td colspan="6" class="bottom">
+                        <table id="gridList1"></table>
+                    </td>
+                </tr>
+                <tr>
+                    <td rowspan="6" style="vertical-align:middle; text-align:center;" class="right bottom">检<br />验<br />项<br />目</td>
+                    <td class="right bottom">1.外观（包括表面处理）</td>
+                    <td class="right bottom">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablAppSur" value="Y" checked="checked" />合格
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablAppSur" value="N" />不合格
+                            </label>
+                        </div>
+                    </td>
+                    <td colspan="3" class="bottom"><input type="text" id="txtAppSurDes" style="width:100%; border:0px;" /></td>
+                </tr>
+                <tr>
+                    <td class="bottom right">2.尺寸</td>
+                    <td colspan="4" class="bottom">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablUnit" value="mm" checked="checked" />毫米
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablUnit" value="in." />英寸
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="bottom" id="bottomTd">
+                        <table id="gridList2">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>序号</th>
+                                    <th>中心值</th>
+                                    <th colspan="6">实测值</th>
+                                    <th>下限</th>
+                                    <th>有无超差</th>
+                                    <th>能否使用</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody1">
+
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="right bottom">3.试装配结果</td>
+                    <td colspan="3" class="bottom">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablAssRes" value="Y" checked="checked" />合格
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablAssRes" value="N" />不合格
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+                <tr><td colspan="5" style="border-bottom:0px;">*其他内容描述：</td></tr>
+                <tr><td colspan="5" style="overflow:hidden;border-bottom:0px;border-top: 0px;"><textarea id="txtDisQuaDes" class="form-control" style="width:100%;"></textarea></td></tr>
+                <tr>
+                    <td class="bottom right" style="width:60px; text-align:center;">检验判定</td>
+                    <td class="bottom right">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablWheAcc" value="Y" checked="checked" />接收
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablWheAcc" value="N" />不接收
+                            </label>
+                        </div>
+                    </td>
+                    <td class="bottom right" align="center">不良品处理</td>
+                    <td class="bottom right">
+                        <select id="sltDispose">
+                            <option selected="selected" value="">==请选择==</option>
+                            <option value="退货">退货</option>
+                            <option value="入不良品仓">入不良品仓</option>
+                            <option value="报废">报废</option>
+                        </select>
+                    </td>
+                    <td class="bottom right">最终判定（组长以上人员）</td>
+                    <td class="bottom">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablFinWheAcc" value="Y"  />合格
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablFinWheAcc" value="N" />不合格
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="right bottom">QC/日期：<select id="ddlQCDate" Width="150px"></select></td>
+                    <td class="right bottom">审核/日期：<select id="ddlChkDate" Width="150px"></select></td>
+                    <td class="right bottom"><input type="radio" name="rablAgree" value="Y" checked="checked" />同意<input type="radio" name="rablAgree" value="N" />不同意</td>
+                    <td colspan="2" class="bottom">主管/日期：<input type="text" id="txtManDate" class="txt" maxlength="15" /></td>
+                </tr>
+                <tr><td colspan="6">直线度（－） 圆度（○） 圆柱度（/○/）线轮廓度（⌒） 平行度（‖）垂直度（⊥） 倾斜度（∠） 同轴度（◎）正负（±）圆柱直径（φ）</td></tr>
+            </table>
+        </form>
+    </div><br />
+    <div id="divMsg" visible="false">
+        <table cellpadding="0" cellspacing="0" align="center" style="font-size:10px;">
+            <tr><td colspan="6" style="font-size:15pt; font-weight:bold; text-align:center;">广州雄义精密五金有限公司</td></tr>
+            <tr><td colspan="6" style="font-size:12pt; font-weight:bold;text-align:center; ">零件检验报告</td></tr>
+            <tr>
+                <td >供应商</td>
+                <td ><label id="lblSupplierId"></label></td>
+                <td >检验单号</td>
+                <td ><label id="lblCheckId"></label></td>
+                <td >检验日期</td>
+                <td style=""><label id="lblCheckDate"></label></td>
+            </tr>
+            <tr>
+                <td colspan="6"  class="bottom">
+                    <table style="width:100%;border-collapse:collapse;padding:0;">
+                        <thead>
+                            <tr>
+                                <td style="width:83px;border-left: 0px;border-top: 0px;border-bottom: 0px;">物料编码‎</td>
+                                <td style="border-top: 0px;border-bottom: 0px;">产品名称‎</td>
+                                <td style="border-top: 0px;border-bottom: 0px;">产品规格‎</td>
+                                <td style="width:40px;border-top: 0px;border-bottom: 0px;">数量‎</td>
+                                <td style="width:55px;border-top: 0px;border-bottom: 0px;">抽检数量‎</td>
+                                <td style="width:55px;border-top: 0px;border-bottom: 0px;">合格数量‎</td>
+                                <td style="width:65px;border-top: 0px;border-bottom: 0px;">不合格数‎量</td>
+                                <td style="width:83px;border-top: 0px;border-bottom: 0px;">采购单号‎</td>
+                                <td style="width:40px;border-top: 0px;border-right: 0px;border-bottom: 0px;">送检区‎‎</td>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td rowspan="6" style="vertical-align:middle; text-align:center;  ">检<br />验<br />项<br />目</td>
+                <td >1.外观（包括表面处理）</td>
+                <td colspan="2" ><label id="lblAppMsg"></label></td>
+                <td colspan="2" style=""><label id="lblAppDes"></label>&nbsp;</td>
+            </tr>
+            <tr><td >2.尺寸</td>
+            <td colspan="4" style=""><label id="lblUnit"></label></td></tr>
+            <tr>
+                <td colspan="6"  class="bottom">
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead>
+                            <tr>
+                                <td rowspan="2" style="border-left: 0px;border-top: 0px;">序号</td>
+                                <td rowspan="2" style="border-top: 0px;">中心值</td>
+                                <td rowspan="2" style="border-top: 0px;">上限</td>
+                                <td rowspan="2" style="border-top: 0px;">下限</td>
+                                <td colspan="5" style="border-top: 0px;">实测值</td>
+                                <td rowspan="2" style="border-top: 0px;">有无超差</td>
+                                <td rowspan="2" style="border-right: 0px;border-top: 0px;">能否使用</td>
+                            </tr>
+                            <tr>
+                                <td style="border-top: 0px;">尺寸1</td>
+                                <td style="border-top: 0px;">尺寸2</td>
+                                <td style="border-top: 0px;">尺寸3</td>
+                                <td style="border-top: 0px;">尺寸4</td>
+                                <td style="border-top: 0px;">尺寸5</td>
+                            </tr>
+                        </thead>    
+                       <tbody id="tbody2">
+
+                       </tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td >3.试装配结果</td>
+                <td colspan="4"><label id="lblAssMsg"></label></td>
+            </tr>
+            <tr><td colspan="5" style="border-bottom:0px;">*其他内容描述：</td></tr>
+            <tr><td colspan="5" style="border-bottom:0px;border-top: 0px;"><label id="lblDisQuaDes"></label></td></tr>
+            <tr>
+                <td style="  width:80px; text-align:center;">检验判定</td>
+                <td ><label id="lblWheAcc"></label></td>
+                <td style="  width:80px; text-align:center;">不良品处理</td>
+                <td >&nbsp;<label id="lblDispose"></label></td>
+                <td >最终判定（组长以上人员）</td>
+                <td style=""><label id="lblFinWheAcc"></label></td>
+            </tr>
+            <tr>
+                <td colspan="2">QC/日期：<label id="lblQcDate"></label></td>
+                <td colspan="2">审核/日期：<label id="lblFinChkDate"></label></td>
+                <td colspan="2">主管/日期：<label id="lblManDate"></label></td>
+            </tr>
+        </table>
+    </div><br />
+    <input type="button" id="btnAdd" value="增加" style="float:left; margin-left:-100px;" class="btn" onclick="" />
+    <div style="margin-left:15%;">
+        <div style="float:left; margin-left:15%;">
+            <input type="submit" id="btnDelete" value="删除" class="btn" onclick="DeletePart()" />&nbsp;&nbsp;
+            <input type="submit" id="btnSave" value="保存" class="btn" onclick="SavePart()" />&nbsp;&nbsp;
+            <input type="button" id="btnLabelPrint" value="标签打印" class="btn" style="width:60px;" onclick="btn_tagPrint()" />&nbsp;&nbsp;
+            <input type="button" id="btnExport" value="导出" class="btn" onclick="ExportAreaWord()" />&nbsp;&nbsp;
+            <input type="button" id="btnPrint" value="打印" class="btn" onclick="btn_print()" />&nbsp;&nbsp;
+            <input type="button" id="btnShow" value="显示" class="btn" onclick="btn_show()" />&nbsp;&nbsp;
+            <input type="button" id="btnReturn" value="返回" class="btn" onclick="btn_back()" />
+        </div>
+        <a id="newtab" class="menuItem" style="display:none" data-id="" href="" data-index="3"></a>
+    </div>
+    <input type="hidden" id="hfIsDelete" value="0" />
+</div>

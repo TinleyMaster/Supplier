@@ -1,0 +1,191 @@
+﻿@{
+    ViewBag.Title = "ReconcQueryDetailIndex";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    var keyValue = $.request("keyValue");
+    $(function () {
+        initTable()
+        gridList();
+    });
+    function gridList(){
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ReconciliationManage/Supplier/GetReconcQueryDetailList?keyValue=" + keyValue,
+            height: $(window).height() - 178,
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    name: "CS_SH_DD", label: "送货日期", width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { name: "CS_SH_NO", label: "送货单号", width: 100, align: 'left' },
+                { name: "XY_PO_NO", label: "客户单号", width: 80, align: 'left' },
+                { name: "XY_PRD_NO", label: "物料编码", width: 100, align: 'left' },
+                { name: "XY_PRD_NAME", label: "物料名称", width: 200, align: 'left' },
+                {
+                    name: "CS_QTY", label: "数量", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            if (cellvalue.indexOf("￥") == -1) {
+                                return parseFloat(cellvalue).toFixed(2);
+                            } else {
+                                return cellvalue;
+                            }
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "CS_UP", label: "单价", width: 50, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "CS_AMT", label: "金额", width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "DIFF_AMT", label: "差异金额", width: 70, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "AFFIRM_AMT", label: "确认金额", width: 70, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { name: "CS_REMARK", label: "备注", width: 60, align: 'left' }
+            ],
+            rownumbers: true,
+            rowNum: -1,
+            footerrow: true,//设置属性，显示统计行
+            gridComplete: function () {
+                var rowNum = parseInt($(this).getGridParam("records"), 20);//获取行数
+                if (rowNum > 0) {
+                    $(".ui-jqgrid-sdiv").show();
+                    var estatecount = $(this).getCol("CS_AMT", false, "sum") == 0 ? 0 : $(this).getCol("CS_AMT", false, "sum").toFixed(2);//需要统计的列
+                    var realareasum = $(this).getCol("AFFIRM_AMT", false, "sum") == 0 ? 0 : $(this).getCol("AFFIRM_AMT", false, "sum").toFixed(2);
+                    $(this).footerData("set", {
+                        "XY_PO_NO": "对账总金额:", "XY_PRD_NO": "￥" + estatecount,
+                        "XY_PRD_NAME": "确认总金额：", "CS_QTY": "￥" + realareasum
+                    }); //将合计值显示出来
+                } else {
+                    $(".ui-jqgrid-sdiv").hide();
+                }
+            },
+            autowidth: true,
+            viewrecords: true
+        });
+   }
+    function initTable()
+    {
+        $.ajax({
+            url: '/ReconciliationManage/Supplier/GetReconcQueryHeadList?keyValue=' + keyValue,
+            type:'GET',
+            dataType: 'json',
+            success: function (json) {
+                var data = json[0];
+                $("#title").text(data.MF_YEAR + "年" + data.MF_MONTH + "月" + data.SNM+"对账单");
+                $("#CS_SQ_NO").text(data.CS_SQ_NO);
+                $("#XY_DZUSR").text(data.XY_DZUSR);
+                $("#cs_affirmUser").text(data.cs_affirmUser);
+            },
+            error: function () {
+
+            }
+        });
+    }
+    function btn_export() {
+        $.ajax({
+            url: '/ReconciliationManage/Supplier/ExportReconciExcel',
+            type: "GET",
+            data: {
+                keyValue: keyValue,
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td></td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group sumbit ">
+            <a id="export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出Excel</a>
+        </div>
+    </div>
+</div>
+<div class="gridPanel">
+    <table class="form" style="width:100%;">
+        <tr>
+            <th colspan="6" id="title" style="text-align:center;font-size:20px;">年月对账单</th>
+        </tr>
+        <tr>
+            <td class="formTitle">对账单号：</td>
+            <td id="CS_SQ_NO" class="formValue"></td>
+            <td class="formTitle">对账人：</td>
+            <td id="cs_affirmUser" class="formValue"></td>
+            <td class="formTitle">确认人：</td>
+            <td class="formValue" id="XY_DZUSR"></td>
+        </tr>
+        <tr>
+            <td colspan="6" style="padding-left: 50px;padding-right: 20px;">
+                <table id="gridList" style="width:100%;"></table>
+            </td>
+        </tr>
+    </table>
+</div>
+

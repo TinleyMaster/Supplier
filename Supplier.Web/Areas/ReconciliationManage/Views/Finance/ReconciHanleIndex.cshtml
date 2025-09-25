@@ -1,0 +1,112 @@
+﻿@{
+    ViewBag.Title = "对账单处理";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<style>
+    table td {
+        border: 1px solid #475059;
+    }
+</style>
+<script>
+    $(function () {
+        bindYear();
+        $(document).keydown(function(event){
+        　　if(event.keyCode == 13){
+                findSupplier();
+        　　}
+        });
+    });
+    function btn_update()
+    {
+        $.submitForm({
+            url: "/ReconciliationManage/Finance/UpdateInfo",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+    function btn_delete() {
+        $.submitForm({
+            url: "/ReconciliationManage/Finance/DeleteInfo",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+    function btn_objectRecon() {
+        $.submitForm({
+            url: "/ReconciliationManage/Finance/AgainBill",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+    function bindYear()
+    {
+        var date = new Date();
+        var month = date.getMonth() < 10 ? "0" + date.getMonth() : date.getMonth();
+        var options = '';
+        for (var i = 2012; i <= date.getFullYear(); i++)
+        {
+            options += "<option value='"+ i +"'>"+i+"</option>";
+        }
+        $("#ddlYear").html(options);
+        $("#ddlYear").val(date.getFullYear());
+        $("#ddlMonth").val(month);
+    }
+    function findSupplier()
+    {
+        $.ajax({
+            url: '/ReconciliationManage/Finance/GetSupplierName',
+            type: 'GET',
+            data: { oldBillNo: $.trim($("#oldBillNo").val()) },
+            dataType: 'json',
+            success: function (data) {
+                $("#supplier").val(data.supplier);
+                $("#ddlYear").val(data.year);
+                $("#ddlMonth").val(data.month);
+            },
+            error: function () { }
+        });
+    }
+</script>
+
+<div id="form1" class="gridPanel">
+    <table style="margin:50px auto;width:50%;font-size:15px;">
+        <tr><td>对账单号：</td><td><input type="text" id="oldBillNo" onchange="findSupplier()"/><span style="color:red;">*</span></td></tr>
+        <tr>
+            <td>对账年月：</td>
+            <td>
+                <select id="ddlYear"></select>年&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <select id="ddlMonth">
+                    <option value="01">01</option>
+                    <option value="02">02</option>
+                    <option value="03">03</option>
+                    <option value="04">04</option>
+                    <option value="05">05</option>
+                    <option value="06">06</option>
+                    <option value="07">07</option>
+                    <option value="08">08</option>
+                    <option value="09">09</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                </select>月
+            </td>
+        </tr>
+        <tr>
+            <td>厂商：</td>
+            <td>
+                <input type="text" id="supplier" readonly="readonly" style="color:red;"/>
+            </td>
+        </tr>
+    </table>
+    <div style="margin:20px auto;width:200px;">
+        <a class="btn btn-primary" onclick="btn_update()">更新</a>
+        <a class="btn btn-primary" onclick="btn_delete()">删除</a>
+        <a class="btn btn-primary" onclick="btn_objectRecon()">反对帐</a>
+    </div>
+</div>

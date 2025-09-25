@@ -1,0 +1,250 @@
+﻿@{
+    ViewBag.Title = "退料申请";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+        $(function(){
+            initDate();
+             gridList();
+        });
+        function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ComWorkerOrderManage/Order/GetReturnGoodsApplyList",
+            height: $(window).height() - 100,
+            postData: {
+                    ddlState: $("#ddlState").val(),
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    status: $("#status").val(),
+                    condition: $("#condition").val()
+            },
+            colModel: [
+                { name:"TW_DD" ,  label:"委外日期"   ,align: "left",width:70,
+                  formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { name:"TW_NO",  label:"委外单号",align: "left",width:80 },
+                { name:"PRE_ITM",  label:"项次",align: "left",width:40 },
+                { name:"CUS_NO" ,  label:"厂商编号",align: "left",width:60 },
+                { name:"SNM" ,  label:"厂商简称",align: "left",width:60 },
+                { name: "PRD_NO", label: "料件编码", align: "left", width: 60 },
+                { name:"NAME" ,  label:"品名",align: "left",width:60 },
+                { name:"SPC" ,  label:"规格",align: "left",width:60 },
+                { name:"REM" ,  label:"加工内容",align: "left",width:60 },
+                { name:"WH" ,  label:"收货仓",align: "left",width:60 },
+                { name:"UT" ,  label:"单位",align: "left",width:60 },
+                { name:"QTY" ,  label:"数量",align: "left",width:50 ,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             }, 
+                { name:"QTY_ML" ,  label:"已领量(套数)",align: "left",width:70,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             },  
+                { name:"QTY_RTN" ,  label:"已交量",align: "left",width:60,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             }, 
+                { name:"QTY_RK" ,  label:"在检量",align: "left",width:60 ,
+                  formatter: function (cellvalue, option, rowObject) {
+                        var QTY_RK=cellvalue == null?0:parseFloat(cellvalue);
+                        var QTY_PS=rowObject.QTY_PS == null?0:parseFloat(cellvalue);
+                        return (QTY_RK-QTY_PS).toFixed(2);
+                    }
+             }, 
+                { name:"QTY_RTN1" ,  label:"已领量(单件)",align: "left",width:70,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             }, 
+                { name:"QTY_TL" ,  label:"已申请退料量",align: "left",width:60,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             }, 
+             { name:"QTY_KT" ,  label:"可退量",align: "left",width:60,
+                    formatter: function (cellvalue, option, rowObject) {
+                     var QTY,QTY_RTN1=0,QTY_RTN = 0,QTY_RK=0,QTY_PS=0,QTY_TL=0,QTY_RSV=0;
+                     if (rowObject.QTY != null && rowObject.QTY != "") {
+                        QTY = parseFloat(rowObject.QTY);
+                     }
+                     if (rowObject.QTY_RTN != null && rowObject.QTY_RTN != "") {
+                        QTY_RTN = parseFloat(rowObject.QTY_RTN);
+                     }
+                    if (rowObject.QTY_RTN1 != null && rowObject.QTY_RTN1 != "") {
+                        QTY_RTN1 = parseFloat(rowObject.QTY_RTN1);
+                     }
+                     if (rowObject.QTY_RK != null && rowObject.QTY_RK != "") {
+                        QTY_RK = parseFloat(rowObject.QTY_RK);
+                     }
+                     if (rowObject.QTY_PS != null && rowObject.QTY_PS != "") {
+                        QTY_PS = parseFloat(rowObject.QTY_PS);
+                     }
+                     if (rowObject.QTY_TL != null && rowObject.QTY_TL != "") {
+                        QTY_TL = parseFloat(rowObject.QTY_TL);
+                     }
+                    if (rowObject.QTY_RSV != null && rowObject.QTY_RSV != "") {
+                        QTY_RSV = parseFloat(rowObject.QTY_RSV);
+                     }
+                    var value = QTY_RTN1-(QTY_RTN+QTY_RK-QTY_PS)*QTY_RSV/QTY-QTY_TL;
+                    return value.toFixed(2);
+                        
+                    }
+                },
+             { name:"UP" ,  label:"单价",align: "left",width:50  ,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             }, 
+             { name:"AMT" ,  label:"总价",align: "left",width:50 ,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+             }, 
+             { name:"BOS_NM" ,  label:"采购员",align: "left",width:45 },
+             { name:"CLOSE_ID" ,  label:"状态",align: "left",width:55,
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue == "T") {
+                            return "已结案";
+                        } else {
+                            return "未结案";
+                        }
+                    }
+             }
+            ],
+            ondblClickRow:function(row)
+            {
+		        var rowData = $('#gridList').jqGrid('getRowData',row);
+                var queryParts = [];
+                $.each(rowData, function (key, value) {
+                    var cleanValue = String(value).replace(/["']/g, '');
+                    queryParts.push(key + "=" + encodeURIComponent(cleanValue));
+                });
+                var query = queryParts.join("&");
+                $.modalOpen({
+                     id: "Form",
+                     title: "添加退料申请",
+                     url: "/ComWorkerOrderManage/Order/AddReturnGoodsApplyForm?"+query,
+                     width: "400px",
+                     height: "450px",
+                     callBack: function (iframeId) {
+                         top.frames[iframeId].submitForm();
+                     }
+                 });
+            },
+            pager: "#gridPager",
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    ddlState: $("#ddlState").val(),
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    status: $("#status").val(),
+                    condition: $("#condition").val()
+                },
+            }).trigger('reloadGrid');
+        });
+        }
+        function initDate() {
+            $.rangeDate("#startDate", "#endDate");
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>筛选条件：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="ddlState" onchange="ChangeCondition()">
+                                    <option value="0">料件编码</option>
+                                    <option value="1">委外单号</option>
+                                    <option value="2">加工内容</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" id="condition" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group box" id="date">
+                            <label>委外日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        @*<div class="form-group box" id="date">
+                            <label>状态：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="status">
+                                    <option value="">请选择</option>
+                                    <option value="Y">已确认</option>
+                                    <option value="N">未确认</option>
+                                </select>
+                            </div>
+                        </div>*@
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>

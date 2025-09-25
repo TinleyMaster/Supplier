@@ -1,0 +1,90 @@
+﻿@{
+    ViewBag.Title = "当前需处理单价";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        gridList();
+    })
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/PurchaseManage/Order/GetNowPriceDetailList",
+            height: $(window).height - 128,
+            caption: '当前需处理单价明细表',
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    label: "单据日期", name: "OS_DD", width: 75, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "厂商简称", name: "SNM", width: 50, align: 'left' },
+                { label: "采购单号", name: "OS_NO", width: 75, align: 'left' },
+                { label: "物料编码", name: "PRD_NO", width: 75, align: 'left' },
+                { label: "物料名称", name: "PRD_NAME", width: 75, align: 'left' },
+                { label: "型号", name: "NAME_ENG", width: 75, align: 'left' },
+                { label: "规格", name: "SPC", width: 75, align: 'left' },
+                {
+                    label: "采购数量", name: "QTY", width: 50, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "单位", name: "UT", width: 40, align: 'left' },
+                {
+                    label: "单价", name: "UP", width: 45, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "定价政策", name: "UpPrice", width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "启用日期", name: "S_DD", width: 75, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "警示", name: "alertInfo", width: 60, align: 'left' },
+                {
+                    label: "交期", name: "EST_DD", width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: "期望交期", name: "HopeDate", width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "收货仓", name: "WH", width: 60, align: 'left' }
+            ],
+            rowNum: -1
+        });
+    }
+</script>
+@*<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td></td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+    </div>
+</div>*@
+<div class="gridPanel">
+    <table id="gridList"></table>
+</div>

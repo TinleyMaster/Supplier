@@ -1,0 +1,234 @@
+﻿@{
+    ViewBag.Title = "BaseProductForm";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<style>
+    table td, th {
+        border: 1px solid;
+        padding: 0px;
+        font-size:14px;
+    }
+    .proceTable td.formValue {
+      padding-right:1%;
+    }
+    input[type="radio"]{ 
+        transform: scale(1.2);
+        margin-right:4px;
+    } 
+    textarea {
+        width: 100%;
+        height: 100%;
+    }
+</style>
+<script>
+    let row = 1;
+    const keyValue = $.request("keyValue");
+    $(function () {
+        if (!!keyValue) {
+            initForm();
+        }
+    });
+    function searchProduct() {
+        var PRD_NO = $("#PRD_NO").val();
+        $.ajax({
+            url: '/ProductTrackManage/Product/SearchProduct',
+            type: "GET",
+            data: {
+                keyValue: PRD_NO,
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function submitForm() {
+        let json = [];
+        let form = new FormData(document.getElementById("form1"));
+        let newForm = new FormData();
+        form.forEach((value, key) => {
+            if (key.indexOf("RULE_") != -1) {
+                let item = {
+                    "ITM": key.replace("RULE_", ""),
+                    "RULE": value
+                };
+                json.push(item);
+            }
+        });
+        newForm.append("keyValue", keyValue);
+        newForm.append("PRD_NO", $("#PRD_NO").val());
+        newForm.append("SPC", $("#SPC").val());
+        newForm.append("PRD_NAME", $("#PRD_NAME").val());
+        newForm.append("REMARK", $("#REMARK").val());
+        newForm.append("Str", JSON.stringify(json));
+        const fileInputs = document.querySelectorAll('input[type="file"]');
+        for (let i = 0; i < fileInputs.length; i++) {
+            if (fileInputs[i].files.length > 0) {
+                let file = fileInputs[i].files[0];
+                let itm = fileInputs[i].getAttribute("id").trim().replace("img_input_", "");
+                newForm.append(itm, file);
+            }
+        } 
+        $.ajax({
+            url: "/ProductTrackManage/Product/SaveAsProductForm",
+            type: "post",
+            data: newForm,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                var icon = "";
+                if (data.state == "success") {
+                    icon = "fa-check-circle";
+                    top.layer.msg(data.message, { icon: icon, time: 4000, shift: 5 });
+                    top.$(".layui-layer-msg").find('i.' + icon).parents('.layui-layer-msg').addClass('layui-layer-msg-' + data.state);
+                } else {
+                    top.layer.msg(data.message);
+                }
+                $.modalClose();
+                $.currentWindow().$("#gridList").resetSelection();
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+    }
+    function addProcesse() {
+        row++;
+        var fun = JSON.stringify("changeImg('img_input_" + row + "')");
+        var htmlStr = '<tr itm ="' + row + '"><td id="proce_' + row +'" class="formTitle" rowspan = "2" ><a class="btn btn-primary btn-xs" onclick="delProcesse(' + row + ')">删除</a> 工序' + row + '</td>' +
+            '<td class="formValue">图片:<input id="img_input_' + row + '" type="file" onchange=' + fun +'/></td>' +
+            '<td class="formValue">检验规则： </td></tr>'+
+            '<tr itm ="' + row + '"><td class="formTitle"><img id="preview_' + row +'" style="height:100px;" /></td>' +
+            '<td class="formValue"><textarea id="RULE_' + row + '" name="RULE_' + row +'" style="height:100px;"></textarea></td></tr>';
+        $("#proceList").append(htmlStr);
+    }
+    function addITMProcesse(itm) {
+        var fun = JSON.stringify("changeImg('img_input_" + itm + "')");
+        var htmlStr = '<tr itm ="' + itm + '"><td id="proce_' + itm +'" class="formTitle" rowspan = "2" ><a class="btn btn-primary btn-xs" onclick="delProcesse(' + itm + ')">删除</a> 工序' + itm + '</td>' +
+            '<td class="formValue">图片:<input id="img_input_' + itm + '" type="file" onchange=' + fun + '/></td>' +
+            '<td class="formValue">检验规则： </td></tr>' +
+            '<tr itm ="' + itm + '"><td class="formTitle"><img id="preview_' + itm + '" style="height:100px;" /></td>' +
+            '<td class="formValue"><textarea id="RULE_' + itm + '" name="RULE_' + itm + '" style="height:100px;"></textarea></td></tr>';
+        $("#proceList").append(htmlStr);
+    }
+    function changeImg(elem) {
+        const file = $('#' + elem).get(0).files[0];
+        var fileId = $('#' + elem).attr("id");
+        fileId = fileId.replace('img_input_', ''); 
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                $('#preview_' + fileId).attr('src', e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+    function initForm() {
+        $.ajax({
+            url: '/ProductTrackManage/Product/GetProductForm?keyValue=' + keyValue,
+            type: 'GET',
+            dataType: 'JSON',
+            success: function (data) {
+                for (var i = 0; i < data.length; i++) {
+                    if (data[i].ITM != "") {
+                        if ($("#img_input_" + data[i].ITM).length == 0) {
+                            addITMProcesse(data[i].ITM);
+                        }
+                        if (i == data.length - 1) {
+                            row = parseInt(data[i].ITM);
+                        }
+                        $("#preview_" + data[i].ITM).attr("src", location.origin + data[i].IMGURL);
+                        $("#RULE_" + data[i].ITM).val(data[i].RULE);
+                    }
+                }
+            },
+            error: function (xhr, status, error) {
+                // 当请求出现错误时执行的回调函数
+                // xhr是XMLHttpRequest对象
+                // status是错误状态描述，如 "timeout"、"error" 等
+                // error是包含错误信息的字符串（如果有的话）
+                console.log("请求出错: " + status + ", 错误信息: " + error);
+            }
+        });
+    }
+    function delProcesse(itm) {
+        $("tr[itm='" + itm +"']").remove();
+        for (var i = (itm + 1); i <= row; i++) {
+            $("tr[itm='" + i + "']").attr("itm", (i - 1));
+            $("#proce_" + i).html('<a class="btn btn-primary btn-xs" onclick="delProcesse(' + (i - 1) + ')">删除</a> 工序' + (i - 1) + '');
+            $("#proce_" + i).attr("id", "proce_" + (i - 1));
+            $("#img_input_" + i).attr("name", "img_input_" + (i - 1));
+            $("#img_input_" + i).attr("onchange", "changeImg('img_input_" + (i - 1) + "')");
+            $("#preview_" + i).attr("name", "preview_" + (i - 1));
+            $("#preview_" + i).attr("id", "preview_" + (i - 1));
+            $("#RULE_" + i).attr("name", "RULE_" + (i - 1));
+            $("#RULE_" + i).attr("id", "RULE_" + (i - 1));
+            $("#img_input_" + i).attr("id", "img_input_" + (i - 1));
+        }
+        row = row - 1;
+    }
+</script>
+<form name="myForm" id="form1">
+    <div style="padding-top: 20px; margin-right: 20px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">成品编码</th>
+                <td class="formValue">
+                    <input id="PRD_NO" name="PRD_NO" class="form-control required" >
+                </td>
+                <th class="formTitle">产品型号</th>
+                <td class="formValue">
+                    <input id="SPC" name="SPC" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">中文名称</th>
+                <td class="formValue">
+                    <input id="PRD_NAME" name="PRD_NAME" class="form-control required">
+                </td>
+                <th class="formTitle">备注</th>
+                <td class="formValue">
+                    <input id="REMARK" name="REMARK" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr id="processe">
+             <th class="formTitle" colspan="4">
+                 <a class="btn btn-primary" onclick="addProcesse()">新增工序</a>
+             </th>
+            </tr>
+            <tr>
+                <td colspan="4">
+                    <table id="proceList" class="proceTable" style="width:100%;table-layout:fixed;">
+                            <tr itm ="1">
+                                <td id="proce_1"  class="formTitle" rowspan="2"><a class="btn btn-primary btn-xs" onclick="delProcesse(1)">删除</a> 工序1</td>
+                                <td class="formValue">图片:<input id="img_input_1" onchange=changeImg('img_input_1') type="file" /></td>
+                                <td class="formValue">检验规则： </td>
+                            </tr>
+                            <tr itm ="1">
+                                <td class="formTitle">
+                                    <img id="preview_1" style="height:100px;" />
+                                </td>
+                                <td class="formValue">
+                                    <textarea id="RULE_1" name="RULE_1" style="height:100px;"></textarea>
+                                </td>
+                            </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>
+

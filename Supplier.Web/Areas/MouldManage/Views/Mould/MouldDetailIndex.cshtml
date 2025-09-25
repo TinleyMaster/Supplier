@@ -1,0 +1,246 @@
+﻿@{
+    ViewBag.Title = "MouldDetailForm";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<style>
+    td {
+      border:1px solid #808080;
+    }
+    .form .formValue {
+        padding: 2px; 
+    }
+</style>
+<script>
+    var keyValue = $.request("keyValue");
+    var startDate = $.request("startDate");
+    var endDate = $.request("endDate");
+    $(function () {
+        getValue();
+        initData();
+    });
+    function getValue() {
+        var box = location.search.length > 0 ? location.search.slice(1) : '';
+        var box2 = box.split('&');
+        var box3 = null;
+        for (var i = 0; i < box2.length; i++) {
+            box3 = box2[i].split('=');
+            switch(box3[0])
+            {
+                case 'keyValue':
+                    keyValue = decodeURI(box3[1]);
+                    break;
+                case 'startDate':
+                    startDate = decodeURI(box3[1]);
+                    break;
+                case 'keyValue':
+                    endDate = decodeURI(box3[1]);
+                    break;
+            }
+        };
+    };
+    function initData() {
+        $.ajax({
+            url: '/MouldManage/Mould/GetMouldDetailList',
+            type: 'GET',
+            dataType: 'json',
+            data: { keyValue: keyValue, startDate: startDate, endDate: endDate },
+            success: function (data) {
+                var json = data[0]; 
+                $("#form1").formSerialize(json);
+                $("#ISVALID").text($("#ISVALID").text() == "1" ? "正在使用" : $("#ISVALID").text() == "2" ? "暂停使用" : "已废弃");
+                $("#ISRETURNFEE").text($("#ISRETURNFEE").text() == "Y" ? "是" : "否");
+                $("#ISRETURNALREADYFEE").text($("#ISRETURNALREADYFEE").text() == "Y" ? "是" : "否");
+                $("#CONTRACTISCONFIRM").text($("#CONTRACTISCONFIRM").text() == "Y" ? "已确认" : "未确认");
+                $("#PAYTYPE").text($("#PAYTYPE").text() == "Z" ? "自投" : "客户投");
+                $("#EXCHANGERATE").text(parseFloat($("#EXCHANGERATE").text() == "" ? 0 : $("#EXCHANGERATE").text()).toFixed(2) * 100 + "%");
+                $("#title").text(json.NAME + "模具详细信息表");
+                if (json.DWG == ""&&json.AFFANNEX == "" && json.CONTRACTANNEX == "" && json.IMG=="")
+                {
+                    $("#download").attr('disabled', 'disabled');
+                }
+                if (json.IMG != undefined) {
+                    $("#imgThumb").attr("src","../../File/MouldAnnex/" + json.MOULDID + "/" + json.IMG);
+                }
+            },
+            error: function () { }
+        });
+    };
+    function btn_download()
+    {
+        var param = { keyValue: $("#MOULDID").text() };
+        var url = '/MouldManage/Mould/DownloadMould?keyValue=' + $("#MOULDID").text();
+        var form = $('<form method="POST" action="' + url + '">');
+        $.each(param, function (k, v) {
+            form.append($('<input type="hidden" name="' + k +
+                '" value="' + v + '">'));
+        });
+        $('body').append(form);
+        form.submit(); 
+    }
+    
+</script>
+<div>
+    <table id="form1" class="form" style="width: 80%;margin-left: 10%;">
+        <tr>
+            <td colspan="4" style="font-size:18px;text-align:center;border-bottom:0px;" id="title">模具详细信息表</td>
+        </tr>
+        <tr>
+            <td colspan="4" style="width:100%;border:0px;border-left:1px solid #808080;border-right: 1px solid #808080;">
+                <table class="form" style="width:100%;">
+                    <tr>
+                        <td class="formTitle" style="border-left: 0px;">模具编号</td>
+                        <td class="formValue"><label id="MOULDID"></label></td>
+                        <td class="formTitle">客户</td>
+                        <td class="formValue"><label id="CUSTOMER"></label>&nbsp;</td>
+                        <td rowspan="4" style="border-bottom: 0px;border-right:0px;">
+                        <img id="imgThumb" style="width:179px; height:99px; cursor:pointer;" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="formTitle" style="border-left: 0px;">物料编码</td>
+                        <td class="formValue"><label id="PRD_NO"></label>&nbsp;</td>
+                        <td class="formTitle">合约编号</td>
+                        <td class="formValue"><label id="CONTRACTNO"></label>&nbsp;</td>
+                    </tr>
+                    <tr>
+                        <td class="formTitle" style="border-left: 0px;">产品名称</td>
+                        <td class="formValue"><label id="NAME"></label>&nbsp;</td>
+                        <td class="formTitle">模具类型</td>
+                        <td class="formValue"><label id="MOULDTYPE"></label>&nbsp;</td>
+                    </tr>
+                    <tr>
+                        <td class="formTitle" style="border-bottom: 0px;border-left: 0px;">累计交货数量</td>
+                        <td class="formValue" style="border-bottom: 0px;"><label id="SQTY"></label>&nbsp;</td>
+                        <td class="formTitle" style="border-bottom: 0px;">最后一次下单时间</td>
+                        <td class="formValue" style="border-bottom: 0px;"><label id="MOS_DD" class="date"></label>&nbsp;</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr><td colspan="4" style="text-align:center;">开模供应商信息</td></tr>
+        <tr>
+            <td class="formTitle" >开模供应商</td>
+            <td class="formValue"><label id="MOULDCS"></label>&nbsp;</td>
+            <td class="formTitle">模具所在地</td>
+            <td class="formValue"><label id="ADDRESS"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle" >数量</td>
+            <td class="formValue"><label id="NUM"></label>&nbsp;</td>
+            <td class="formTitle">模具费</td>
+            <td class="formValue"><label id="COST"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle" >模/腔</td>
+            <td class="formValue"><label id="ANTRUM"></label>&nbsp;</td>
+            <td class="formTitle date">开模日期</td>
+            <td class="formValue"><label id="STARTDATE" class="date"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle" >开模周期</td>
+            <td class="formValue"><label id="CYCLE"></label>&nbsp;</td>
+            <td class="formTitle date">要求完成日期</td>
+            <td class="formValue"><label id="FINISHDATE" class="date"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle date" >厂商回签日期</td>
+            <td class="formValue"><label id="SUPDATE" class="date"></label>&nbsp;</td>
+            <td class="formTitle date">评审日期</td>
+            <td class="formValue"><label id="REVIEWDATE" class="date"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle date" >首次送样日期(不合格)</td>
+            <td class="formValue"><label id="SAMPLEDATE" class="date"></label>&nbsp;</td>
+            <td class="formTitle date">样件确认合格日期</td>
+            <td class="formValue"><label id="SAMPLEOK" class="date"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle date" >模具确认合格日期</td>
+            <td class="formValue"><label id="MOULDOK" class="date"></label>&nbsp;</td>
+            <td class="formTitle">模具尺寸</td>
+            <td class="formValue"><label id="MOULDSIZE"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle" >模具寿命数量</td>
+            <td class="formValue"><label id="LIFETIMESUM"></label>&nbsp;</td>
+            <td class="formTitle">模具使用状态</td>
+            <td class="formValue"><label id="ISVALID"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle" >模具确认书附件</td>
+            <td class="formValue"><label id="AFFANNEX"></label>&nbsp;</td>
+            <td class="formTitle">模具合约书附件</td>
+            <td class="formValue"><label id="CONTRACTANNEX"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle">模具图纸</td>
+            <td class="formValue"><label id="DWG"></label>&nbsp;</td>
+            <td class="formTitle">需预付款</td>
+            <td class="formValue"><label id="ADVBUYERPAY"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle">合约是否确认</td>
+            <td class="formValue"><label id="CONTRACTISCONFIRM"></label>&nbsp;</td>
+            <td class="formTitle">是否退模具费用</td>
+            <td class="formValue"><label id="ISRETURNFEE"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle">合约确认人</td>
+            <td class="formValue"><label id="CONFIRMUSER"></label>&nbsp;</td>
+            <td class="formTitle date">合约确认日期</td>
+            <td class="formValue"><label id="CONFIRMDATE" class="date"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle">模具所在地更改记录</td>
+            <td class="formValue"><label id="CHANGERECORD"></label>&nbsp;</td>
+            <td class="formTitle">备注</td>
+            <td class="formValue"><label id="REMARK"></label>&nbsp;</td>
+        </tr>
+        <tr><td colspan="4" style="text-align:center;">模具财务信息</td></tr>
+        <tr>
+            <td class="formTitle" >产品型号</td>
+            <td class="formValue"><label id="ENG"></label>&nbsp;</td>
+            <td class="formTitle">预付款日期</td>
+            <td class="formValue"><label id="lblAPayDate" class="date"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle" >已预付款</td>
+            <td class="formValue"><label id="ADVSUM"></label>&nbsp;</td>
+            <td class="formTitle">余额</td>
+            <td class="formValue"><label id="BALANCE"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle date" >付款日期</td>
+            <td class="formValue"><label id="PAYDATE" class="date"> </label>&nbsp;</td>
+            <td class="formTitle">付款金额</td>
+            <td class="formValue"><label id="PAYSUM"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle" >收款金额</td>
+            <td class="formValue"><label id="COLLFEE"></label>&nbsp;</td>
+            <td class="formTitle">发票金额</td>
+            <td class="formValue"><label id="INVOICESUM"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle" >税率</td>
+            <td class="formValue"><label id="EXCHANGERATE"></label>&nbsp;</td>
+            <td class="formTitle">是否已退模具费用</td>
+            <td class="formValue"><label id="ISRETURNALREADYFEE"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle" >收款票号</td>
+            <td class="formValue"><label id="INVOICE"></label>&nbsp;</td>
+            <td class="formTitle">模具付款方式</td>
+            <td class="formValue"><label id="PAYTYPE"></label>&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="formTitle" >财务备注</td>
+            <td colspan="3" class="formValue"><label id="PAYREMARK"></label>&nbsp;</td>
+        </tr>
+    </table>
+    <table class="form">
+        <tr>
+            <td colspan="4" style="text-align:center;border:none;"><a id="download" class="btn  btn-primary" onclick="btn_download()">附件下载</a></td>
+        </tr>
+    </table>
+</div>

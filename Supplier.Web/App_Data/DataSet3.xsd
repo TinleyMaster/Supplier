@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="DataSet3" targetNamespace="http://tempuri.org/DataSet3.xsd" xmlns:mstns="http://tempuri.org/DataSet3.xsd" xmlns="http://tempuri.org/DataSet3.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections />
+        <Tables />
+        <Sources />
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="DataSet3" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:EnableTableAdapterManager="true" msprop:Generator_DataSetName="DataSet3" msprop:Generator_UserDSName="DataSet3">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="DataTable1" msprop:Generator_TableClassName="DataTable1DataTable" msprop:Generator_TableVarName="tableDataTable1" msprop:Generator_RowChangedName="DataTable1RowChanged" msprop:Generator_TablePropName="DataTable1" msprop:Generator_RowDeletingName="DataTable1RowDeleting" msprop:Generator_RowChangingName="DataTable1RowChanging" msprop:Generator_RowEvHandlerName="DataTable1RowChangeEventHandler" msprop:Generator_RowDeletedName="DataTable1RowDeleted" msprop:Generator_RowClassName="DataTable1Row" msprop:Generator_UserTableName="DataTable1" msprop:Generator_RowEvArgName="DataTable1RowChangeEvent">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MRP_NO" msprop:Generator_ColumnVarNameInTable="columnMRP_NO" msprop:Generator_ColumnPropNameInRow="MRP_NO" msprop:Generator_ColumnPropNameInTable="MRP_NOColumn" msprop:Generator_UserColumnName="MRP_NO" type="xs:string" minOccurs="0" />
+              <xs:element name="NAME_ENG" msprop:Generator_ColumnVarNameInTable="columnNAME_ENG" msprop:Generator_ColumnPropNameInRow="NAME_ENG" msprop:Generator_ColumnPropNameInTable="NAME_ENGColumn" msprop:Generator_UserColumnName="NAME_ENG" type="xs:string" minOccurs="0" />
+              <xs:element name="UT" msprop:Generator_ColumnVarNameInTable="columnUT" msprop:Generator_ColumnPropNameInRow="UT" msprop:Generator_ColumnPropNameInTable="UTColumn" msprop:Generator_UserColumnName="UT" type="xs:string" minOccurs="0" />
+              <xs:element name="ACTUALLYNUM" msprop:Generator_ColumnVarNameInTable="columnACTUALLYNUM" msprop:Generator_ColumnPropNameInRow="ACTUALLYNUM" msprop:Generator_ColumnPropNameInTable="ACTUALLYNUMColumn" msprop:Generator_UserColumnName="ACTUALLYNUM" type="xs:string" minOccurs="0" />
+              <xs:element name="COUNT1" msprop:Generator_ColumnVarNameInTable="columnCOUNT1" msprop:Generator_ColumnPropNameInRow="COUNT1" msprop:Generator_ColumnPropNameInTable="COUNT1Column" msprop:Generator_UserColumnName="COUNT1" type="xs:string" minOccurs="0" />
+              <xs:element name="PCSNUM" msprop:Generator_ColumnVarNameInTable="columnPCSNUM" msprop:Generator_ColumnPropNameInRow="PCSNUM" msprop:Generator_ColumnPropNameInTable="PCSNUMColumn" msprop:Generator_UserColumnName="PCSNUM" type="xs:string" minOccurs="0" />
+              <xs:element name="GROWEI" msprop:Generator_ColumnVarNameInTable="columnGROWEI" msprop:Generator_ColumnPropNameInRow="GROWEI" msprop:Generator_ColumnPropNameInTable="GROWEIColumn" msprop:Generator_UserColumnName="GROWEI" type="xs:string" minOccurs="0" />
+              <xs:element name="NETWEI" msprop:Generator_ColumnVarNameInTable="columnNETWEI" msprop:Generator_ColumnPropNameInRow="NETWEI" msprop:Generator_ColumnPropNameInTable="NETWEIColumn" msprop:Generator_UserColumnName="NETWEI" type="xs:string" minOccurs="0" />
+              <xs:element name="LONG" msprop:Generator_ColumnVarNameInTable="columnLONG" msprop:Generator_ColumnPropNameInRow="LONG" msprop:Generator_ColumnPropNameInTable="LONGColumn" msprop:Generator_UserColumnName="LONG" type="xs:string" minOccurs="0" />
+              <xs:element name="WIDTH" msprop:Generator_ColumnVarNameInTable="columnWIDTH" msprop:Generator_ColumnPropNameInRow="WIDTH" msprop:Generator_ColumnPropNameInTable="WIDTHColumn" msprop:Generator_UserColumnName="WIDTH" type="xs:string" minOccurs="0" />
+              <xs:element name="HIGH" msprop:Generator_ColumnVarNameInTable="columnHIGH" msprop:Generator_ColumnPropNameInRow="HIGH" msprop:Generator_ColumnPropNameInTable="HIGHColumn" msprop:Generator_UserColumnName="HIGH" type="xs:string" minOccurs="0" />
+              <xs:element name="MONO" msprop:Generator_ColumnVarNameInTable="columnMONO" msprop:Generator_ColumnPropNameInRow="MONO" msprop:Generator_ColumnPropNameInTable="MONOColumn" msprop:Generator_UserColumnName="MONO" type="xs:string" minOccurs="0" />
+              <xs:element name="CUS_OS_NO" msprop:Generator_ColumnVarNameInTable="columnCUS_OS_NO" msprop:Generator_ColumnPropNameInRow="CUS_OS_NO" msprop:Generator_ColumnPropNameInTable="CUS_OS_NOColumn" msprop:Generator_UserColumnName="CUS_OS_NO" type="xs:string" minOccurs="0" />
+              <xs:element name="REGOODNO" msprop:Generator_ColumnVarNameInTable="columnREGOODNO" msprop:Generator_ColumnPropNameInRow="REGOODNO" msprop:Generator_ColumnPropNameInTable="REGOODNOColumn" msprop:Generator_UserColumnName="REGOODNO" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

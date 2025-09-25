@@ -1,0 +1,263 @@
+﻿@{
+    ViewBag.Title = "采购欠料报表";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+     $(function () {
+        initDate();
+        gridList();
+    });
+    function initDate() {
+     var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth() + 1;
+        var date = d.getDate();
+        if (date <= 0) {
+            month = month - 1;
+            if (month == 0) {
+                month = 12;
+                year = year - 1;
+            }
+            switch (month) {
+                case 1:
+                case 3:
+                case 5:
+                case 7:
+                case 8:
+                case 10:
+                case 12:
+                    date = 31 + date;
+                    break;
+                case 4:
+                case 6:
+                case 9:
+                case 11:
+                    date = 30 + date;
+                    break;
+                case 2:
+                    if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                        date = 29 + date;
+                    } else {
+                        date = 28 + date;
+                    }
+                    break;
+            }
+
+        }
+        var start = year + '-' + lay.digit(month) + '-' + lay.digit(date);
+        var end = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        $.rangeDate("#startDate", "#endDate");
+     $("#startDate").val(start);
+     $("#endDate").val(end);
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ProductionPlanManage/ProductionPlan/GetPurchaseShortageList",
+            height: $(window).height() - 128,
+            postData: {
+                condition: $("#condition").val(),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                yearWeek: $("#yearWeek").val(),
+                selectValue: $("#selectValue").val()
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: "物料编码",   name: "prd_no"    ,  width: 90, align: "left" },
+                { label: "品名",   name: "prd_name"  , width: 160, align: "left" },
+                { label: "规格",   name: "SPC"      ,   width: 200, align: "left" },
+                { label: "需求量",   name: "NEED_QTY" , width: 50, align: "left",
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }                   
+                 },
+                { label: "需求日",name: "NEED_DATE",  width: 70, align: "left",
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' } 
+                },
+                { label: "单号"  ,name: "MO_NO",  width: 75, align: "left" },
+                { label: "项次",  name: "ITM",  width: 40, align: "left" },
+                { label: "数量",  name: "QTY",   width: 50, align: "left",
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }                    },
+                { label: "累计应交量",name: "SO_CLASS", width: 60, align: "left",
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }                    },
+                { label: "已交数量", name: "QTY_PS",  width: 50, align: "left",
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }                    },
+                { label: "在检量",  name: "QTY_RK", width: 40, align: "left",
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }                   
+                  },
+                { label: "交　期",name: "EST_DD", width: 70, align: "left",
+                  formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' } 
+                },
+                { label: "厂商",  name: "SNM" , width: 40, align: "left" },
+                { label: "采购员",name: "NAME",  width: 40, align: "left" }
+            ],
+            pager: "#gridPager",
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    condition: $("#condition").val(),
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    yearWeek: $("#yearWeek").val(),
+                    selectValue: $("#selectValue").val()
+                },
+               page:1,
+            }).trigger('reloadGrid');
+        });
+    }
+    function ChangeCondition() {
+       var tag=$("#selectValue").val();
+       $(".box").css("display","none");
+       switch(tag) {
+          case "0":
+                $("#inputVal").css("display","inline-block");
+                $("#week").css("display","inline-block");
+                break;
+          case "1":
+                $("#inputVal").css("display","inline-block");
+                break;
+          case "2":
+                $("#inputVal").css("display","inline-block");
+                break;
+          case "3":
+                $("#date").css("display","inline-block");
+                break;
+       }
+    }
+    function btn_export() {
+         var keyValue = ".xls";
+        $.ajax({
+            url: '/ProductionPlanManage/ProductionPlan/ExportPurchaseShortageExcel',
+            type: "GET",
+            data: {
+                keyValue: keyValue,
+                condition: $("#condition").val(),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                yearWeek: $("#yearWeek").val(),
+                selectValue: $("#selectValue").val()
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>查询条件：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="selectValue" onchange="ChangeCondition()">
+                                    <option value="0">物料编码</option>
+                                    <option value="1">采购员</option>
+                                    <option value="2">厂商</option>
+                                    <option value="3">需求日</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group box" id="date" style="display:none;">
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group box" id="inputVal">
+                            <div class="input-group">
+                                <input type="text" id="condition" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group box" id="week" style="display:none;">
+                            <label>年周：</label>
+                            <div class="input-group">
+                                <input type="text" id="yearWeek" class="form-control" placeholder="如"/>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="shortage_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>

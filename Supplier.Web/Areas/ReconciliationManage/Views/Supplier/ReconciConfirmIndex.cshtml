@@ -1,0 +1,61 @@
+﻿@{
+    ViewBag.Title = "对账确认";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        $('#newtab').on('click', top.$.ZFinetab.addTab);
+        gridList();
+    });
+    function newGuid() {
+        var guid = "";
+        for (var i = 1; i <= 32; i++) {
+            var n = Math.floor(Math.random() * 16.0).toString(16);
+            guid += n;
+            if ((i == 8) || (i == 12) || (i == 16) || (i == 20))
+                guid += "-";
+        }
+        return guid;
+    }
+    function openDetail(keyValue) {
+        $("#newtab").attr("data-id", newGuid());
+        $("#newtab").attr("href", "/ReconciliationManage/Supplier/ReconcConfirmDetailIndex?keyValue=" + keyValue);
+        $("#newtab").click();
+    }
+    function gridList(){
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ReconciliationManage/Supplier/GetReconciConfirmList",
+            height: $(window).height() - 178,
+            colModel: [
+                {
+                    name: "cs_sq_no", label: "对账单号", align: "left", width: 100,
+                    formatter: function (cellvalue, option, rowObject) {
+                        return "<a onclick=openDetail('" + cellvalue + "') >" + cellvalue + "</a>";
+                    }
+                },
+                {
+                    name: "cs_sq_dd", label: "申请日期", align: "left", width: 80,
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { name: "cs_squsr", label: "申请人", align: "left", width: 100 },
+                { name: "cs_no", label: "厂商代号", align: "left", width: 100 },
+                { name: "snm", label: "厂商简称", align: "left", width: 100 },
+                { name: "mf_year", label: "年", align: "left", width: 100 },
+                { name: "mf_month", label: "月", align: "left", width: 60 },
+                { name: "xy_dzusr", label: "对帐人", align: "left", width: 60 }
+            ],
+            rowNum: -1,
+            autowidth: true,
+            viewrecords: true
+        });
+   }
+</script>
+<div class="topPanel">
+   
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+    <a id="newtab" class="menuItem" style="display:none" data-id="" href="" data-index="3">对帐详细信息</a>
+</div>

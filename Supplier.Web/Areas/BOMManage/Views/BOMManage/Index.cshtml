@@ -1,0 +1,185 @@
+﻿@{
+    ViewBag.Title = "BOM资料";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        gridList();
+        queryList();
+        $("#btn_search").click(function () {
+            fuzzyQuery();
+        });
+    })
+    function gridList(data) {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/BOMManage/BOMManage/GetBOMList",
+            height: $(window).height() - 100,
+            postData: {
+                keyValue: $("#keyValue").val()
+            },
+            autowidth: true,
+            colModel: [
+                { label: "主键", name: "pid", hidden: true},
+                {
+                    label: '序号', name: 'pid', width: 50, align: 'left'
+                },
+                {
+                    label: '子件品号', name: '子件品号', width: 100, align: 'left'
+                },
+                {
+                    label: '子件名称', name: '子件名称', width: 150, align: 'left'
+                },
+                {
+                    label: '零件型号', name: '零件型号', width: 150, align: 'left'
+                },
+                {
+                    label: '子件规格', name: '子件规格', width: 200, align: 'left'
+                },
+                {
+                    label: '表面颜色', name: '表面颜色', width: 60, align: 'left'
+                },
+                { label: "损耗率", name: "损耗率", width: 50},
+                { label: "用量", name: "用量", width: 50},
+                { label: "价格", name: "价格", width: 50},
+                { label: "小计", name: "小计", width: 50 },
+                { label: "替代品", name: "替代品", width: 50 },
+                { label: "工时", name: "工时", width: 50},
+                { label: "厂商简称", name: "厂商简称", width: 60},
+                { label: "币别", name: "币别", width: 50},
+                { label: "进价政策", name: "进价政策", width: 60},
+                {
+                    label: "启用日期", name: "启用日期", width: 75, align: "left"
+                },
+                { label: "加工工艺", name: "加工工艺", width: 60 },
+                { label: "替代品", name: "替代品", width: 50 },
+                { label: "备注", name: "备注", width: 60 },
+            ],
+            rowNum: -1,
+            viewrecords: true
+        });
+    }
+    function queryList() {
+        var $queryList = $("#queryList");
+        $queryList.dataGrid({
+            url: "/BOMManage/BOMManage/GetQueryList",
+            height: 300,
+            postData: {
+                keyValue: $("#keyValue").val()
+            },
+            autowidth: true,
+            colModel: [
+                { label: '母件代号', name: 'BOM_NO', width: 120, align: 'left' },
+                { label: '母件英文名称', name: 'NAME_ENG', width: 180, align: 'left'},
+                { label: '物料编码', name: 'PRD_NO', width: 100, align: 'left'}
+            ],
+            onCellSelect: function (rowId) {
+                var rowData = $queryList.jqGrid('getRowData', rowId);
+                $("#select_show").css("display", "none");
+                $("#gridList").jqGrid('setGridParam', {
+                    postData: {
+                        keyValue: rowData.BOM_NO
+                    }
+                }).trigger('reloadGrid');
+                $("#BOM_NO").val(rowData.BOM_NO);
+            },
+            rowNum: -1,
+            viewrecords: true
+        });
+    }
+    function fuzzyQuery() {
+        $("#queryList").jqGrid('setGridParam', {
+            postData: {
+                keyValue: $("#keyValue").val()
+            },
+        }).trigger('reloadGrid');
+        $("#select_show").css("display","block");
+    }
+    function btn_export() {
+        var keyValue = ".xls";
+        $.ajax({
+            url: '/BOMManage/BOMManage/ExportExcel',
+            type: "GET",
+            data: {
+                keyValue: $("#BOM_NO").val(),
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+
+<div class="topPanel">
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="bom_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+    <div class="search">
+        <table>
+            <tbody>
+                <tr>
+                    <td>
+                        <form class="form-inline" role="form">
+                            <div class="form-group">
+                                <label>母件规格：</label>
+                                <div class="input-group">
+                                    <input type="text" id="keyValue" class="form-control" onkeyup="fuzzyQuery()">
+                                    <div id="select_show" style="width: 500px;display:none;z-index:999;position:absolute;margin-top: 35px;" name="select_show" class="layui-anim layui-anim-upbit">
+                                        <table id="queryList"></table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label></label>
+                                <div class="input-group">
+                                    <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>母件代号：</label>
+                                <div class="input-group">
+                                    <input type="text" id="BOM_NO" class="form-control" readonly="readonly">
+                                </div>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>
+
+

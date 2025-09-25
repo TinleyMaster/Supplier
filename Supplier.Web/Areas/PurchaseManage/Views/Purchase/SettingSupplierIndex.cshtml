@@ -1,0 +1,221 @@
+﻿@{
+    ViewBag.Title = "主厂商设置";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        $(".visible a").attr("disabled", "disabled");
+        $("#PRD_NO").blur(function () {
+            $.ajax({
+                url: '/PurchaseManage/Purchase/GetOldSupplier',
+                type: 'GET',
+                data: { PRD_NO: $("#PRD_NO").val() },
+                dataType:'json',
+                success: function (data) {
+                    for (var i = 0; i < data.length; i++) {
+                        $("#PRD_NAME").text(data[i].NAME);
+                        $("#SNM").text(data[i].NAME1);
+                    }
+                },
+                error: function () { }
+            });
+        });
+        gridList();
+    });
+    function btn_save() {
+        if ($("#newSup").val() == "" || $("#PRD_NO").val() == "") {
+            $.modalMsg("供应商或物料编码为空！", "error");
+            return false;
+        }
+        $.submitForm({
+            url: '/PurchaseManage/Purchase/SaveNewSupplier',
+            param: { newSupplier: $("#newSup").val(), prdNo: $("#PRD_NO").val() },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function btn_cancel() {
+        if ($("#PRD_NO").val() == "") {
+            $.modalMsg("物料编码为空！", "error");
+            return false;
+        }
+        $.submitForm({
+            url: '/PurchaseManage/Purchase/CancelSupplier',
+            param: { prdNo: $("#PRD_NO").val() },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function btn_multiSave() {
+        var ids = $("#gridList").jqGrid('getDataIDs');
+        if (ids == "") {
+            return false;
+        }
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.ajax({
+            url: '/PurchaseManage/Purchase/MultiSave',
+            data: { AllData: encodeURIComponent(AllData) },
+            type:"POST",
+            dataType:"JSON",
+            success: function (data) {
+                $("#gridList").jqGrid("clearGridData");
+                for (var i = 0; i < data.length; i++) {
+                    $("#gridList").jqGrid('addRowData', i + 1, data[i]);
+                }
+            }
+        });
+    }
+    function btn_import() {
+        $("#myModal1").modal("show");
+    }
+    function fileUpload() {
+        var form = new FormData(document.getElementById("myForm"));
+        $.ajax({
+            url: "/PurchaseManage/Purchase/UploadFile",
+            type: "post",
+            data: form,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                $("#gridList").jqGrid("clearGridData");
+                for (var i = 0; i < data.length; i++) {
+                    $("#gridList").jqGrid('addRowData', i + 1, data[i]);
+                }
+                $("#myModal1").modal('hide');
+                $(".visible a").removeAttr("disabled");
+
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            height: $(window).height() - 178,
+            colModel: [
+                { label: "主键", name: "ID", hidden: true, key: true },
+                { label: "物料编码", name: "PRD_NO", width: 200, align: "left" },
+                { label: '主供应商', name: 'SUP1', width: 200, align: 'left' },
+                {
+                    label: "执行状态", name: "Status", width: 200, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue == null) {
+                            return "未执行";
+                        }
+                        else if (parseInt(cellvalue) == 1) {
+                            return "<span style='font-size:25px;'>✔</span>";
+                        } else {
+                            return "<span style='font-size:25px;color:red;'>✖</span>";
+                        }
+                    }
+                }
+            ],
+            loadComplete: function () {
+
+            }
+        });
+    }
+    function btn_download(value) {
+        $.downloadAttach("/File/Temp/", value);
+    }
+</script>
+<div class="topPanel" style="height:100px;">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <label>物料编码：</label>
+                        <div class="input-group">
+                            <input type="text" id="PRD_NO" class="form-control" placeholder="请输入物料编码" />
+                        </div>
+                        <div class="form-group">
+                            <label>物料名称：</label>
+                            <div class="input-group">
+                               <label id="PRD_NAME"></label> 
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>原主供应商：</label>
+                            <div class="input-group">
+                                <label id="SNM"></label>
+                            </div>
+                        </div>
+                    </form>
+
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <label>主供应商：</label>
+                        <div class="input-group">
+                            <input type="text" id="newSup" class="form-control" />
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group visible">
+            <a id="order_save" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_save()">保存</a>
+        </div>
+        <div class="btn-group visible">
+            <a id="order_cancel" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_cancel()">撤销主</a>
+        </div>
+        <div class="btn-group">
+            <a id="order_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_import()">导入</a>
+        </div>
+        <div class="btn-group visible">
+            <a id="order_multiSave" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_multiSave()">批量保存</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+</div>
+<div class="modal fade" id="myModal1" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title" id="myModalLabel">导入</h4>
+            </div>
+            <div class="modal-body">
+                <form name="form" id="myForm" enctype="multipart/form-data" method="post">
+                    <input type="file" name="picpath" id="picpath" style="display:none;" multiple="multiple" onchange="document.form.path.value=this.value" />
+                    <input name="path" readonly="readonly" class="form-inline">
+                    <a id="apply_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="document.form.picpath.click()">选择文件</a>
+                </form>
+                <div class="error" style="color:red;">
+                    <br />导入注意事项：<br />
+                    <br />1.EXCEL的表名称必须为Sheet1。
+                    <br /><a download="主供应商设置模板.xls" id="template" onclick="btn_download('主供应商设置模板.xls')">参考模板下载</a>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                <button type="button" class="btn btn-primary" onclick="fileUpload()">提交</button>
+            </div>
+        </div>
+    </div>
+</div>

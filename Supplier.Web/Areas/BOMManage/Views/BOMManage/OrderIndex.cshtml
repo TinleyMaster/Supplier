@@ -1,0 +1,270 @@
+﻿
+@{
+    ViewBag.Title = "OrderIndex";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script src="~/Content/js/tableExcel/jquery.table2excel.min.js"></script>
+<script>
+    $(function () {
+        gridList();
+        gridList1();
+        gridList2();
+    });
+    function fileUpload() {
+        $.loading(true, "文件数据处理中...");
+        var fileObj = document.getElementById("picpath").files;
+        var form = new FormData();
+        if (fileObj.length != 0) {
+            var i = fileObj.length;
+            for (var j = 0; j < i; j++) {
+                form.append("file" + j, fileObj[j]); // 文件对象
+            }
+        }
+        form.append("keyValue", "0");
+        $.ajax({
+            url: "/BOMManage/BOMManage/UploadFile",
+            type: "post",
+            data: form,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                var icon = "";
+                if (data.state == "success") {
+                    reloadGird();
+                    reloadGird1();
+                    icon = "fa-check-circle";
+                    top.layer.msg(data.message, { icon: icon, time: 4000, shift: 5 });
+                    top.$(".layui-layer-msg").find('i.' + icon).parents('.layui-layer-msg').addClass('layui-layer-msg-' + data.state);
+                } else {
+                    top.layer.msg(data.message);
+                }
+                $.loading(false);
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+
+    }
+    function fileUpload1() {
+        $.loading(true, "文件数据处理中...");
+        var fileObj = document.getElementById("picpath1").files;
+        var form = new FormData();
+        if (fileObj.length != 0) {
+            var i = fileObj.length;
+            for (var j = 0; j < i; j++) {
+                form.append("file" + j, fileObj[j]); // 文件对象
+            }
+        }
+        form.append("keyValue", "1");
+        $.ajax({
+            url: "/BOMManage/BOMManage/UploadFile",
+            type: "post",
+            data: form,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                var icon = "";
+                if (data.state == "success") {
+                    reloadGird();
+                    reloadGird1();
+                    icon = "fa-check-circle";
+                    top.layer.msg(data.message, { icon: icon, time: 4000, shift: 5 });
+                    top.$(".layui-layer-msg").find('i.' + icon).parents('.layui-layer-msg').addClass('layui-layer-msg-' + data.state);
+                } else {
+                    top.layer.msg(data.message);
+                }
+                $.loading(false);
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/BOMManage/BOMManage/GetBOMQtyList",
+            height: $(window).height() - 100,
+            postData: {
+                keyValue: 0
+            },
+            colModel: [
+                { label: '子件品号', name: 'PRD_NO', width: 100 },
+                { label: '子件名称', name: 'NAME', width: 120 },
+                { label: "用量", name: "QTY", width: 60 },
+                { label: '成品型号', name: 'MRP_NO', width: 200 }
+            ],
+            rowNum: -1
+        });
+    }
+    function gridList1() {
+        var $gridList = $("#gridList1");
+        $gridList.dataGrid({
+            url: "/BOMManage/BOMManage/GetBOMQtyList",
+            height: $(window).height() - 100,
+            postData: {
+                keyValue: 1
+            },
+            colModel: [
+                { label: '子件品号', name: 'PRD_NO', width: 100 },
+                { label: '子件名称', name: 'NAME', width: 120 },
+                { label: "用量", name: "QTY", width: 60 },
+                { label: '成品型号', name: 'MRP_NO', width: 200 }
+            ],
+            rowNum: -1
+        });
+    }
+    function gridList2() {
+        var $gridList = $("#comparisonList");
+        $gridList.dataGrid({
+            url: "/BOMManage/BOMManage/GetComparisonList",
+            height: $(window).height() - 100,
+            colModel: [
+                { label: '子件品号', name: 'PRD_NO', width: 130 },
+                { label: '子件名称', name: 'NAME', width: 180 },
+                { label: "预测用量", name: "PREDICT_QTY", width: 60 },
+                { label: "实际用量", name: "REAL_QTY", width: 60 },
+                { label: '成品型号', name: 'MRP_NO', width: 200 }
+            ],
+            rowNum: -1
+        });
+    }
+    function btn_export() {
+        $("#gridList").table2excel({
+            //exceltable为存放数据的table
+            // 不被导出的表格行的CSS class类
+            preserveColors: true,
+            // 导出的Excel文档的名称
+            name: "预测订单",
+            // Excel文件的名称
+            filename: "预测订单.xls",
+            bootstrap: true
+        });
+    }
+    function btn_export1() {
+        $("#gridList1").table2excel({
+            //exceltable为存放数据的table
+            // 不被导出的表格行的CSS class类
+            preserveColors: true,
+            // 导出的Excel文档的名称
+            name: "正式订单",
+            // Excel文件的名称
+            filename: "正式订单.xls",
+            bootstrap: true
+        });
+    }
+    function btn_exportcompare() {
+        $("#comparisonList").table2excel({
+            //exceltable为存放数据的table
+            // 不被导出的表格行的CSS class类
+            preserveColors: true,
+            // 导出的Excel文档的名称
+            name: "预测/正式订单比较",
+            // Excel文件的名称
+            filename: "预测/正式订单比较.xls",
+            bootstrap: true
+        });
+    }
+    function btn_query() {
+        $.ajax({
+            url: '/BOMManage/BOMManage/UpdateBOMMRPNo',
+            type: 'GET',
+            dataType: 'JSON',
+            success: function (resp) {
+                reloadGird();
+                $.modalMsg(resp.message, resp.state);
+            },
+            error: function (e) {
+                $.modalMsg(e.responseText, "error");
+            }
+        });
+    }
+    function reloadGird() {
+        $("#gridList").jqGrid('setGridParam', {
+            postData: {
+                keyValue: 0
+            },
+        }).trigger('reloadGrid');
+    }
+    function reloadGird1() {
+        $("#gridList1").jqGrid('setGridParam', {
+            postData: {
+                keyValue: 1
+            },
+        }).trigger('reloadGrid');
+    }
+    function reloadGird2() {
+        $("#comparisonList").trigger('reloadGrid');
+    }
+    function btn_comparison() {
+        $(".show_data").css("display","none");
+        $(".show_comparison").css("display", "block");
+        reloadGird2();
+    }
+</script>
+<table class="form">
+    <tr>
+        <td>
+            <form name="form" id="myForm" enctype="multipart/form-data" method="post">
+                <input type="file" name="picpath" id="picpath" style="display:none;" multiple="multiple" onchange="document.form.path.value=this.value" />
+                <input name="path" readonly="readonly" class="form-inline">
+                <a id="order_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="document.form.picpath.click()">选择文件</a>
+                <input class="btn" type="button" value="导入预测订单" onclick="fileUpload()" />
+            </form>
+        </td>
+        <td>
+            <form name="form1" id="myForm" enctype="multipart/form-data" method="post">
+                <input type="file" name="picpath1" id="picpath1" style="display:none;" multiple="multiple" onchange="document.form1.path1.value=this.value" />
+                <input name="path1" readonly="readonly" class="form-inline">
+                <a id="order_import1" authorize="yes" class="btn btn-primary dropdown-text" onclick="document.form1.picpath1.click()">选择文件</a>
+                <input class="btn" type="button" value="导入正式订单" onclick="fileUpload1()" />
+            </form>
+        </td>
+    </tr>
+    @*<tr>
+        <td>
+            <div class="toolbar">
+                <div class="btn-group">
+                    <a id="btn_query" class="btn btn-primary dropdown-text" onclick="btn_query()">反查成品</a>
+                </div>
+                <div class="btn-group">
+                    <a id="btn_comparison" class="btn btn-primary dropdown-text" onclick="btn_comparison()">对比</a>
+                </div>
+            </div>
+        </td>
+        <td>
+            <div class="toolbar">
+                <div class="btn-group">
+                    <a id="btn_query1" class="btn btn-primary dropdown-text" onclick="btn_query1()">反查成品</a>
+                </div>
+            </div>
+        </td>
+    </tr>*@
+    @*<tr class="show_data">
+        <td>
+            <table id="gridList"></table>
+        </td>
+        <td>
+            <table id="gridList1"></table>
+        </td>
+    </tr>*@
+    <tr class="show_comparison">
+        <td colspan="2">
+            <div class="toolbar">
+                <div class="btn-group">
+                    <a id="btn_export" class="btn btn-primary dropdown-text" onclick="btn_exportcompare()">导出</a>
+                </div>
+                <div class="btn-group">
+                    <a id="btn_comparison" class="btn btn-primary dropdown-text" onclick="btn_comparison()">对比</a>
+                </div>
+            </div>
+            <table id="comparisonList" style="table-layout: fixed;"></table>
+        </td>
+    </tr>
+</table>

@@ -1,0 +1,97 @@
+﻿@{
+    ViewBag.Title = "仓位更新";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    var data = {};
+    var options = {};
+    function fileUpload() {
+        options = {
+            data: data,
+            datatype: 'local',
+            height: $(window).height() - 200,
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: "status", name: "status", hidden: true },
+                { label: "物料编码", name: "PRD_NO", width: 150, align: 'left' },
+                { label: "仓库", name: "WH", width: 150, align: 'left' },
+                { label: "货架号", name: "REM", width: 150, align: 'left' },
+                {
+                    label: "执行状态", name: "title", width: 150, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        return rowObject.status == "Y" ? "<span style='font-size:20px;'>√</span>" : "<span style='font-size:20px;'>×</span>";
+                    }
+                }
+            ],
+            loadComplete: function () {
+                $("#gridList").setGridParam().hideCol("title").trigger("reloadGrid");
+            },
+            rowNum: -1
+        };
+        $("#gridList").dataGrid(options);
+        var form = new FormData(document.getElementById("myForm"));
+        $.ajax({
+            url: "/DispatchManage/Dispath/UploadFile",
+            type: "post",
+            data: form,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            success: function (json) {
+                data = json;
+                $("#btn_update").removeAttr("disabled");
+                $("#gridList").jqGrid("clearGridData");
+                for (var i = 0; i < json.length; i++) {
+                    $("#gridList").jqGrid('addRowData', i + 1, json[i]);
+                }
+                $("#gview_gridList .ui-jqgrid-bdiv .unwritten").remove();
+                $("#gridList").setGridParam().hideCol("title");
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+    }
+    function btn_multiUpdate()
+    {
+        var ids = $("#gridList").jqGrid('getDataIDs');
+        if (ids == "") {
+            return false;
+        }
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.ajax({
+            url: '/DispatchManage/Dispath/MultiUpdate',
+            data: { AllData: encodeURI(AllData) },
+            type: "POST",
+            dataType: "JSON",
+            success: function (json) {
+                $("#gridList").jqGrid("clearGridData");
+                for (var i = 0; i < json.length; i++) {
+                    $("#gridList").jqGrid('addRowData', i + 1, json[i]);
+                }
+                $("#gridList").setGridParam().showCol("title");
+            }
+        });
+    }
+</script>
+<div class="topPanel">
+    <form class="form-inline" id="myForm" name="form" enctype="multipart/form-data" method="post" style="width: 40%;margin: auto;">
+        <input type="file" name="picpath" id="picpath" style="display:none;" multiple="multiple" onchange="document.form.path.value=this.value" />
+        <input name="path" readonly="readonly" class="form-control">
+        <a id="warehouse_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="document.form.picpath.click()">选择文件</a>
+        <input class="btn" type="button" value="导入" onclick="fileUpload()" />
+        <input id="btn_update" class="btn" type="button" disabled="disabled" value="批量更新" onclick="btn_multiUpdate()" />
+    </form>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+</div>

@@ -1,0 +1,228 @@
+﻿@{
+    ViewBag.Title = "开模查询";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+            initSelect();
+             initDate();
+             gridList();
+        });
+        function initSelect() {
+            $.ajax({
+                url: '/MouldManage/Mould/CheckUser',
+                type: 'GET',
+                dataType:'JSON',
+                success: function (data) {
+                    if(data)
+                    {
+                        $("#ddlState").append("<option value='4'>客户</option>");
+                    }
+                },
+                error: function () {
+
+                }
+            });
+        }
+        function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/MouldManage/Mould/GetOpenMouldQueryList",
+            height: $(window).height() - 128,
+            postData: {
+                ddlState: $("#ddlState").val(),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                condition: $("#condition").val()
+            },
+            colModel: [
+                { name:"MOULDID",   label: "模具编号", align: "left", width: 80 },
+                { name: "CONTRACTNO", label: "合约编号", align: "left", width: 120 },
+                { name: "MOULDCS", label: "开模供应商", align: "left", width: 100 },
+                { name: "PRD_NO", label: "物料编码", align: "left", width: 100 },
+                { name: "ENG", label: "产品型号", align: "left", width: 200 },
+                { name: "NAME", label: "产品名称", align: "left", width: 200 },
+                { name: "MOULDTYPE", label: "模具类型", align: "left", width: 80 },
+                {
+                    name: "NUM", label: "数量", align: "left", width: 40,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                { name: "ANTRUM", label: "模/腔", align: "left", width: 40 },
+                { name: "MOULDSIZE", label: "模具尺寸", align: "left", width: 50 }
+            ],
+            pager: "#gridPager",
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    ddlState: $("#ddlState").val(),
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    condition: $("#condition").val()
+                },
+            }).trigger('reloadGrid');
+        });
+        }
+        function btn_delete() {
+            var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+            var AllData = "[";
+            for (var i = 0; i < ids.length; i++) {
+                var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+                AllData += JSON.stringify(rowData);
+                if (i != ids.length - 1) {
+                    AllData += ",";
+                }
+            }
+            AllData += "]";
+            $.submitForm({
+                url: "/MouldManage/Mould/DeleteMould",
+                param: { AllData: encodeURI(AllData) },
+                success: function () {
+                    $.currentWindow().$("#gridList").trigger("reloadGrid");
+                }
+            });
+        }
+        function initDate() {
+            var d = new Date();
+            var year = d.getFullYear();
+            var month = d.getMonth() + 1;
+            var date;
+            switch (month) {
+                case 1:
+                case 3:
+                case 5:
+                case 7:
+                case 8:
+                case 10:
+                case 12:
+                    date = 31;
+                    break;
+                case 4:
+                case 6:
+                case 9:
+                case 11:
+                    date = 30;
+                    break;
+                case 2:
+                    if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                        date = 29;
+                    } else {
+                        date = 28;
+                    }
+                    break;
+            }
+            var start = year + '-' + lay.digit(month) + '-01';
+            var end = year + '-' + lay.digit(month) + '-' + lay.digit(date);
+            $.rangeDate("#startDate", "#endDate");
+            $('#startDate').val(start);
+            $('#endDate').val(end);
+        }
+        function btn_export()
+        {
+            var keyValue = ".xls";
+            $.ajax({
+                url: '/MouldManage/Mould/Export',
+                type: "GET",
+                data: {
+                    keyValue: keyValue,
+                    ddlState: $("#ddlState").val(),
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    condition: $("#condition").val()
+                },
+                contentType: 'application/octet-stream',
+                success: function (resp) {
+                    var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                    var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                    var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                    if (h5Down) {
+                        openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                    } else {
+                        window.open("http://" + window.location.host + "/Excel/" + filename);
+                    }
+                },
+                error: function () {
+                    $.modalAlert("导出失败！");
+                }
+            })
+        }
+        function openDownloadDialog(url, saveName) {
+            if (typeof url == 'object' && url instanceof Blob) {
+                url = URL.createObjectURL(url); // 创建blob地址
+            }
+            var aLink = document.createElement('a');
+            aLink.href = url;
+            aLink.download = saveName || '';
+            var event;
+            event = document.createEvent('MouseEvents');
+            event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+            aLink.dispatchEvent(event);
+        }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>查询条件：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="ddlState">
+                                    <option value="0">请选择</option>
+                                    <option value="1">产品型号</option>
+                                    <option value="2">产品名称</option>
+                                    <option value="3">模具类型</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" id="condition" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group box" id="date">
+                            <label>录入日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="mould_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>

@@ -1,0 +1,52 @@
+﻿@{
+    ViewBag.Title = "Form";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+
+<form name="myForm" id="form1">
+    <div style="padding-top: 20px; margin-right: 20px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">姓名</th>
+                <td class="formValue">
+                    <input type="hidden" id="F_UserId" name="F_UserId" />
+                    <input type="text" id="F_RealName" name="F_RealName" class="form-control required" />
+                </td>
+                <th class="formTitle">工号</th>
+                <td class="formValue">
+                    <input id="F_Account" name="F_Account" type="text" class="form-control" readonly="readonly" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">所属部门</th>
+                <td class="formValue">
+                    <input id="F_DepartmentId" name="F_DepartmentId" type="text" class="form-control" readonly="readonly" />
+                </td>
+                <th class="formTitle">所在职位</th>
+                <td class="formValue">
+                    <input id="F_DutyId" name="F_DutyId" type="text" class="form-control" readonly="readonly" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">组别</th>
+                <td class="formValue">
+                    <input id="F_GroupId" name="F_GroupId" type="text" class="form-control" />
+                </td>
+                <th class="formTitle">填写时间</th>
+                <td class="formValue">
+                    <input id="F_CreateTime" name="F_CreateTime" type="text" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">开始时间</th>
+                <td class="formValue">
+                    <input id="F_BeginTime" name="F_BeginTime" type="text" class="form-control date-picker required" />
+                </td>
+                <th class="formTitle">结束时间</th>
+                <td class="formValue">
+                    <input id="F_EndTime" name="F_EndTime" type="text" class="form-control date-picker required" />
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>

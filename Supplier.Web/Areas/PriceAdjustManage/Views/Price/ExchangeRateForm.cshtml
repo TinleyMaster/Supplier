@@ -1,0 +1,39 @@
+﻿@{
+    ViewBag.Title = "添加汇率";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script>
+    function submitForm() {
+        $.submitForm({
+            url: "/PriceAdjustManage/Price/SubmitTaxForm",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").resetSelection();
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }//
+</script>
+<form name="myForm" id="form1">
+    <div style="padding-top: 20px; margin-right: 20px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">币别</th>
+                <td class="formValue">
+                    <select id="CUR_ID" name="CUR_ID" class="form-control required">
+                        <option value="000000">人民币</option>
+                        <option value="USD">美元</option>
+                        <option value="EUR">欧元</option>
+                        <option value="HKD">港币</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">汇率</th>
+                <td class="formValue">
+                    <input id="TAX" name="TAX" type="text" class="form-control required"/>
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>

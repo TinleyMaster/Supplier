@@ -1,0 +1,219 @@
+﻿
+@{
+    ViewBag.Title = "MaterialFileIndex";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        gridList();
+    });
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ProductTrackManage/Product/GetMaterialFileList",
+            height: $(window).height() - 128,
+            postData: {
+                keyword: $("#keyword").val()
+            },
+            colModel: [
+                { label: "ID", name: "ID", hidden: true, key: true },
+                { label: "物料编码", name: "PRD_NO", width: 200, align: "left" },
+                { label: "文档名称", name: "FILE_NAME", width: 500, align: 'left' }
+            ],
+            ondblClickRow: function (rowId) {
+                var rowData = $gridList.jqGrid('getRowData', rowId);
+                $("#ID").val(rowData.ID);
+                $("#PRD_NO").val(rowData.PRD_NO);
+                $("#FILE_NAME").val(rowData.FILE_NAME);
+                $('#myModal').modal('show');
+            },
+            pager: "#gridPager",
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            multiselect: true,
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    keyword: $("#keyword").val()
+                }
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_add() {
+        $.modalOpen({
+            id: "Form",
+            title: "增加",
+            url: "/ProductTrackManage/Product/MaterialFileForm",
+            width: "400px",
+            height: "350px",
+            callBack: function (iframeId) {
+                top.frames[iframeId].submitForm();
+            }
+        });
+    }
+    function btn_import() {
+        $("#myModal1").modal("show");
+    }
+    function btn_confirm() {
+        if (!$('#form1').formValid()) {
+            return false;
+        }
+        $.submitForm({
+            url: "/ProductTrackManage/Product/SubmitMaterialFile",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $('#myModal').modal('hide');
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+    function btn_delete() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        var keyValue = ids.join(",");
+        $.deleteForm({
+            url: "/ProductTrackManage/Product/DeleteMaterialFile",
+            param: { keyValue: keyValue },
+            success: function () {
+                $.currentWindow().$("#gridList").resetSelection();
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function fileUpload() {
+        var form = new FormData(document.getElementById("myForm"));
+        $.ajax({
+            url: "/ProductTrackManage/Product/UploadFile",
+            type: "post",
+            data: form,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                var icon = "";
+                if (data.state == "success") {
+                    icon = "fa-check-circle";
+                    top.layer.msg(data.message, { icon: icon, time: 4000, shift: 5 });
+                    top.$(".layui-layer-msg").find('i.' + icon).parents('.layui-layer-msg').addClass('layui-layer-msg-' + data.state);
+                } else {
+                    top.layer.msg(data.message);
+                }
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+                $("#myModal1").modal('hide');
+
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+    }
+    function btn_download(value) {
+        $.downloadAttach("/File/Temp/", value);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>关键字：</label>
+                            <div class="input-group">
+                                <input type="text" id="keyword" class="form-control" placeholder="物料编码/文件名称" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group visible ">
+            <a id="material_add" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_add()">新增</a>
+        </div>
+        <div class="btn-group visible ">
+            <a id="material_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_import()">导入</a>
+        </div>
+        <div class="btn-group visible ">
+            <a id="material_delete" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_delete()">删除</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body">
+                <form id="form1">
+                    <div style="margin-top: 10px; margin-left: 10px; margin-right: 10px;">
+                        <table class="form">
+                            <tr>
+                                <th class="formTitle">物料编码</th>
+                                <td class="formValue">
+                                    <input type="hidden" id="ID" name="ID" />
+                                    <input id="PRD_NO" name="PRD_NO" type="text" class="form-control required" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="formTitle">文档名称</th>
+                                <td class="formValue">
+                                    <input id="FILE_NAME" name="FILE_NAME" class="form-control required" />
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="btn_confirm()">
+                    修改
+                </button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="myModal1" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title" id="myModalLabel">导入</h4>
+            </div>
+            <div class="modal-body">
+                <form name="form" id="myForm" enctype="multipart/form-data" method="post">
+                    <input type="file" name="picpath" id="picpath" style="display:none;" multiple="multiple" onchange="document.form.path.value=this.value" />
+                    <input name="path" readonly="readonly" class="form-inline">
+                    <a id="apply_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="document.form.picpath.click()">选择文件</a>
+                </form>
+                <div class="error" style="color:red;">
+                    <br />导入注意事项：<br />
+                    <br />1.EXCEL的表名称必须为Sheet1。
+                    <br /><a download="物料编码文档模板.xls" id="template" onclick="btn_download('物料编码文档模板.xls')">参考模板下载</a>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                <button type="button" class="btn btn-primary" onclick="fileUpload()">提交</button>
+            </div>
+        </div>
+    </div>
+</div>

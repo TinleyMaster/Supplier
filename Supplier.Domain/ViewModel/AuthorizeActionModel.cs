@@ -1,0 +1,20 @@
+﻿/*******************************************************************************
+ * Copyright © 2019
+ * 
+ * Description:供应链平台
+ *
+*********************************************************************************/
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Supplier.Domain.ViewModel
+{
+    public class AuthorizeActionModel
+    {
+        public string F_Id { set; get; }
+        public string F_UrlAddress { set; get; }
+    }
+}

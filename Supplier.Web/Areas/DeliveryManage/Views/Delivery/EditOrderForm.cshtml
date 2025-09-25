@@ -1,0 +1,147 @@
+﻿@{
+    ViewBag.Title = "EditOrderForm";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<style>
+    .form-group {
+    display:inline-block;
+    margin-top:5px;
+    }
+</style>
+<script>
+    function box5() {
+        var box = location.search.length > 0 ? location.search.slice(1) : '';
+        var box2 = box.split('&');
+        var box3 = null, box4 = [], name = null, value = null;
+        for (var i = 0; i < box2.length; i++) {
+            box3 = box2[i].split('=');
+            name = box3[0];
+            value = decodeURI(box3[1]);
+            box4[name] = value;
+        };
+        return box4;
+    };
+    $(function () {
+        var data = box5();
+        $("#form1").formSerialize(data);
+        $("#CUS_NO").val(data["CUS_NO"]);
+        $("#Lab_CUS").text(data["CUS"]);
+        initGridList();
+    });
+    function initGridList() {
+        var $gridList = $("#gridList1");
+        $gridList.dataGrid({
+            url: "/DeliveryManage/Delivery/GetFormTable",
+            height: 230,
+            postData: {
+                CUS_NO: $("#CUS_NO").val()
+            },
+            colModel: [
+                { label: "采购单号", name: "OS_NO", width: 100},
+                {
+                    label: 'ITM项', name: 'EST_ITM', width: 40, align: 'left'
+                },
+                {
+                    label: '物料编码', name: 'PRD_NO', width: 100, align: 'left'
+                },
+                {
+                    label: '物料名称', name: 'PRD_NAME', width: 150, align: 'left'
+                },
+                {
+                    label: '预交日期', name: 'EST_DD', width: 80, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: '未送数量', name: 'NOTSENDQTY', width: 60, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                }
+            ],
+            //onSelectRow: function (rowid, status) {
+            //    console.log(rowid);
+            //    alert(rowid);
+            //},
+           // multiselect: true,
+           // multiboxonly: true,
+           // beforeSelectRow: beforeSelectRow,
+            pager: "#gridPager",
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    PRD_NO: $("#txt_keyword").val(),
+                    CUS_NO: $("#CUS_NO").val()
+                },
+                page: 1
+            }).trigger('reloadGrid');
+        });
+    }
+    function beforeSelectRow() {
+        $("#gridList1").jqGrid('resetSelection');
+        return (true);
+    }
+    function btn_update() {
+        var rowData = $("#gridList1").jqGridRowValue();
+        $.submitForm({
+            url: "/DeliveryManage/Delivery/SubmitEditOrderForm",
+            param: {
+                OS_NO1: rowData.OS_NO,
+                EST_ITM1: rowData.EST_ITM,
+                ID: $("#ID").val()
+            },
+            success: function () {
+                $.currentWindow().$("#gridList1").resetSelection();
+                $.currentWindow().$("#gridList1").trigger("reloadGrid");
+            }
+        })
+    }
+</script>
+<div style="padding: 5px;">
+    <div style="width:100%;height:100%;overflow: hidden;">
+        <div class="topPanel">
+            <div class="search">
+                <table>
+                    <tr>
+                        <td>
+                            <form class="form-inline" role="form" id="form1">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <label id="Lab_CUS"></label>
+                                        <input type="hidden" id="OS_NO1" />
+                                        <input type="hidden" id="EST_ITM1" />
+                                        <input type="hidden" id="CUS_NO" />
+                                        <input type="hidden" id="ID" />
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <input id="txt_keyword" type="text" class="form-control" placeholder="请输入物料编码" style="width: 200px;">
+                                        <span class="input-group-btn">
+                                            <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <span class="input-group-btn">
+                                            <button id="order_update" authorize="yes" class="btn btn-primary" onclick="btn_update()" >修改</button>
+                                       </span>
+                                    </div>
+                                 </div>
+                             </form>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div class="gridPanel">
+            <table id="gridList1"></table>
+        </div>
+    </div>
+</div>

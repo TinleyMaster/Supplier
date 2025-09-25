@@ -1,0 +1,225 @@
+﻿@{
+    ViewBag.Title = "StoragePrinting";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        initDate();
+        gridList();
+    });
+    function initDate() {
+        var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth() + 1;
+        var date = d.getDate() - 3;
+        if (date <= 0) {
+            month = month - 1;
+            if (month == 0) {
+                month = 12;
+                year = year - 1;
+            }
+            switch (month) {
+                case 1:
+                case 3:
+                case 5:
+                case 7:
+                case 8:
+                case 10:
+                case 12:
+                    date = 31 + date;
+                    break;
+                case 4:
+                case 6:
+                case 9:
+                case 11:
+                    date = 30 + date;
+                    break;
+                case 2:
+                    if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                        date = 29 + date;
+                    } else {
+                        date = 28 + date;
+                    }
+                    break;
+            }
+        }
+            
+
+      
+        var start = year + '-' + lay.digit(month) + '-' + lay.digit(date);
+        var end = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        $.rangeDate("#startDate", "#endDate");
+        $('#startDate').val(start);
+        $('#endDate').val(end);
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ExammineManage/Exammine/GetStoragePrint",
+            height: $(window).height() - 128,
+            postData: {
+                startDate: $.trim($("#startDate").val()),
+                endDate: $.trim($("#endDate").val()),
+                printSign: $.trim($("#printSign").val()),
+                store: $.trim($("#store").val())
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    label: "检验日期", name: "TY_DD", width: 70, align: "left",
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "厂商", name: "SNM", width: 50, align: "left"  },
+                { label: "检验单号", name: "TY_NO", width: 75, align: "left"},
+                { label: "项次", name: "ITM", hidden: true },
+                { label: '物料编码', name: 'PRD_NO', width: 90, align: 'left' },
+                { label: '物料名称', name: 'PRD_NAME', width: 120, align: 'left' },
+                { label: '规格', name: 'SPC', width: 200, align: 'left' },
+                { label: '单位', name: 'UT', width: 35, align: 'left' },
+                {
+                    label: '数量', name: 'QTY_CHK', width: 50, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '合格数量', name: 'QTY_OK', width: 50, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '不合格数量', name: 'QTY_LOST', width: 70, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: '副单位', name: 'UT1', width: 35, align: 'left' },
+                { label: '送检区', name: 'CHK_AREA', width: 35, align: 'left' },
+                { label: '仓位', name: 'REM', width: 70, align: 'left' },
+                {
+                    label: '打印标识', name: 'PRT_ID', width: 40, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        return cellvalue == "N" ? "未打印" : "已打印";
+                    }
+                }
+            ],
+            rowNum:-1,
+            multiselect: true,
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    startDate: $.trim($("#startDate").val()),
+                    endDate: $.trim($("#endDate").val()),
+                    printSign: $.trim($("#printSign").val()),
+                    store: $.trim($("#store").val())
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_print() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        AllData = AllData.replace(/<ps[^>]*>|<\/ps>/gi, '');
+        $("#AllData").val(AllData);
+        $("#Warehouse").val($("#store").val());
+        $("#ExecuteForm").submit();
+       // window.open("~/../InStoragePrint?store=" + $("#store").val() + "&&AllData=" + encodeURIComponent(AllData), "_blank", null);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label id="lab_date">入库日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>仓库：</label>
+                            <div class="input-group">
+                                <select id="store" class="form-control" @*onchange="javascript:document.getElementById('Warehouse').value=this.value"*@>
+                                    <option value="0">请选择</option>
+                                    <option value="1FC">一楼仓</option>
+                                    <option value="2FC">二楼仓</option>
+                                    <option value="3FC">三楼仓</option>
+                                    <option value="OCC">OC仓</option>
+                                    <option value="MPC">毛坯仓</option>
+                                    <option value="BLC">玻璃仓</option>
+                                    <option value="BCC">包材仓</option>
+                                    <option value="GJC">工具仓</option>
+                                    <option value="DZC">电子仓</option>
+                                    <option value="OTC">002仓</option>
+                                    <option value="1">其它仓</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>状态：</label>
+                            <div class="input-group">
+                                <select id="printSign" class="form-control">
+                                    <option value="N">未打印</option>
+                                    <option value="Y">已打印</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group ">
+            <a id="instore_print" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_print()">打印</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>
+<form id="ExecuteForm" method="post" action="~/ExammineManage/Exammine/InStoragePrint" target="_blank">
+    <input type="hidden" name="AllData" id="AllData">
+    <input type="hidden" name="Warehouse" id="Warehouse">
+</form>

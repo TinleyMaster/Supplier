@@ -1,0 +1,175 @@
+﻿@{
+    ViewBag.Title = "应付帐与进货金额差异查询";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        bindYear();
+        gridList();
+    });
+    function bindYear() {
+        var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth();
+        var date = d.getDate();
+        switch (month) {
+            case 1:
+            case 3:
+            case 5:
+            case 7:
+            case 8:
+            case 10:
+            case 12:
+                date = 31;
+                break;
+            case 4:
+            case 6:
+            case 9:
+            case 11:
+                date = 30;
+                break;
+            case 2:
+                if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                    date = 29;
+                } else {
+                    date = 28;
+                }
+                break;
+            default:
+                month = month + 1;
+                break;
+        }
+        var start = year + '-' + lay.digit(month) + '-01';
+        var end = year + '-' + lay.digit(month) + '-' + lay.digit(date);
+        $.rangeDate("#startDate", "#endDate");
+        $('#startDate').val(start);
+        $('#endDate').val(end);
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ReconciliationManage/Finance/GetCashDiffrentList",
+            height: $(window).height() - 128,
+            postData: {
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                csId: $("#csId").val()
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    name: "PS_DD", label: "日期", width: 100, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { name: "PS_NO", label: "单号", width: 100, align: 'left' },
+                { name: "CUS_NO", label: "厂商代号", width: 100, align: 'left' },
+                {
+                    name: "AMT", label: "进货金额", width: 100, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        }
+                        else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "AMTN", label: "应付金额", width: 100, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        }
+                        else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "DIFF_AMT", label: "差异金额", width: 100, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } 
+                        else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "EXC_RTO", label: "汇率", width: 100, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        }
+                        else {
+                            return "";
+                        }
+                    }
+                }
+            ],
+            pager: "#gridPager",
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    csId: $("#csId").val()
+                }, page: 1
+            }).trigger('reloadGrid');
+        });
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <div class="search">
+                        <table>
+                            <tr>
+                                <td>
+                                    <form class="form-inline" role="form">
+                                        <div class="form-group">
+                                            <label id="lab_date">起止日期：</label>
+                                            <div class="input-group">
+                                                <input type="text" id="startDate" class="form-control" />
+                                            </div>
+                                            —
+                                            <div class="input-group">
+                                                <input type="text" id="endDate" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>厂商代号：</label>
+                                            <input type="text" id="csId" class="form-control" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label></label>
+                                            <div class="btn-group">
+                                                <button id="btn_search" type="button" class="btn  btn-primary">查询</button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+</div>

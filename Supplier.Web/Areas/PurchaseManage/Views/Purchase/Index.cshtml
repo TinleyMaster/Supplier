@@ -1,0 +1,180 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        gridList();
+    })
+    function btn_download(keyValue) {
+        $.download("/PurchaseManage/Purchase/DownloadPurchase", "keyValue=" + keyValue, 'post');
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/PurchaseManage/Purchase/GetTreeGridJson",
+            height: $(window).height() - 128,
+            colModel: [
+                { label: "主键", name: "F_Id", hidden: true, key: true },
+                {
+                    label: '订单号', name: 'F_PurchaseNo', width: 100, align: 'left'
+                },
+                {
+                    label: '发货地址', name: 'F_ShipAddress', width: 200, align: 'left'
+                },
+                {
+                    label: '运输方式', name: 'F_ModeOfTransport', width: 100, align: 'left'
+                },
+                {
+                    label: '交货条件', name: 'F_TermsOfDelivery', width: 100, align: 'left'
+                },
+                {
+                    label: '联系人', name: 'F_Contact', width: 100, align: 'left'
+                },
+                {
+                    label: "订单日期", name: "F_PurchaseDate", width: 100, align: "left",
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: "创建日期", name: "F_CreateTime", width: 100, align: "left",
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                }
+            ],
+            pager: "#gridPager",
+            sortname: 'date desc',
+            multiselect: true,
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            viewrecords: true,
+            subGrid: true,
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                bindSubGrid(subgrid_id, row_id);
+            },
+            subGridOptions: {
+                "reloadOnExpand": false,
+                "selectOnExpand": false
+            }
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    prtTag: $("#sel_prtTag").val(),
+                    billType: $("#sel_billType").val(),
+                    purSup: $("#purSup").val(),
+                    dateBeginDate: $("#dateBeginDate").val(),
+                    dateEndDate: $("#dateEndDate").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function bindSubGrid(subgrid_id, collectLineId) {
+        var subgrid_table_id;
+        subgrid_table_id = subgrid_id + "_t"; // (3)根据subgrid_id定义对应的子表格的table的id
+        var subgrid_pager_id;
+        subgrid_pager_id = subgrid_id + "_pgr" // (4)根据subgrid_id定义对应的子表格的pager的id
+        // (5)动态添加子报表的table和pager
+        $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "' class='scroll'></table><div id='" + subgrid_pager_id + "' class='scroll'></div>");
+        // (6)创建jqGrid对象
+        $("#" + subgrid_table_id).dataGrid({
+            url: "/PurchaseManage/Purchase/GetSubGridJson?keyValue=" + collectLineId,
+            colModel: [
+                { label: "主键", name: "F_Id", hidden: true, key: true },
+                {
+                    label: '货号', name: 'F_ItemNumber', width: 100, align: 'left'
+                },
+                {
+                    label: '名称', name: 'F_ProductName', width: 100, align: 'left'
+                },
+                {
+                    label: '数量', name: 'F_Quantity', width: 100, align: 'left'
+                },
+                {
+                    label: "单位", name: "F_Unit", width: 100, align: "left"
+                },
+                {
+                    label: "单价", name: "F_Price", width: 60, align: "left"
+                },
+                {
+                    label: '发货日期', name: 'F_ShipDate', width: 100, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: "总金额", name: "F_Total", width: 100, align: 'left'
+                }
+            ]
+        });
+    }
+    function fileUpload() {
+        var form = new FormData(document.getElementById("myForm"));
+        $.ajax({
+            url: "/PurchaseManage/Purchase/UploadFile",
+            type: "post",
+            data: form,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                var icon = "";
+                if (data.state == "success") {
+                    icon = "fa-check-circle";
+                    top.layer.msg(data.message, { icon: icon, time: 4000, shift: 5 });
+                    top.$(".layui-layer-msg").find('i.' + icon).parents('.layui-layer-msg').addClass('layui-layer-msg-' + data.state);
+                } else {
+                    top.layer.msg(data.message);
+                }
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+                $("#myModal").modal('hide');
+
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+    }
+</script>
+
+<div class="topPanel">
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="apply_import" authorize="yes" class="btn btn-primary dropdown-text" data-toggle="modal" data-target="#myModal">导入</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+    <div class="search">
+        <table></table>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title" id="myModalLabel">导入</h4>
+            </div>
+            <div class="modal-body">
+                <form name="form" id="myForm" enctype="multipart/form-data" method="post">
+                    <input type="file" name="picpath" id="picpath" style="display:none;" multiple="multiple" onchange="document.form.path.value=this.value" />
+                    <input name="path" readonly="readonly" class="form-inline">
+                    <a id="apply_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="document.form.picpath.click()">选择文件</a>
+                </form>
+                <div class="error" style="color:red;">
+                    <br />导入注意事项：<br />
+                    <br />1.EXCEL的表名称必须为Sheet1。
+                    <br /><a download="订单模板.xls" id="template" onclick="btn_download('订单模板.xls')">参考模板下载</a>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                <button type="button" class="btn btn-primary" onclick="fileUpload()">提交</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal -->
+</div>

@@ -1,0 +1,129 @@
+﻿@{
+    ViewBag.Title = "降价统计";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<style>
+    #table td {
+    border:1px solid #0094ff;
+    }
+</style>
+<script>
+    $(function () {
+        initDate();
+        initLabel();
+        $("#btn_search").click(function () {
+            $.loading(true);
+            initDate();
+            initLabel();
+        });
+    });
+    function initDate() {
+        var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth();
+        var date = d.getDate();
+        switch (month) {
+            case 1:
+            case 3:
+            case 5:
+            case 7:
+            case 8:
+            case 10:
+            case 12:
+                date = 31;
+                break;
+            case 4:
+            case 6:
+            case 9:
+            case 11:
+                date = 30;
+                break;
+            case 2:
+                if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                    date = 29;
+                } else {
+                    date = 28;
+                }
+                break;
+            default:
+                year = year - 1;
+                month = 12;
+                date = 31;
+                break;
+        }
+        var start = year + '-' + lay.digit(month) + '-01';
+        var end = d.getFullYear() + '-' + lay.digit(month) + '-' + lay.digit(date);
+        $.rangeDate("#startDate", "#endDate");
+        $('#startDate').val(start);
+        $('#endDate').val(end);
+    }
+    function initLabel() {
+        $.ajax({
+            url: '/PriceAdjustManage/Price/DropPriceItems',
+            type: 'GET',
+            async:false,
+            data: { startDate: $("#startDate").val(), endDate: $("#endDate").val() },
+            dataType:'json',
+            success: function (data) {
+                $.loading(false);
+                $("#lblItem").text(data);
+            },
+            error: function () {
+                $.loading(false);
+            }
+        });
+        $.ajax({
+            url: '/PriceAdjustManage/Price/GetPriceStatisticsList',
+            type: 'GET',
+            async: false,
+            data: { startDate: $("#startDate").val(), endDate: $("#endDate").val() },
+            dataType: 'json',
+            success: function (data) {
+                $.loading(false);
+                $("#lblOrder").text(data[0].NUM);
+                $("#lblDownSum").text(data[0].TOTAL_AMT);
+            },
+            error: function () {
+                $.loading(false);
+            }
+        });
+    }
+</script>
+<table style="width:400px;margin: 50px auto;" class="form">
+    <tr>
+        <td>
+            <form class="form-inline" role="form">
+                <div class="form-group">
+                    <label>查询日期</label>
+                    <div class="input-group">
+                        <input type="text" id="startDate" class="form-control" style="width:85px;"/>
+                    </div>
+                    —
+                    <div class="input-group">
+                        <input type="text" id="endDate" class="form-control" style="width:85px;"/>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label></label>
+                    <div class="input-group">
+                        <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                    </div>
+                </div>
+            </form>
+        </td>
+    </tr>
+</table>
+<table id="table" style="width:400px;margin: 0 auto;" class="form">
+    <tr>
+        <td class="formTitle">降价项数</td>
+        <td class="formValue"><label id="lblItem"></label>&nbsp;</td>
+    </tr>
+    <tr>
+        <td class="formTitle">下单项数</td>
+        <td class="formValue"><label id="lblOrder"></label>&nbsp;</td>
+    </tr>
+    <tr>
+        <td class="formTitle">降价金额</td>
+        <td class="formValue"><label id="lblDownSum"></label>&nbsp;</td>
+    </tr>
+</table>

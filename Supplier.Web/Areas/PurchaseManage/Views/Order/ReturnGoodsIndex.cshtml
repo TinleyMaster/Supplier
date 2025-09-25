@@ -1,0 +1,188 @@
+﻿@{
+    ViewBag.Title = "退货详细信息表";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        initDate();
+        gridList();
+        gridList1();
+    })
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/PurchaseManage/Order/GetCheckReturnList",
+            height: 200,
+            caption: '验收退回明细',
+            postData: {
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val()
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    label: "退货日期", name: "ty_dd", width: 90, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "厂商简称", name: "snm", width: 90, align: 'left' },
+                { label: "退货单号", name: "ty_no", width: 90, align: 'left' },
+                { label: "来源单号", name: "bil_no", width: 90, align: 'left' },
+                { label: "物料编码", name: "prd_no", width: 90, align: 'left' },
+                { label: "物料名称", name: "prd_name", width: 90, align: 'left' },
+                { label: "规格", name: "spc", width: 90, align: 'left' },
+                {
+                    label: "退货数量", name: "qty_chk", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "单位", name: "ut", width: 90, align: 'left' },
+                {
+                    label: "单价", name: "", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "金额", name: "", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "退货原因", name: "name", width: 90, align: 'left' }
+            ],
+            rowNum: -1
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val()
+                },
+            }).trigger('reloadGrid');
+            $("#gridList1").jqGrid('setGridParam', {
+                postData: {
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function gridList1() {
+        var $gridList = $("#gridList1");
+        $gridList.dataGrid({
+            url: "/PurchaseManage/Order/GetStockReturnList",
+            height: 200,
+            caption: '进货退回明细',
+            postData: {
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val()
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    label: "退货日期", name: "ps_dd", width: 90, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "厂商简称", name: "snm", width: 90, align: 'left' },
+                { label: "退货单号", name: "ps_no", width: 90, align: 'left' },
+                { label: "来源单号", name: "os_no", width: 90, align: 'left' },
+                { label: "物料编码", name: "prd_no", width: 90, align: 'left' },
+                { label: "物料名称", name: "prd_name", width: 90, align: 'left' },
+                { label: "规格", name: "spc", width: 90, align: 'left' },
+                {
+                    label: "退货数量", name: "qty", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "单位", name: "ut", width: 90, align: 'left' },
+                {
+                    label: "单价", name: "up", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "金额", name: "amt", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "退货原因", name: "rem", width: 90, align: 'left' }
+                
+            ],
+            rowNum: -1
+        });
+    }
+    function initDate()
+    {
+        var d = new Date();
+        var date = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        $.rangeDate("#startDate", "#endDate");
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group box" id="date">
+                            <label>变更日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="dispath_print" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_print()">打印</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <table id="gridList1"></table>
+</div>

@@ -1,0 +1,187 @@
+﻿@{
+    ViewBag.Title = "发票录入";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        bindYear();
+        gridList();
+    });
+    function bindYear() {
+        var date = new Date();
+        var month = date.getMonth() < 10 ? "0" + date.getMonth() : date.getMonth();
+        var options = '';
+        for (var i = 2012; i <= date.getFullYear() ; i++) {
+            options += "<option value='" + i + "'>" + i + "</option>";
+        }
+        $("#year").html(options);
+        $("#year").val(date.getFullYear());
+        $("#month").val(month);
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ReconciliationManage/Finance/GetInvoiceList",
+            height: $(window).height() - 128,
+            postData: {
+                year: $("#year").val(),
+                month: $("#month").val(),
+                csId: $("#csId").val()
+            },
+            colModel: [
+                {
+                    name: "bill_no", label: "操作", width: 80,
+                    formatter(cellvalue, option, rowObject) {
+                        return (rowObject.bill_no != null && rowObject.bill_no != "") ? "<a class='btn btn-danger fa fa-download' onclick=btn_download('" + rowObject.cs_sq_no + "') >发票下载</a>" : "";
+                    }
+                },
+                { name: "cs_sq_no", label: "对帐单号", width: 120, align: 'left' },
+                {
+                    name: "cs_sq_dd", label: "申请日期", width: 90, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { name: "cs_squsr", label: "申请人", width: 70, align: 'left' },
+                { name: "cs_no", label: "厂商代号", width: 70, align: 'left' },
+                { name: "snm", label: "厂商简称", width: 70, align: 'left' },
+                { name: "mf_year", label: "年", width: 60, align: 'left' },
+                { name: "mf_month", label: "月", width: 60, align: 'left' },
+                { name: "xy_dzusr", label: "对帐人", width: 100, align: 'left' },
+                { name: "cs_affirmUser", label: "厂商确认人", width: 90, align: 'left' },
+                {
+                    name: "affirm_count", label: "确认总金额", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "bill_count", label: "发票金额", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { name: "bill_no", label: "发票号", width: 120, align: 'left' }
+            ],
+            ondblClickRow: function (rowId) {
+                var rowData = $gridList.jqGrid('getRowData', rowId);
+                $.modalOpen({
+                    id: "Form",
+                    title: "发票录入",
+                    url: "/ReconciliationManage/Finance/InvoiceForm?keyValue=" + rowData.cs_sq_no,
+                    width: "350px",
+                    height: "250px",
+                    callBack: function (iframeId) {
+                        top.frames[iframeId].submitForm();
+                    }
+                });
+            },
+            autowidth: true,
+            rowNum: -1
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    year: $("#year").val(),
+                    month: $("#month").val(),
+                    csId: $("#csId").val()
+                }, page: 1
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_download(cs_sq_no) {
+        var param = { keyValue: cs_sq_no };
+        var url = '/ReconciliationManage/Supplier/DownloadTicket?keyValue=' + cs_sq_no;
+        var form = $('<form method="POST" action="' + url + '">');
+        $.each(param, function (k, v) {
+            form.append($('<input type="hidden" name="' + k +
+                '" value="' + v + '">'));
+        });
+        $('body').append(form);
+        form.submit();
+    }
+    function btn_downloadlist() {
+        var keyValue = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        var url = '/ReconciliationManage/Supplier/DownloadTickets?keyValue=' + keyValue;
+        var form = $('<form method="POST" action="' + url + '">');
+        $.each(param, function (k, v) {
+            form.append($('<input type="hidden" name="' + k +
+                '" value="' + v + '">'));
+        });
+        $('body').append(form);
+        form.submit();
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <div class="search">
+                        <table>
+                            <tr>
+                                <td>
+                                    <form class="form-inline" role="form">
+                                        <div class="form-group">
+                                            <div class="input-group">
+                                                <select id="year"></select>年
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <div class="input-group">
+                                                <select id="month">
+                                                    <option></option>
+                                                    <option>01</option>
+                                                    <option>02</option>
+                                                    <option>03</option>
+                                                    <option>04</option>
+                                                    <option>05</option>
+                                                    <option>06</option>
+                                                    <option>07</option>
+                                                    <option>08</option>
+                                                    <option>09</option>
+                                                    <option>10</option>
+                                                    <option>11</option>
+                                                    <option>12</option>
+                                                </select>月
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>厂商</label>
+                                            <div class="input-group">
+                                                <input type="text" id="csId" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label></label>
+                                            <div class="input-group">
+                                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="btn_download"  class="btn btn-primary fa fa-download" onclick="btn_downloadlist()">下载</a>
+        </div>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+</div>

@@ -1,0 +1,91 @@
+﻿@{
+    ViewBag.Title = "添加退料申请";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script>
+     function getJson() {
+        var box = location.search.length > 0 ? location.search.slice(1) : '';
+        var box2 = box.split('&');
+        var box3 = null, box4 = [], name = null, value = null;
+        for (var i = 0; i < box2.length; i++) {
+            box3 = box2[i].split('=');
+            name = box3[0];
+            value = decodeURI(box3[1]);
+            box4[name] = value;
+        };
+        return box4;
+    };
+     function initDate() {
+         var d = new Date();
+         var date = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+         laydate.render({
+             elem: '#CS_SH_DD',
+             value: date,
+             trigger: 'click'
+         });
+     }
+
+     $(function () {
+        var data = getJson();
+        initDate();
+        $("#form1").formSerialize(data);
+    });
+    function submitForm() {
+        if (!$('#form1').formValid()) {
+            return false;
+        }
+        $.submitForm({
+            url: "/ComWorkerOrderManage/Order/InsertReturnGoodsApply",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+</script>
+<form id="form1">
+    <div style="margin-top: 10px; margin-left: 10px; margin-right: 10px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">料件编码</th>
+                <td class="formValue">
+                    <input id="PRD_NO" name="PRD_NO" type="text" class="form-control" readonly="readonly"/>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">品名</th>
+                <td class="formValue">
+                    <input id="NAME" name="NAME" type="text" class="form-control" readonly="readonly"/>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">规格</th>
+                <td class="formValue">
+                    <input id="SPC" name="SPC" type="text" class="form-control" readonly="readonly"/>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">加工内容</th>
+                <td class="formValue">
+                    <input id="REM" name="REM" type="text" class="form-control" readonly="readonly"/>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">退货数量</th>
+                <td class="formValue">
+                    <input type="hidden" id="CUS_NO" />
+                    <input type="hidden" id="TW_NO" />
+                    <input type="hidden" id="PRE_ITM" />
+                    <input id="QTY_KT" name="QTY_KT" type="text" class="form-control required" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">退货日期</th>
+                <td class="formValue">
+                    <input id="CS_SH_DD" name="CS_SH_DD" type="text" class="form-control required" />
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>
+

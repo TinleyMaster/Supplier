@@ -1,0 +1,58 @@
+﻿@{
+    ViewBag.Title = "ReplaceIndex";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+
+<script>
+    function fileUpload() {
+        var form = new FormData(document.getElementById("myForm"));
+        form.append("lblNo", $("#lblNo").text());
+        $.ajax({
+            url: "/PriceAdjustManage/Price/UploadReplaceFile",
+            type: "post",
+            data: form,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                var icon = "";
+                if (data.state == "success") {
+                    icon = "fa-check-circle";
+                    top.layer.msg(data.message, { icon: icon, time: 4000, shift: 5 });
+                    top.$(".layui-layer-msg").find('i.' + icon).parents('.layui-layer-msg').addClass('layui-layer-msg-' + data.state);
+                } else {
+                    top.layer.msg(data.message);
+                }
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+    }
+    function btn_download(value) {
+        $.downloadAttach("/File/Temp/", value);
+    }
+</script>
+<div class="gridPanel">
+    <table style="margin:50px 23%">
+        <tr><td colspan="2"></td></tr>
+        <tr>
+            <td style="width: 28%;">&nbsp;&nbsp;&nbsp;添加EXCEL文件</td>
+            <td>
+                <form name="form" id="myForm" enctype="multipart/form-data" method="post">
+                    <input type="file" name="picpath" id="picpath" style="display:none;" multiple="multiple" onchange="document.form.path.value=this.value" />
+                    <input name="path" readonly="readonly" class="form-inline">
+                    <a id="apply_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="document.form.picpath.click()">选择文件</a>
+                    <input class="btn" type="button" value="替换" onclick="fileUpload()" />
+                </form>
+            </td>
+        </tr>
+        <tr><td colspan="2" style="font-size:22px;">模板下载：<a download="编码替换模板.xls" id="template" onclick="btn_download('编码替换模板.xls')" style="color:#1776ba">模板.xls</a></td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">说明：</td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">1、首次导入数据请先下载模板，熟悉各数据类型后再操作</td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">2、Excel的左下角的文档名称只能为："Sheet1"</td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">3、编码替换模板共2列，各列的顺序不能更改</td></tr>
+    </table>
+
+</div>

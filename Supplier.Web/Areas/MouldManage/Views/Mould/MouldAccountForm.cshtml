@@ -1,0 +1,166 @@
+﻿@{
+    ViewBag.Title = "MouldAccountForm";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script>
+    function getJson() {
+        var query = decodeURIComponent(location.search);
+        var box = query.length > 0 ? query.slice(1) : '';
+        var box2 = box.split('&');
+        var box3 = null, box4 = [], name = null, value = null;
+        for (var i = 0; i < box2.length; i++) {
+            box3 = box2[i].split('=');
+            name = box3[0];
+            value = box3[1];
+            box4[name] = value;
+        };
+        return box4;
+    };
+    $(function () {
+        initDate();
+        var data = getJson();
+        $("#form1").formSerialize(data);
+        $("#PAYSUM").keyup(function () {
+            if (isNaN($("#PAYSUM").val())) {
+                return false;
+            }
+            var BALANCE = parseFloat($("#COST").val() == "" ? "0" : $("#COST").val()) - parseFloat($("#ADVSUM").val() == "" ? "0" : $("#ADVSUM").val()) - parseFloat($("#PAYSUM").val() == "" ? "0" : $("#PAYSUM").val());
+            $("#BALANCE").val(BALANCE);
+        });
+        $("#ADVSUM").keyup(function () {
+            if (isNaN($("#ADVSUM").val())) {
+                return false;
+            }
+            var BALANCE = parseFloat($("#COST").val() == "" ? "0" : $("#COST").val()) - parseFloat($("#ADVSUM").val() == "" ? "0" : $("#ADVSUM").val()) - parseFloat($("#PAYSUM").val() == "" ? "0" : $("#PAYSUM").val());
+            $("#BALANCE").val(BALANCE);
+        });
+    });
+    function initDate()
+    {
+        var d = new Date();
+        var date = lay.digit(d.getFullYear()) + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        laydate.render({
+            elem: '#ADVPAY',
+            trigger: 'click'
+        });
+        laydate.render({
+            elem: '#PAYDATE',
+            trigger: 'click'
+        });
+
+        $("#ADVPAY").val(date);
+        $("#PAYDATE").val(date);
+    }
+    function submitForm() {
+        $.submitForm({
+            url: "/MouldManage/Mould/SubmitAccountForm",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").resetSelection();
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }//
+</script>
+<form name="myForm" id="form1">
+    <div style="padding-top: 20px; margin-right: 20px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">合　约　编　号</th>
+                <td class="formValue">
+                    <input type="hidden" id="MOULDID" />
+                    <input id="CONTRACTNO" name="CONTRACTNO" class="form-control required"  readonly="readonly">
+                </td>
+                <th class="formTitle">模 具 供 应 商</th>
+                <td class="formValue">
+                    <input id="MOULDCS" name="MOULDCS" type="text" class="form-control"  readonly="readonly"/>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">物　料　编　码</th>
+                <td class="formValue">
+                    <input id="PRD_NO" name="PRD_NO" type="text" class="form-control required"  readonly="readonly"/>
+                </td>
+                <th class="formTitle">模　具　品　名</th>
+                <td class="formValue">
+                    <input id="NAME" name="NAME" type="text" class="form-control required"  readonly="readonly"/>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">模　　具　　费</th>
+                <td class="formValue">
+                    <input id="COST" name="COST" class="form-control required" readonly="readonly"/>
+                </td>
+                <th class="formTitle">下　单　日　期</th>
+                <td class="formValue">
+                    <input id="STARTDATE" name="STARTDATE"  class="form-control" readonly="readonly" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">预 付 款 日 期</th>
+                <td class="formValue">
+                    <input id="ADVPAY" name="ADVPAY" class="form-control" />
+                </td>
+                <th class="formTitle">需　预　付　款</th>
+                <td class="formValue">
+                    <input id="ADVBUYERPAY" name="ADVBUYERPAY" class="form-control" readonly="readonly" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">已　预　付　款</th>
+                <td class="formValue">
+                    <input id="ADVSUM" name="ADVSUM" class="form-control" />
+                </td>
+                <th class="formTitle">余　　　　　额</th>
+                <td class="formValue">
+                    <input id="BALANCE" name="BALANCE" class="form-control" readonly="readonly"/>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">付　款　日　期</th>
+                <td class="formValue">
+                    <input id="PAYDATE" name="PAYDATE" class="form-control" />
+                </td>
+                <th class="formTitle">付　款　金　额</th>
+                <td class="formValue">
+                    <input id="PAYSUM" name="PAYSUM" class="form-control"  />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">收　款　票　号</th>
+                <td class="formValue">
+                    <input id="INVOICE" name="INVOICE" class="form-control" />
+                </td>
+                <th class="formTitle">收　款　金　额</th>
+                <td class="formValue">
+                    <input id="COLLFEE" name="COLLFEE" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">发　票　金　额</th>
+                <td class="formValue">
+                    <input id="INVOICESUM" name="INVOICESUM" class="form-control" />
+                </td>
+                <th class="formTitle">是否已退模具费用</th>
+                <td class="formValue">
+                    <div class="radio-inline">
+                        <label class="radio">
+                            <input type="radio" id="ISRETURNFEE" name="ISRETURNFEE" value="Y" checked="checked" />是
+                        </label>
+                    </div>
+                    <div class="radio-inline">
+                        <label class="radio">
+                            <input type="radio" id="ISRETURNFEE" name="ISRETURNFEE" value="N" />否
+                        </label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">备注</th>
+                <td class="formValue" colspan="3">
+                    <textarea id="PAYREMARK" name="PAYREMARK" class="form-control"></textarea>
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>

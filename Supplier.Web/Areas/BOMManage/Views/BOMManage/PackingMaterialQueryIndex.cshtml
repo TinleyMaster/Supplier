@@ -1,0 +1,176 @@
+﻿@{
+    ViewBag.Title = "包材查询";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script src="~/Content/js/tableExcel/jquery.table2excel.min.js"></script>
+<script>
+    $(function () {
+
+    });
+    function fileUpload() {
+        //$('#gridList').jqGrid('GridDestroy');
+        //$('#gridList1').jqGrid('GridDestroy');
+        var form = new FormData(document.getElementById("myForm"));
+        $.ajax({
+            url: "/BOMManage/BOMManage/ImportExcel",
+            type: "post",
+            data: form,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                var icon = "";
+                if (data.state == "success") {
+                    icon = "fa-check-circle";
+                    top.layer.msg(data.message, { icon: icon, time: 4000, shift: 5 });
+                    top.$(".layui-layer-msg").find('i.' + icon).parents('.layui-layer-msg').addClass('layui-layer-msg-' + data.state);
+                    $("#pack_export").removeAttr("disabled");
+                    $("#mrp_export").removeAttr("disabled");
+                    if ($("#gbox_gridList").size() > 0) {
+                        $("#gridList").trigger('reloadGrid');
+                    } else {
+                        gridList();
+                    }
+                    if ($("#gbox_gridList1").size() > 0) {
+                        $("#gridList1").trigger('reloadGrid');
+                    } else {
+                        gridList1();
+                    }
+                   
+                } else {
+                    top.layer.msg(data.message);
+                }
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/BOMManage/BOMManage/GetWrapList",
+            height: $(window).height() - 350,
+            caption: '包材申购',
+            autowidth: true,
+            colModel: [
+                { name: "PRD_NO", label: "包材编码", align: "left" },
+                { name: "PRD_NAME", label: "包材名称", align: "left" },
+                { name: "SPC", label: "包材规格", align: "left" },
+                { name: "QTY", label: "包材申购数量", align: "left" }
+            ],
+            rowNum: -1
+        });
+    }
+    function gridList1() {
+        var $gridList = $("#gridList1");
+        $gridList.dataGrid({
+            url: "/BOMManage/BOMManage/GetNoWrapList",
+            height: $(window).height() - 350,
+            caption: '未录入包材资料成品明细',
+            autowidth: true,
+            colModel: [
+                { name: "SPC", label: "成品规格", align: "left" },
+                { name: "QTY", label: "订单数量", align: "left" }
+            ],
+            rowNum: -1
+        });
+    }
+    function btn_download(value) {
+        $.downloadAttach("/File/Temp/", value);
+    }
+    function btn_export() {
+        var keyValue = ".xls";
+        $.ajax({
+            url: '/BOMManage/BOMManage/ExportPackingExcel',
+            type: "GET",
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function btn_export1() {
+        var keyValue = ".xls";
+        $.ajax({
+            url: '/BOMManage/BOMManage/ExportNoPackingExcel',
+            type: "GET",
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="gridPanel">
+    <table style="margin:50px 23%">
+        <tr><td colspan="2"></td></tr>
+        <tr>
+            <td style="width:22%;">&nbsp;&nbsp;&nbsp;添加EXCEL文件</td>
+            <td>
+                <form name="form" id="myForm" enctype="multipart/form-data" method="post">
+                    <input type="file" name="picpath" id="picpath" style="display:none;" multiple="multiple" onchange="document.form.path.value=this.value" />
+                    <input name="path" readonly="readonly" class="form-inline">
+                    <a id="apply_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="document.form.picpath.click()">选择文件</a>
+                    <input class="btn" type="button" value="导入包材需求单" onclick="fileUpload()" />
+                </form>
+            </td>
+        </tr>
+        <tr><td colspan="2"></td></tr>
+        <tr><td colspan="2" style="color:#CC0000;"><a download="包材需求模板.xls" id="template" onclick="btn_download('包材需求模板.xls')">参考模板下载</a></td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">说明：</td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">1、首次导入数据请先下载模板，熟悉各数据类型后再操作</td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">2、Excel的左下角的文档名称只能为："Sheet1"</td></tr>
+    </table>
+</div>
+
+<div class="gridPanel" style="width:50%;float: left;">
+    <div class="toolbar">
+        <div class="btn-group">
+            <a id="pack_export" disabled="disabled" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+    </div>
+
+    <table id="gridList"></table>
+</div>
+<div class="gridPanel" style="width:45%;float: left;">
+    <div class="toolbar">
+        <div class="btn-group">
+            <a id="mrp_export" disabled="disabled" class="btn btn-primary dropdown-text" onclick="btn_export1()">导出</a>
+        </div>
+    </div>
+    <table id="gridList1"></table>
+</div>

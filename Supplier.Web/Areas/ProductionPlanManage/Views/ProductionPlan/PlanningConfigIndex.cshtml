@@ -1,0 +1,316 @@
+﻿@{
+    ViewBag.Title = "生产计划配置";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<style>
+    .bbit-tree-node i {
+    display:none;
+    }
+    .bbit-tree-node-cb {
+        height: 16px;
+        padding: 0px; 
+        margin-top: 7px;
+        margin-right: 0px; 
+    }
+</style>
+<script>
+    var options = {
+        url: "/ProductionPlanManage/ProductionPlan/GetProductionPlanList",
+        height: $(window).height() - 160,
+        postData: {
+            startDate: $("#startDate").val(),
+            endDate: $("#endDate").val(),
+            prdNo: $("#prdNo").val(),
+            engNo: $("#engNo").val(),
+            customer: $("#customer").val()
+        },
+        colModel: [
+            { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+            { label: "序号", name: 'ID', hidden: true },
+            {
+                label: "单据日期", name: "OS_DD", width: 65, align: "left",
+                formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+            },
+            { label: "客户", name: "SNM", width: 25, align: "left" },
+            { label: "单号", name: "OS_NO", width: 70, align: "left" },
+            { label: "客户单号", name: "CUS_OS_NO", width: 50, align: "left" },
+            { label: "母件编号", name: "BOM_NO", width: 80, align: "left" },
+            { label: "品号", name: "PRD_NO", width: 80, align: "left" },
+            { label: "品名", name: "PRD_NAME", width: 80, align: "left" },
+            { label: "型号", name: "NAME_ENG", width: 80, align: "left" },
+            { label: "规格", name: "SPC", width: 80, align: "left" },
+            {
+                label: "受订数量", name: "QTY", width: 50, align: "left",
+                formatter: function (cellvalue, option, rowObject) {
+                    if (cellvalue != null && cellvalue != "") {
+                        return parseFloat(cellvalue).toFixed(4);
+                    } else {
+                        return "0.0000";
+                    }
+                }
+            },
+            {
+                label: "已交数量", name: "QTY_PS", width: 50, align: "left",
+                formatter: function (cellvalue, option, rowObject) {
+                    if (cellvalue != null && cellvalue != "") {
+                        return parseFloat(cellvalue).toFixed(4);
+                    } else {
+                        return "0.0000";
+                    }
+                }
+            },
+            {
+                label: "交　期", name: "EST_DD", width: 50, align: "left",
+                formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+            },
+            {
+                label: "确认交期", name: "OK_DD", width: 65, align: "left",
+                formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+            },
+            { label: "出货方式", name: "AIROF", width: 50, align: "left" },
+            {
+                label: "仓储量", name: "SQTY", width: 50, align: "left",
+                formatter: function (cellvalue, option, rowObject) {
+                    if (cellvalue != null && cellvalue != "") {
+                        return parseFloat(cellvalue).toFixed(4);
+                    } else {
+                        return "0.0000";
+                    }
+                }
+            },
+            { label: "分析", name: "CLS_MP_ID", width: 25, align: "left" }
+        ],
+        rowNum: -1,
+        multiselect: true,
+        autowidth: true,
+        viewrecords: true
+    };
+    $(function () {
+        $('#layout').layout();
+        $("#config_import").attr("disabled", "disabled");
+        $("#config_add").attr("disabled", "disabled");
+         initDate();
+         gridList();
+         treeView();
+    });
+    function initDate() {
+        $.rangeDate("#startDate", "#endDate");
+    }
+    function treeView() {
+        $("#treeList").treeview({
+            url: "/ProductionPlanManage/ProductionPlan/GetTreeJson",
+            animate: true,
+            cbiconpath: "/Content/js/wdtree/images/icons/", //checkbox icon的目录位置  
+            emptyiconpath: "checkbox_2.png", //checkbxo三态的图片  
+            showcheck: true,
+            cascadecheck: false,
+            onnodeclick: function (item) {
+                $("#gridList").jqGrid('setGridParam', {
+                    postData: {
+                        startDate: $("#startDate").val(),
+                        endDate: $("#endDate").val(),
+                        prdNo: $("#prdNo").val(),
+                        engNo: $("#engNo").val(),
+                        customer: $("#customer").val()
+                    },
+                }).trigger('reloadGrid');
+            }
+        });
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $("#btn_search").click(function () {
+            $("#gridList").dataGrid(options);
+        });
+    }
+    function btn_add() {
+        $.modalOpen({
+            id: "Form",
+            title: "增加",
+            url: "/ProductionPlanManage/ProductionPlan/ProPlanConfForm",
+            width: "400px",
+            height: "450px",
+            callBack: function (iframeId) {
+                top.frames[iframeId].submitForm();
+            }
+        });
+    }
+    function fileUpload() {
+        $.loading(true);
+        var form = new FormData(document.getElementById("myForm"));
+        $.ajax({
+            url: "/ProductionPlanManage/ProductionPlan/UploadFile",
+            type: "post",
+            data: form,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                $.loading(false);
+                var icon = "";
+                if (data.state == "success") {
+                    icon = "fa-check-circle";
+                    top.layer.msg(data.message, { icon: icon, time: 4000, shift: 5 });
+                    top.$(".layui-layer-msg").find('i.' + icon).parents('.layui-layer-msg').addClass('layui-layer-msg-' + data.state);
+                } else {
+                    top.layer.msg(data.message);
+                }
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+                $("#myModal1").modal('hide');
+                $("#config_import").css("disabled", "disabled");
+                $("#config_add").css("disabled", "disabled");
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+    }
+    function btn_nodeDelete() {
+        var s = $("#treeList").getCheckedNodes();
+        if (s == null) {
+            $.modalMsg("未选择节点", "error");
+            return false;
+        }
+        var keyValue = s.join(",");
+        $.deleteForm({
+            url: "/ProductionPlanManage/ProductionPlan/DeleteNodeForm",
+            param: { keyValue: keyValue },
+            success: function () {
+                $("#treeList").trigger("reloadGrid");
+                $("#gridList").resetSelection();
+                $("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+    function btn_delete() {
+        $.deleteForm({
+            url: "/ProductionPlanManage/ProductionPlan/DeleteProPlanData",
+            prompt: "确定删除上次数据吗？",
+            close: true,
+            success: function () {
+                $.loading(false);
+                $("#config_import").removeAttr("disabled");
+                $("#config_add").removeAttr("disabled");
+                treeView();
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        })
+    }
+    function btn_download(value) {
+        $.downloadAttach("/File/Temp/", value);
+    }
+</script>
+<div class="ui-layout" id="layout" style="height: 100%; width: 100%;">
+    <div class="ui-layout-west" style="width:300px;">
+        <div id="treeList">
+
+        </div>
+    </div>
+    <div class="ui-layout-center">
+        <div class="topPanel" style="height:100px;">
+            <div class="search">
+                <table>
+                    <tr>
+                        <td>
+                            <form class="form-inline" role="form">
+                                <div class="form-group">
+                                    <label id="lab_date">客户：</label>
+                                    <div class="input-group">
+                                        <input type="text" id="customer" class="form-control" style="width: 100px;" />
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>品号：</label>
+                                    <div class="input-group">
+                                        <input type="text" id="prdNo" class="form-control" style="width: 120px;" />
+                                    </div>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <form class="form-inline" role="form">
+                                <div class="form-group">
+                                    <label id="lab_date">交期：</label>
+                                    <div class="input-group">
+                                        <input type="text" id="startDate" class="form-control" style="width: 85px;" />
+                                    </div>
+                                    —
+                                    <div class="input-group">
+                                        <input type="text" id="endDate" class="form-control" style="width: 85px;" />
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>型号：</label>
+                                    <div class="input-group">
+                                        <input type="text" id="engNo" class="form-control" style="width: 120px;" />
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label></label>
+                                    <div class="input-group">
+                                        <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="toolbar">
+                <div class="btn-group">
+                    <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+                </div>
+                <div class="btn-group">
+                    <a id="config_add" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_add()">新增</a>
+                </div>
+                <div class="btn-group">
+                    <a id="config_edit" authorize="yes" class="btn btn-primary dropdown-text" onclick="">编辑</a>
+                </div>
+                <div class="btn-group">
+                    <a id="config_del" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_delete()">删除计划单</a>
+                </div>
+                <div class="btn-group">
+                    <a id="config_import" authorize="yes" class="btn btn-primary dropdown-text" data-toggle="modal" data-target="#myModal1">导入</a>
+                </div>
+                <script>$('.toolbar').authorizeButton()</script>
+            </div>
+        </div>
+        <div class="gridPanel">
+            <table id="gridList"></table>
+            <div id="gridPager"></div>
+        </div>
+
+    </div>
+    <div class="modal fade" id="myModal1" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    <h4 class="modal-title" id="myModalLabel">导入</h4>
+                </div>
+                <div class="modal-body">
+                    <form name="form" id="myForm" enctype="multipart/form-data" method="post">
+                        <input type="file" name="picpath" id="picpath" style="display:none;" multiple="multiple" onchange="document.form.path.value=this.value" />
+                        <input name="path" readonly="readonly" class="form-inline">
+                        <a id="apply_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="document.form.picpath.click()">选择文件</a>
+                    </form>
+                    <div class="error" style="color:red;">
+                        <br />导入注意事项：<br />
+                        <br />1.EXCEL的表名称必须为Sheet1。
+                        <br /><a download="订单模板.xls" id="template" onclick="btn_download('ProducePlanConfigImport.xlsx')">参考模板下载</a>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-primary" onclick="fileUpload()">提交</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal -->
+    </div>
+</div>

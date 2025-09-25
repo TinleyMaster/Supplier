@@ -1,0 +1,321 @@
+﻿@{
+    ViewBag.Title = "生产计划查询";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+     $(function () {
+        initDate();
+        gridList();
+    });
+    function initDate() {
+     var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth() + 1;
+        var date = d.getDate();
+        if (date <= 0) {
+            month = month - 1;
+            if (month == 0) {
+                month = 12;
+                year = year - 1;
+            }
+            switch (month) {
+                case 1:
+                case 3:
+                case 5:
+                case 7:
+                case 8:
+                case 10:
+                case 12:
+                    date = 31 + date;
+                    break;
+                case 4:
+                case 6:
+                case 9:
+                case 11:
+                    date = 30 + date;
+                    break;
+                case 2:
+                    if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                        date = 29 + date;
+                    } else {
+                        date = 28 + date;
+                    }
+                    break;
+            }
+
+        }
+        var start = year + '-' + lay.digit(month) + '-' + lay.digit(date);
+        var end = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        $.rangeDate("#startDate", "#endDate");
+     $("#startDate").val(start);
+     $("#endDate").val(end);
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ProductionPlanManage/ProductionPlan/GetPlanningQueryList",
+            height: $(window).height() - 128,
+            postData: {
+                tag: $("#tag").val(),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                prdNo: $("#prdNo").val(),
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: "计划单号",   name: "jh_no"      ,   width: 60, align: "left" },
+                { label: "客户订单",   name: "cus_os_no" , width: 50, align: "left" },
+                { label: "配方号",     name: "bom_no"    ,  width: 110, align: "left" },
+                { label: "项次"  ,     name: "itm"       ,  width: 35, align: "left" },
+                { label: "物料编码",   name: "prd_no"    ,  width: 80, align: "left" },
+                { label: "物料名称",   name: "prd_name"  , width: 100, align: "left" },
+                { label: "型号",       name: "name_eng"  ,  width: 80, align: "left" },
+                { label: "表面要求",   name: "snm"      ,   width: 70, align: "left" },
+                { label: "单位用量",   name: "qty"       , width: 70, align: "left" },
+                {
+                    label: "损耗率", name: "los_rto", width: 40, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2)+"%";
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "单位",       name: "ut"         , width: 40, align: "left" },
+                {
+                    label: "需求量", name: "need_qty", width: 40, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "仓存量", name: "sqty", width: 40, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "替代品",     name: "prd_no_chg",  width: 30, align: "left" },
+                { 
+                    label: "开工日期", name: "plan_dd", width: 70, align: "left",
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {   label: "完工日期", name: "end_dd",  width: 70, align: "left",
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "前置天数",   name: "need_days" ,  width: 60, align: "left" },
+                { label: "需求提前期", name: "need_dd"   , width: 70, align: "left" },
+                { label: "提　示",     name: "news_id"  ,   width: 50, align: "left" ,cellattr: addCellAttr,
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            switch (cellvalue) {
+                                  case "0":
+                                      return "待料中";
+                                  case "1":
+                                      return rowObject.status == "1" ? "已回货" : "已生产";
+                                  case "2":
+                                      return "生产中";
+                                  case "4":
+                                      return "已出货";
+                                default:
+                                    return "可生产";
+                               }
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "单号",       name: "mo_no"    ,   width: 78, align: "left" },
+                { label: "生产量",     name: "pro_qty"   , width: 40, align: "left",
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "已发量",     name: "qty_ml"   ,   width: 40, align: "left",
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    } },
+                { label: "已交量",     name: "qty_fin" ,    width: 40, align: "left",
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    } },
+                { label: "在检量",     name: "qty_rk"    , width: 40, align: "left",
+                  formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    } },
+                { label: "交期",       name: "est_dd"   ,   width: 70, align: "left",
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "生产部门",   name: "name" ,       width: 60, align: "left" },
+                { label: "领料单 ",    name: "new_ml_no" , width: 70, align: "left" },
+                { label: "采购员 ",    name: "cg_name"   , width: 40, align: "left" }
+            ],
+            pager: "#gridPager",
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            multiselect: true,
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    tag: $("#tag").val(),
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    prdNo: $("#prdNo").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_export() {
+         var keyValue = ".xls";
+        $.ajax({
+            url: '/ProductionPlanManage/ProductionPlan/ExportExcel',
+            type: "GET",
+            data: {
+                keyValue: keyValue,
+                tag: $("#tag").val(),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                prdNo: $("#prdNo").val()
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+    function ChangeCondition() {
+       var tag=$("#tag").val();
+       $(".box").css("display","none");
+       switch(tag) {
+          case "0":
+                $("#date").css("display","inline-block");
+                break;
+          case "1": 
+                $("#date").css("display","inline-block");
+                break;
+          case "2":
+                $("#inputVal").css("display","inline-block");
+                break;
+          case "3":
+                $("#inputVal").css("display","inline-block");
+               break;
+          case "4":
+               $("#inputVal").css("display", "inline-block");
+               break;
+       }
+    }
+    function addCellAttr(rowId, val, rawObject, cm, rdata) {
+        if (rawObject.news_id == "0") {
+            return "style='background:red;color:white'";
+        }
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>查询条件：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="tag" onchange="ChangeCondition()">
+                                    <option value="0">开工日期</option>
+                                    <option value="1">完工日期</option>
+                                    <option value="2">物料编码</option>
+                                    <option value="3">客户</option>
+                                    <option value="4">计划单号</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group box" id="date">
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group box" id="inputVal" style="display:none;">
+                            <div class="input-group">
+                                <input type="text" id="prdNo" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="query_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+        <div class="btn-group">
+            <a id="query_download" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_download()">下载</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>

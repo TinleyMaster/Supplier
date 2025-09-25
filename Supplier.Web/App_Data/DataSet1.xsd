@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="DataSet1" targetNamespace="http://tempuri.org/DataSet1.xsd" xmlns:mstns="http://tempuri.org/DataSet1.xsd" xmlns="http://tempuri.org/DataSet1.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections />
+        <Tables />
+        <Sources />
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="DataSet1" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:EnableTableAdapterManager="true" msprop:Generator_DataSetName="DataSet1" msprop:Generator_UserDSName="DataSet1">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="TF_ML" msprop:Generator_TableClassName="TF_MLDataTable" msprop:Generator_TableVarName="tableTF_ML" msprop:Generator_RowChangedName="TF_MLRowChanged" msprop:Generator_TablePropName="TF_ML" msprop:Generator_RowDeletingName="TF_MLRowDeleting" msprop:Generator_RowChangingName="TF_MLRowChanging" msprop:Generator_RowEvHandlerName="TF_MLRowChangeEventHandler" msprop:Generator_RowDeletedName="TF_MLRowDeleted" msprop:Generator_RowClassName="TF_MLRow" msprop:Generator_UserTableName="TF_ML" msprop:Generator_RowEvArgName="TF_MLRowChangeEvent">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="PRD_NO" msprop:Generator_ColumnVarNameInTable="columnPRD_NO" msprop:Generator_ColumnPropNameInRow="PRD_NO" msprop:Generator_ColumnPropNameInTable="PRD_NOColumn" msprop:Generator_UserColumnName="PRD_NO" type="xs:string" minOccurs="0" />
+              <xs:element name="NAME_ENG" msprop:Generator_ColumnVarNameInTable="columnNAME_ENG" msprop:Generator_ColumnPropNameInRow="NAME_ENG" msprop:Generator_ColumnPropNameInTable="NAME_ENGColumn" msprop:Generator_UserColumnName="NAME_ENG" type="xs:string" minOccurs="0" />
+              <xs:element name="PRD_NAME" msprop:Generator_ColumnVarNameInTable="columnPRD_NAME" msprop:Generator_ColumnPropNameInRow="PRD_NAME" msprop:Generator_ColumnPropNameInTable="PRD_NAMEColumn" msprop:Generator_UserColumnName="PRD_NAME" type="xs:string" minOccurs="0" />
+              <xs:element name="SPC" msprop:Generator_ColumnVarNameInTable="columnSPC" msprop:Generator_ColumnPropNameInRow="SPC" msprop:Generator_ColumnPropNameInTable="SPCColumn" msprop:Generator_UserColumnName="SPC" type="xs:string" minOccurs="0" />
+              <xs:element name="BOM_PROCESS" msprop:Generator_ColumnVarNameInTable="columnBOM_PROCESS" msprop:Generator_ColumnPropNameInRow="BOM_PROCESS" msprop:Generator_ColumnPropNameInTable="BOM_PROCESSColumn" msprop:Generator_UserColumnName="BOM_PROCESS" type="xs:string" minOccurs="0" />
+              <xs:element name="UT" msprop:Generator_ColumnVarNameInTable="columnUT" msprop:Generator_ColumnPropNameInRow="UT" msprop:Generator_ColumnPropNameInTable="UTColumn" msprop:Generator_UserColumnName="UT" type="xs:string" minOccurs="0" />
+              <xs:element name="TFQTY" msprop:Generator_ColumnVarNameInTable="columnTFQTY" msprop:Generator_ColumnPropNameInRow="TFQTY" msprop:Generator_ColumnPropNameInTable="TFQTYColumn" msprop:Generator_UserColumnName="TFQTY" type="xs:string" minOccurs="0" />
+              <xs:element name="PTQTY" msprop:Generator_ColumnVarNameInTable="columnPTQTY" msprop:Generator_ColumnPropNameInRow="PTQTY" msprop:Generator_ColumnPropNameInTable="PTQTYColumn" msprop:Generator_UserColumnName="PTQTY" type="xs:string" minOccurs="0" />
+              <xs:element name="REM" msprop:Generator_ColumnVarNameInTable="columnREM" msprop:Generator_ColumnPropNameInRow="REM" msprop:Generator_ColumnPropNameInTable="REMColumn" msprop:Generator_UserColumnName="REM" type="xs:string" minOccurs="0" />
+              <xs:element name="ML_NO" msprop:Generator_ColumnVarNameInTable="columnML_NO" msprop:Generator_ColumnPropNameInRow="ML_NO" msprop:Generator_ColumnPropNameInTable="ML_NOColumn" msprop:Generator_UserColumnName="ML_NO" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

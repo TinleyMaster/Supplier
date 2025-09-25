@@ -1,0 +1,575 @@
+﻿@{
+    ViewBag.Title = "ExmineProductReportIndex";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script type="text/javascript" src="https://registry.npmmirror.com/echarts/5.5.1/files/dist/echarts.min.js"></script>
+
+<style>
+    .topPanel {
+        border-bottom: unset;
+        display: inline-block;
+        width: 100%;
+        float: left;
+    }
+
+    .rows {
+        margin: 0;
+        border: 1px solid #e6e6e6;
+        padding-left: 1px;
+        width: 49%;
+        height: 300px;
+        overflow: hidden;
+        float: left;
+    }
+</style>
+<script>
+    $(function () {
+        initDate();
+        initLine();
+        gridList();
+        initAllGrid();
+    });
+    function initLine() {
+        $.ajax({
+            url: '/ProductTrackManage/Product/GetProduceLineList',
+            type: 'GET',
+            async: false,
+            dataType: 'JSON',
+            success: function (data) {
+                var opts = '<option></option>';
+                for (var i = 0; i < data.length; i++) {
+                    opts += '<option value="' + data[i].DEP + '">' + data[i].DEP + '</option>';
+                }
+                $("#dep").html(opts);
+            },
+            error: function () { }
+        });
+    }
+    function initDate() {
+        var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth() + 1;
+        var date = d.getDate();
+        if (date <= 0) {
+            month = month - 1;
+            if (month == 0) {
+                month = 12;
+                year = year - 1;
+            }
+            switch (month) {
+                case 1:
+                case 3:
+                case 5:
+                case 7:
+                case 8:
+                case 10:
+                case 12:
+                    date = 31 + date;
+                    break;
+                case 4:
+                case 6:
+                case 9:
+                case 11:
+                    date = 30 + date;
+                    break;
+                case 2:
+                    if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                        date = 29 + date;
+                    } else {
+                        date = 28 + date;
+                    }
+                    break;
+            }
+
+        }
+        var start = year + '-' + lay.digit(month) + '-' + lay.digit(date);
+       // var end = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        $.rangeDate("#startDate", "#endDate");
+        $('#startDate').val(start);
+        $('#endDate').val(start);
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ProductTrackManage/Product/GetTodayReportList",
+            height: $(window).height() - 128,
+            postData: {
+                DEP: $("#dep").val(),
+                startDate: $.trim($("#startDate").val()),
+                endDate: $.trim($("#endDate").val())
+            },
+            colModel: [
+                { label: "检验单号", name: "QC_NO", key: true, hidden: true },
+                { label: "成品编码", name: "MRP_NO", hidden: true },
+                {
+                    label: "成品编码", name: "", width: 100, align: "left",
+                    formatter(cellvalue, option, rowObject) {
+                        return "<a class='btn  btn-xs' onclick=btn_details('" + rowObject.QC_NO + "','" + rowObject.MRP_NO + "') >" + rowObject.MRP_NO + "</a>";
+                    }
+                },
+                { label: "产品型号", name: "NAME_ENG", width: 180, align: "left", sortable: true },
+                { label: "中文名称", name: "NAME", width: 250, align: "left" },
+                {
+                    label: "数量", name: "QTY", width: 60, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "0";
+                        }
+                    }
+                }
+            ],
+            loadComplete: function () {
+                var ids = $('#gridList').jqGrid("getDataIDs");
+                var rowData = $("#gridList").jqGrid('getRowData', ids[0]);
+                btn_details(rowData.QC_NO, rowData.MRP_NO);
+            },
+            rowNum: -1,
+            autowidth: true,
+            viewrecords: true,
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    DEP: $("#dep").val(),
+                    startDate: $.trim($("#startDate").val()),
+                    endDate: $.trim($("#endDate").val())
+                }
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_details(keyValue, mrpNo) {
+        initBarChart(keyValue, mrpNo);
+        initPieChart(keyValue, mrpNo);
+        initQualificationRate(keyValue, mrpNo);
+    }
+    function initBarChart(keyValue, mrpNo) {
+        $.ajax({
+            url: "/ProductTrackManage/Product/GetPrdtCompleStatus?qcNo=" + keyValue,
+            type: "get",
+            dataType: "json",
+            success: function (obj) {
+                if (obj.length > 0) {
+                    let tempNum = obj[0].TEMPNUM == undefined ? 0 : parseInt(obj[0].TEMPNUM);
+                    let myChart = echarts.init(document.getElementById('progressChart'));
+                    var option = {
+                        title: {
+                            text: mrpNo + ' 检验进度'
+                        },
+                        tooltip: {
+                            trigger: 'axis',
+                            axisPointer: {
+                                type: 'shadow'
+                            }
+                        },
+                        legend: {
+                            data: ['检验数量']
+                        },
+                        xAxis: {
+                            type: 'value',
+                            max: tempNum,
+
+                        },
+                        yAxis: {
+                            type: 'category',
+                            data: obj.map(item => item.ITM)
+                        },
+                        grid: {
+                            left: '3%',
+                            right: '4%',
+                            bottom: '3%',
+                            containLabel: true
+                        },
+                        series: [
+                            {
+                                name: '检验数量',
+                                type: 'bar',
+                                data: obj.map(item => parseInt(item.VERIFNUM)),
+                                itemStyle: {
+                                    color: '#1ABC9C'
+                                }
+                            }
+                        ]
+                    };
+                    myChart.setOption(option);
+                }
+            }
+        });
+
+    }
+    function initPieChart(keyValue, mrpNo) {
+        $.ajax({
+            url: "/ProductTrackManage/Product/GetPrdtComplePercent?qcNo=" + keyValue,
+            type: "get",
+            dataType: "json",
+            success: function (obj) {
+                if (obj.length > 0) {
+                    const myChart = echarts.init(document.getElementById('finishPieChart'));
+                    let finishNum = obj[0].FINSH_NUM == undefined ? 0 : parseInt(obj[0].FINSH_NUM);
+                    let unfinishNum = obj[0].UNFINSH_NUM == undefined ? 0 : parseInt(obj[0].UNFINSH_NUM);
+                    const option = {
+                        title: {
+                            text: mrpNo + " 检验完成率",
+                            left: 'center'
+                        },
+                        tooltip: {
+                            trigger: 'item',
+                            formatter: "{a} <br/>{b}: {c} ({d}%)"
+                        },
+                        legend: {
+                            orient: 'vertical',
+                            left: 'left',
+                            data: ['已完成', '未完成']
+                        },
+                        grid: {
+                            left: '3%',
+                            right: '4%',
+                            bottom: '3%',
+                            containLabel: true
+                        },
+                        series: [
+                            {
+                                name: '产品完成情况',
+                                type: 'pie',
+                                radius: '50%',
+                                center: ['50%', '50%'],
+                                data: [
+                                    {
+                                        value: finishNum,
+                                        name: '已完成' + finishNum + '个',
+                                        itemStyle: {
+                                            color: '#1ABC9C'
+                                        }
+                                    },
+                                    {
+                                        value: unfinishNum,
+                                        name: '未完成' + unfinishNum + '个'
+                                    }
+                                ],
+                                emphasis: {
+                                    itemStyle: {
+                                        shadowBlur: 10,
+                                        shadowOffsetX: 0,
+                                        shadowOffsetY: 0,
+                                        opacity: 0.8
+                                    }
+                                }
+                            }
+                        ]
+                    };
+                    myChart.setOption(option);
+                }
+            }
+        });
+    }
+    function initQualificationRate(keyValue, mrpNo) {
+        $.ajax({
+            url: "/ProductTrackManage/Product/GetPrdtQualificationRate?qcNo=" + keyValue,
+            type: "get",
+            dataType: "json",
+            success: function (obj) {
+
+                if (obj.length > 0) {
+
+                    const processData = obj;
+                    
+                    const myChart = echarts.init(document.getElementById('QualifiedChart'));
+                    
+                    const processDataWithRate = processData.map(item => {
+                        const total = parseInt(item.qualified) + parseInt(item.unqualified) + parseInt(item.uninspected);
+                        return {
+                            ...item,
+                            rate: ((parseInt(item.qualified) / total) * 100).toFixed(2) + '%' // 保留两位小数并转换为百分数格式
+                        };
+                    });
+                    
+                    const option = {
+                        title: {
+                            text: '各工序统计情况',
+                            left: 'left'
+                        },
+                        tooltip: {
+                            trigger: 'axis',
+                            axisPointer: {
+                                type: 'shadow'
+                            }
+                        },
+                        legend: {
+                            data: ['合格数量', '未合格数量', '未检验数量', '合格率']
+                        },
+                        xAxis: [
+                            {
+                                type: 'value',
+                                name: '检验数量',
+                                position: 'left'
+                            },
+                            {
+                                type: 'value',
+                                name: '合格率',
+                                position: 'right'
+                            }
+                        ],
+                        yAxis: {
+                            type: 'category',
+                            data: processDataWithRate.map(item => item.process)
+                        },
+                        series: [
+                            {
+                                name: '合格数量',
+                                type: 'bar',
+                                stack: 'total',
+                                label: {
+                                    show: true,
+                                    position: 'inside',
+                                    color:'white'
+                                },
+                                xAxisIndex: 0,
+                                data: processDataWithRate.map(item => item.qualified),
+                                itemStyle: {
+                                    color: '#1ABC9C'
+                                }
+                            },
+                            {
+                                name: '未合格数量',
+                                type: 'bar',
+                                stack: 'total',
+                                xAxisIndex: 0,
+                                label: {
+                                    show: true,
+                                    position: 'inside',
+                                    color: 'white'
+                                },
+                                data: processDataWithRate.map(item => item.unqualified),
+                                itemStyle: {
+                                    color: '#FF4500' 
+                                }
+                            },
+                            {
+                                name: '未检验数量',
+                                type: 'bar',
+                                stack: 'total',
+                                xAxisIndex: 0,
+                                label: {
+                                    show: true,
+                                    position: 'inside',
+                                    color: 'white'
+                                },
+                                data: processDataWithRate.map(item => item.uninspected)
+                            },
+                            {
+                                name: '合格率',
+                                type: 'line',
+                                data: processDataWithRate.map(item => parseFloat(item.rate.slice(0, -1))), // 去掉百分号并转换为数值用于绘图
+                                xAxisIndex: 1,
+                                label: {
+                                    show: true,
+                                    position: 'top',
+                                    formatter: function (param) {
+                                        return param.data + '%'; 
+                                    }
+                                }
+                            }
+                        ]
+                    };
+                    
+                    myChart.setOption(option);
+                    
+                }
+            }
+        });
+    }
+    function initAllGrid() {
+        var $gridList = $("#AllGridList");
+        $gridList.dataGrid({
+            url: "/ProductTrackManage/Product/GetTodayAllReportList",
+            height: $(window).height() - 128,
+            colModel: [
+                { label: "今日检验单数", name: "DEP", key: true, hidden: true },
+                {
+                    label: "组别", name: "", formatter(cellvalue, option, rowObject) {
+                        return "<a class='btn  btn-xs' onclick=initAllPieChart('" + rowObject.DEP + "') >" + rowObject.DEP + "</a>";
+                    }
+                },
+                { label: "今日检验单数", name: "QC_NUM" },
+                { label: "已完成数", name: "FINISHNUM" },
+                { label: "未完成数", name: "UNFINISHNUM" }
+            ],
+            loadComplete: function () {
+                var ids = $('#gridList').jqGrid("getDataIDs");
+                var rowData = $("#gridList").jqGrid('getRowData', ids[0]);
+                initAllPieChart();
+            },
+            rowNum: -1,
+            autowidth: true,
+            viewrecords: true,
+        });
+    }
+    function initAllPieChart(dep) {
+        $.ajax({
+            url: "/ProductTrackManage/Product/GetDepPrdtComplePercent?dep=" + dep,
+            type: "get",
+            dataType: "json",
+            success: function (obj) {
+                if (obj.length > 0) {
+                    const myChart = echarts.init(document.getElementById('AllPieChart'));
+                    let finishNum = obj[0].FINSH_NUM == undefined ? 0 : parseInt(obj[0].FINSH_NUM);
+                    let unfinishNum = obj[0].UNFINSH_NUM == undefined ? 0 : parseInt(obj[0].UNFINSH_NUM);
+                    const option = {
+                        title: {
+                            text: dep + "组检验完成率",
+                            left: 'left'
+                        },
+                        tooltip: {
+                            trigger: 'item',
+                            formatter: "{a} <br/>{b}: {c} ({d}%)"
+                        },
+                        legend: {
+                            orient: 'vertical',
+                            left: 'left',
+                            data: ['已完成', '未完成']
+                        },
+                        grid: {
+                            left: '3%',
+                            right: '4%',
+                            bottom: '3%',
+                            containLabel: true
+                        },
+                        series: [
+                            {
+                                name: '完成情况',
+                                type: 'pie',
+                                radius: '50%',
+                                center: ['50%', '50%'],
+                                data: [
+                                    {
+                                        value: finishNum,
+                                        name: '已完成' + finishNum + '单',
+                                        itemStyle: {
+                                            color: '#1ABC9C'
+                                        }
+                                    },
+                                    {
+                                        value: unfinishNum,
+                                        name: '未完成' + unfinishNum + '单'
+                                    }
+                                ],
+                                emphasis: {
+                                    itemStyle: {
+                                        shadowBlur: 10,
+                                        shadowOffsetX: 0,
+                                        shadowOffsetY: 0,
+                                        opacity: 0.8
+                                    }
+                                }
+                            }
+                        ]
+                    };
+                    myChart.setOption(option);
+                }
+            }
+        });
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>组别：</label>
+                            <div class="input-group">
+                                <select id="dep" class="form-control" onchange="searchGrid()"></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label id="lab_date">检验日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="rows">
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <i class="fa fa-line-chart fa-lg"></i>当日生产产品
+        </div>
+        <div style="padding-right:1%;">
+            <table id="gridList"></table>
+            <div id="gridPager"></div>
+        </div>
+    </div>
+</div>
+<div class="rows">
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <i class="fa fa-line-chart fa-lg" style="padding-right: 5px;"></i>当前产品完成情况
+        </div>
+        <div style="padding-right:1%;">
+            <div id="progressChart" style="width: 100%; height: 270px;"></div>
+        </div>
+    </div>
+</div>
+<div class="rows">
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <i class="fa fa-line-chart fa-lg" style="padding-right: 5px;"></i>产品完成率
+        </div>
+        <div style="padding-right:1%;">
+            <div id="finishPieChart" style="width: 100%; height: 270px;"></div>
+        </div>
+    </div>
+</div>
+<div class="rows">
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <i class="fa fa-line-chart fa-lg" style="padding-right: 5px;"></i>工序合格率
+        </div>
+        <div style="padding-right:1%;">
+            <div id="QualifiedChart" style="width: 100%; height: 270px;"></div>
+        </div>
+    </div>
+</div>
+<div class="rows">
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <i class="fa fa-line-chart fa-lg" style="padding-right: 5px;"></i>针对全部产品
+        </div>
+        <div style="padding-right:1%;">
+            <table id="AllGridList"></table>
+            <div id="gridPager"></div>
+        </div>
+    </div>
+</div>
+<div class="rows">
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <i class="fa fa-line-chart fa-lg" style="padding-right: 5px;"></i>完成情况
+        </div>
+        <div style="padding-right:1%;">
+            <div id="AllPieChart" style="width: 100%; height: 270px;"></div>
+        </div>
+    </div>
+</div>

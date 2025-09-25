@@ -1,0 +1,41 @@
+﻿/*.tableinfo {
+margin-top:10px;
+}*/
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+td, th {
+    padding:0;
+}
+
+table td, th {
+    font-family: 'SimHei';
+    color: #000;
+    font-size: 0.6em;
+    padding: 0;
+    text-align: center;
+    height: 20px;
+}
+
+.ui-jqgrid .ui-jqgrid-bdiv {
+    overflow: hidden;
+}
+
+.ui-jqgrid .ui-jqgrid-btable tbody tr.jqgrow td {
+    font-size: 0.7em;
+}
+
+
+.gridList1 tbody tr td {
+    /*border-top: 1px solid #000;*/
+    text-align: center;
+}
+
+.price-info th, td {
+    font-family: 'SimHei';
+    font-size: 12px;
+    height: 20px;
+    font-weight: normal;
+}

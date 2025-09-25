@@ -1,0 +1,62 @@
+﻿@{
+    ViewBag.Title = "ContractForm";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script>
+    var MOULDID = $.request("keyValue");
+    $(function () {
+        initDate();
+        $("#MOULDID").val(MOULDID);
+        top.$(".layui-layer-btn0.btn.btn-primary").attr("disabled", true);
+    });
+    function initDate() {
+        var d = new Date();
+        var date = lay.digit(d.getFullYear()) + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        $("#lblDate").text(date);
+    }
+    function isTesting() {
+        var check = $("#chkAgree").is(':checked');
+        var ss = $("#CONFIRMUSER").val();
+        if (check == true) {
+            if (ss != "") {
+                top.$(".layui-layer-btn0.btn.btn-primary").removeAttr("disabled");
+                $("#lblMsg").html("");
+            } else {
+                top.$('.layui-layer-btn0.btn.btn-primary').attr("disabled", "false");
+                $("#lblMsg").html("确认人不能为空");
+            }
+        } else {
+            top.$(".layui-layer-btn0.btn.btn-primary").attr("disabled", true);
+        }
+    }
+    function submitForm() {
+        $.submitForm({
+            url: "/MouldManage/Mould/SubmitContractForm",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").resetSelection();
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+</script>
+<form name="myForm" id="form1">
+    <div style="padding-top: 20px; margin-right: 15px;margin-left:15px;">
+        <table class="form">
+            <tr><td align="center" style="font-size:12pt;">模具使用、保管合约书</td></tr>
+            <tr><td>立合约书人：广州雄义精密五金有限公司（以下简称甲方）</td></tr>
+            <tr><td><label id="lblSup" style="float:left; margin-left:72px;"></label>（以下简称乙方）</td></tr>
+            <tr><td>此确认模具制品是甲方所开之模具，其模具所有权完全属于甲方，经双方协商同意，制订以下之条款，双方共同遵守。</td></tr>
+            <tr><td>1.乙方必须合理使用甲方所提供之模具。</td></tr>
+            <tr><td>2.乙方必须合理保管、使用、维护模具，不得损坏、丢失零部件；如模具有损伤、丢失由乙方负完全责任。</td></tr>
+            <tr><td>3.若模具发生故障时，立即停止生产，并通知甲方真实情况，直到双方找到原因和提出有效修改措施时，才能予以修模，并恢复生产。</td></tr>
+            <tr><td>4.甲方根据需要，可随时转模，乙方应保证甲方模具的完好性。</td></tr>
+            <tr><td>&nbsp;&nbsp;a) 交货期限：交付给乙方的模具为合格模具，乙方按甲方订单生产，在每次批量生产前应送样品给甲方，经甲方确认后方可批量生产。</td></tr>
+            <tr><td>&nbsp;&nbsp;b) 附则：乙方对于甲方确认所制定之模具，应负保密义务，不得泄漏有关资料予第三者及销售给其他客户。违者应负法律责任。</td></tr>
+            <tr><td>&nbsp;&nbsp;c) 违约：按《合同法》。</td></tr>
+            <tr><td>&nbsp;&nbsp;d) 此电子版合同为有效合同。</td></tr>
+            <tr><td><input type="hidden" id="MOULDID" />确认人：<input type="text" id="CONFIRMUSER" class="required"  onchange="isTesting()" onblur="javascript:this.focus();" /><font color="#ff0000">*</font>&nbsp;&nbsp;&nbsp;&nbsp;确认日期：<label id="lblDate" ></label></td></tr>
+            <tr><td><input type="checkbox" id="chkAgree"  onclick="isTesting()"  style="float: left;margin: 1px 0 0;"/><label style="float:left;">同意以上条款</label><label id="lblMsg" style="color:#ff0000; float:left; "></label></td></tr>
+        </table>
+    </div>
+</form>

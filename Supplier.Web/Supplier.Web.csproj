@@ -1,0 +1,1184 @@
+﻿<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.Default.props" Condition="Exists('$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.Default.props')" />
+  <Import Project="..\packages\EntityFramework.6.3.0\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.3.0\build\EntityFramework.props')" />
+  <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.0\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.0\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{92B26FC8-2FDA-4BDC-A448-EDDC3D0EC89C}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Supplier.Web</RootNamespace>
+    <AssemblyName>Supplier.Web</AssemblyName>
+    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
+    <UseIISExpress>true</UseIISExpress>
+    <Use64BitIISExpress>false</Use64BitIISExpress>
+    <IISExpressSSLPort />
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <TargetFrameworkProfile />
+    <TypeScriptToolsVersion>4.3</TypeScriptToolsVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.3.0\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.3.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.SignalR.Core, Version=2.4.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.SignalR.Core.2.4.3\lib\net45\Microsoft.AspNet.SignalR.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.SignalR.SystemWeb, Version=2.4.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.SignalR.SystemWeb.2.4.3\lib\net45\Microsoft.AspNet.SignalR.SystemWeb.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.Owin, Version=2.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.2.1.0\lib\net45\Microsoft.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Host.SystemWeb, Version=2.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Host.SystemWeb.2.1.0\lib\net45\Microsoft.Owin.Host.SystemWeb.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security, Version=2.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Security.2.1.0\lib\net45\Microsoft.Owin.Security.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.Design, Version=15.3.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.ReportingServices.ReportViewerControl.WebForms.150.1358.0\lib\net40\Microsoft.ReportViewer.Design.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.WebDesign, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.ReportingServices.ReportViewerControl.WebForms.150.1358.0\lib\net40\Microsoft.ReportViewer.WebDesign.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.WebForms, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.ReportingServices.ReportViewerControl.WebForms.150.1358.0\lib\net40\Microsoft.ReportViewer.WebForms.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.SqlServer.Types, Version=14.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.SqlServer.Types.14.0.314.76\lib\net40\Microsoft.SqlServer.Types.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=9.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.9.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="NPOI, Version=2.1.3.1, Culture=neutral, PublicKeyToken=0df73ec7942b34e1" />
+    <Reference Include="NPOI.OOXML, Version=2.1.3.1, Culture=neutral, PublicKeyToken=0df73ec7942b34e1, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Supplier.Code\bin\Debug\NPOI.OOXML.dll</HintPath>
+    </Reference>
+    <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
+      <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.EnterpriseServices" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Web.Razor">
+      <HintPath>..\packages\Microsoft.AspNet.Razor.3.2.4\lib\net45\System.Web.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Webpages">
+      <HintPath>..\packages\Microsoft.AspNet.Webpages.3.2.4\lib\net45\System.Web.Webpages.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Webpages.Deployment">
+      <HintPath>..\packages\Microsoft.AspNet.Webpages.3.2.4\lib\net45\System.Web.Webpages.Deployment.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Webpages.Razor">
+      <HintPath>..\packages\Microsoft.AspNet.Webpages.3.2.4\lib\net45\System.Web.Webpages.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Helpers">
+      <HintPath>..\packages\Microsoft.AspNet.Webpages.3.2.4\lib\net45\System.Web.Helpers.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.Infrastructure">
+      <HintPath>..\packages\Microsoft.Web.Infrastructure.1.0.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Mvc">
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.2.4\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
+      <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.0\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Content\bootstrap-theme.css" />
+    <Content Include="Content\bootstrap-theme.min.css" />
+    <Content Include="Content\bootstrap.css" />
+    <Content Include="Content\bootstrap.min.css" />
+    <Content Include="Content\css\framework-about.css" />
+    <Content Include="Content\css\framework-font.css" />
+    <Content Include="Content\css\framework-login.css" />
+    <Content Include="Content\css\framework-theme.css" />
+    <Content Include="Content\css\framework-ui.css" />
+    <Content Include="Content\fonts\fontawesome-webfont.svg" />
+    <Content Include="Content\fonts\glyphicons-halflings-regular.svg" />
+    <Content Include="Content\fonts\weathericons-regular-webfont.svg" />
+    <Content Include="Content\img\0.JPG" />
+    <Content Include="Content\img\1.JPG" />
+    <Content Include="Content\img\2.JPG" />
+    <Content Include="Content\img\3.JPG" />
+    <Content Include="Content\img\ajax-loader.gif" />
+    <Content Include="Content\img\alipay.jpg" />
+    <Content Include="Content\img\alipayimg.png" />
+    <Content Include="Content\img\button_pm_close.png" />
+    <Content Include="Content\img\cy-reward-title-bg.jpg" />
+    <Content Include="Content\img\loading.gif" />
+    <Content Include="Content\img\PHOTO.jpg" />
+    <Content Include="Content\img\radio1.jpg" />
+    <Content Include="Content\img\radio2.jpg" />
+    <Content Include="Content\img\samples\angelina-300.jpg" />
+    <Content Include="Content\img\samples\emma-300.jpg" />
+    <Content Include="Content\img\samples\emma.png" />
+    <Content Include="Content\img\samples\george.png" />
+    <Content Include="Content\img\samples\head_120.png" />
+    <Content Include="Content\img\samples\jessica.jpg" />
+    <Content Include="Content\img\samples\kunis-300.jpg" />
+    <Content Include="Content\img\samples\kunis.png" />
+    <Content Include="Content\img\samples\lima-300.jpg" />
+    <Content Include="Content\img\samples\messages-photo-1.png" />
+    <Content Include="Content\img\samples\messages-photo-2.png" />
+    <Content Include="Content\img\samples\messages-photo-3.png" />
+    <Content Include="Content\img\samples\miranda-560-300.png" />
+    <Content Include="Content\img\samples\robert-300.jpg" />
+    <Content Include="Content\img\samples\robert.png" />
+    <Content Include="Content\img\samples\ryan-300.jpg" />
+    <Content Include="Content\img\samples\ryan.png" />
+    <Content Include="Content\img\samples\scarlet-159.png" />
+    <Content Include="Content\img\samples\scarlet.png" />
+    <Content Include="Content\img\samples\scarlett-300.jpg" />
+    <Content Include="Content\img\signet.gif" />
+    <Content Include="Content\img\wechat.jpg" />
+    <Content Include="Content\img\xiongyi-logo-090929.png" />
+    <Content Include="Content\img\ticket.png" />
+    <Content Include="Content\js\barcode\JsBarcode.all.min.js" />
+    <Content Include="Content\js\bootstrap\bootstrap.js" />
+    <Content Include="Content\js\bootstrap\bootstrap.min.css" />
+    <Content Include="Content\js\charts\Chart.js" />
+    <Content Include="Content\js\charts\Chart.min.js" />
+    <Content Include="Content\js\cookie\jquery.cookie.js" />
+    <Content Include="Content\js\datepicker\bootstrap-datepicker.css" />
+    <Content Include="Content\js\datepicker\bootstrap-datepicker.min.js" />
+    <Content Include="Content\js\datepicker\bootstrap-datetimepicker.min.css" />
+    <Content Include="Content\js\datepicker\bootstrap-datetimepicker.min.js" />
+    <Content Include="Content\js\datepicker\calendar.js" />
+    <Content Include="Content\js\datepicker\DatePicker.js" />
+    <Content Include="Content\js\datepicker\daterangepicker.css" />
+    <Content Include="Content\js\datepicker\daterangepicker.js" />
+    <Content Include="Content\js\datepicker\jeDate-test.css" />
+    <Content Include="Content\js\datepicker\jedate.css" />
+    <Content Include="Content\js\datepicker\jedate.min.js" />
+    <Content Include="Content\js\datepicker\lang\en.js" />
+    <Content Include="Content\js\datepicker\lang\zh-cn.js" />
+    <Content Include="Content\js\datepicker\lang\zh-tw.js" />
+    <Content Include="Content\js\datepicker\moment.min.js" />
+    <Content Include="Content\js\datepicker\skin\datePicker.gif" />
+    <Content Include="Content\js\datepicker\skin\datePicker.png" />
+    <Content Include="Content\js\datepicker\skin\datepicker_icon.png" />
+    <Content Include="Content\js\datepicker\skin\default\datepicker-dev.css" />
+    <Content Include="Content\js\datepicker\skin\default\datepicker.css" />
+    <Content Include="Content\js\datepicker\skin\default\img.gif" />
+    <Content Include="Content\js\datepicker\skin\default\img.png" />
+    <Content Include="Content\js\datepicker\skin\jedate.css" />
+    <Content Include="Content\js\datepicker\skin\jedate.png" />
+    <Content Include="Content\js\datepicker\skin\jedatefont.svg" />
+    <Content Include="Content\js\datepicker\skin\WdatePicker.css" />
+    <Content Include="Content\js\datepicker\skin\whyGreen\bg.jpg" />
+    <Content Include="Content\js\datepicker\skin\whyGreen\datepicker.css" />
+    <Content Include="Content\js\datepicker\skin\whyGreen\img.gif" />
+    <Content Include="Content\js\datepicker\WdatePicker.js" />
+    <Content Include="Content\js\datepicker\开发包\lang\en.js" />
+    <Content Include="Content\js\datepicker\开发包\lang\zh-cn.js" />
+    <Content Include="Content\js\datepicker\开发包\lang\zh-tw.js" />
+    <Content Include="Content\js\datepicker\开发包\readme.txt" />
+    <Content Include="Content\js\datepicker\开发包\skin\datePicker.gif" />
+    <Content Include="Content\js\datepicker\开发包\skin\datePicker.png" />
+    <Content Include="Content\js\datepicker\开发包\skin\default\datepicker.css" />
+    <Content Include="Content\js\datepicker\开发包\skin\default\img.gif" />
+    <Content Include="Content\js\datepicker\开发包\skin\WdatePicker.css" />
+    <Content Include="Content\js\datepicker\开发包\skin\whyGreen\bg.jpg" />
+    <Content Include="Content\js\datepicker\开发包\skin\whyGreen\datepicker.css" />
+    <Content Include="Content\js\datepicker\开发包\skin\whyGreen\img.gif" />
+    <Content Include="Content\js\dialog\dialog.css" />
+    <Content Include="Content\js\dialog\dialog.js" />
+    <Content Include="Content\js\dialog\img\icon-ext.png" />
+    <Content Include="Content\js\dialog\img\icon.png" />
+    <Content Include="Content\js\dialog\img\loading-0.gif" />
+    <Content Include="Content\js\dialog\img\loading-1.gif" />
+    <Content Include="Content\js\dialog\img\loading-2.gif" />
+    <Content Include="Content\js\dialog\img\loading-3.gif" />
+    <Content Include="Content\js\docx-preview\docx-preview.js" />
+    <Content Include="Content\js\docx-preview\jszip.min.js" />
+    <Content Include="Content\js\easyUI\demo.css" />
+    <Content Include="Content\js\easyUI\easyui.css" />
+    <Content Include="Content\js\easyUI\icon.css" />
+    <Content Include="Content\js\easyUI\icons\back.png" />
+    <Content Include="Content\js\easyUI\icons\blank.gif" />
+    <Content Include="Content\js\easyUI\icons\cancel.png" />
+    <Content Include="Content\js\easyUI\icons\clear.png" />
+    <Content Include="Content\js\easyUI\icons\cut.png" />
+    <Content Include="Content\js\easyUI\icons\edit_add.png" />
+    <Content Include="Content\js\easyUI\icons\edit_remove.png" />
+    <Content Include="Content\js\easyUI\icons\filesave.png" />
+    <Content Include="Content\js\easyUI\icons\filter.png" />
+    <Content Include="Content\js\easyUI\icons\help.png" />
+    <Content Include="Content\js\easyUI\icons\large_chart.png" />
+    <Content Include="Content\js\easyUI\icons\large_clipart.png" />
+    <Content Include="Content\js\easyUI\icons\large_picture.png" />
+    <Content Include="Content\js\easyUI\icons\large_shapes.png" />
+    <Content Include="Content\js\easyUI\icons\large_smartart.png" />
+    <Content Include="Content\js\easyUI\icons\lock.png" />
+    <Content Include="Content\js\easyUI\icons\man.png" />
+    <Content Include="Content\js\easyUI\icons\mini_add.png" />
+    <Content Include="Content\js\easyUI\icons\mini_edit.png" />
+    <Content Include="Content\js\easyUI\icons\mini_refresh.png" />
+    <Content Include="Content\js\easyUI\icons\more.png" />
+    <Content Include="Content\js\easyUI\icons\no.png" />
+    <Content Include="Content\js\easyUI\icons\ok.png" />
+    <Content Include="Content\js\easyUI\icons\pencil.png" />
+    <Content Include="Content\js\easyUI\icons\print.png" />
+    <Content Include="Content\js\easyUI\icons\redo.png" />
+    <Content Include="Content\js\easyUI\icons\reload.png" />
+    <Content Include="Content\js\easyUI\icons\search.png" />
+    <Content Include="Content\js\easyUI\icons\sum.png" />
+    <Content Include="Content\js\easyUI\icons\tip.png" />
+    <Content Include="Content\js\easyUI\icons\undo.png" />
+    <Content Include="Content\js\easyUI\images\accordion_arrows.png" />
+    <Content Include="Content\js\easyUI\images\blank.gif" />
+    <Content Include="Content\js\easyUI\images\calendar_arrows.png" />
+    <Content Include="Content\js\easyUI\images\combo_arrow.png" />
+    <Content Include="Content\js\easyUI\images\datagrid_icons.png" />
+    <Content Include="Content\js\easyUI\images\datebox_arrow.png" />
+    <Content Include="Content\js\easyUI\images\layout_arrows.png" />
+    <Content Include="Content\js\easyUI\images\linkbutton_bg.png" />
+    <Content Include="Content\js\easyUI\images\loading.gif" />
+    <Content Include="Content\js\easyUI\images\menu_arrows.png" />
+    <Content Include="Content\js\easyUI\images\messager_icons.png" />
+    <Content Include="Content\js\easyUI\images\pagination_icons.png" />
+    <Content Include="Content\js\easyUI\images\panel_tools.png" />
+    <Content Include="Content\js\easyUI\images\passwordbox_close.png" />
+    <Content Include="Content\js\easyUI\images\passwordbox_open.png" />
+    <Content Include="Content\js\easyUI\images\searchbox_button.png" />
+    <Content Include="Content\js\easyUI\images\slider_handle.png" />
+    <Content Include="Content\js\easyUI\images\spinner_arrows.png" />
+    <Content Include="Content\js\easyUI\images\tabs_icons.png" />
+    <Content Include="Content\js\easyUI\images\tagbox_icons.png" />
+    <Content Include="Content\js\easyUI\images\tree_icons.png" />
+    <Content Include="Content\js\easyUI\images\validatebox_warning.png" />
+    <Content Include="Content\js\easyUI\jquery.easyui.min.js" />
+    <Content Include="Content\js\echarts\echarts-all.js" />
+    <Content Include="Content\js\echarts\echarts.js" />
+    <Content Include="Content\js\echarts\echarts.min.js" />
+    <Content Include="Content\js\echarts\infographic.js" />
+    <Content Include="Content\js\FileSaver\FileSaver.js" />
+    <Content Include="Content\js\FileSaver\jquery.wordexport.js" />
+    <Content Include="Content\js\framework-clientdata.js" />
+    <Content Include="Content\js\framework-ui.js" />
+    <Content Include="Content\js\highcharts\adapters\mootools-adapter.js" />
+    <Content Include="Content\js\highcharts\adapters\mootools-adapter.src.js" />
+    <Content Include="Content\js\highcharts\adapters\prototype-adapter.js" />
+    <Content Include="Content\js\highcharts\adapters\prototype-adapter.src.js" />
+    <Content Include="Content\js\highcharts\adapters\standalone-framework.js" />
+    <Content Include="Content\js\highcharts\adapters\standalone-framework.src.js" />
+    <Content Include="Content\js\highcharts\highcharts-all.js" />
+    <Content Include="Content\js\highcharts\highcharts-more.js" />
+    <Content Include="Content\js\highcharts\highcharts-more.src.js" />
+    <Content Include="Content\js\highcharts\highcharts.js" />
+    <Content Include="Content\js\highcharts\highcharts.src.js" />
+    <Content Include="Content\js\highcharts\modules\canvas-tools.js" />
+    <Content Include="Content\js\highcharts\modules\canvas-tools.src.js" />
+    <Content Include="Content\js\highcharts\modules\data.js" />
+    <Content Include="Content\js\highcharts\modules\data.src.js" />
+    <Content Include="Content\js\highcharts\modules\drilldown.js" />
+    <Content Include="Content\js\highcharts\modules\drilldown.src.js" />
+    <Content Include="Content\js\highcharts\modules\exporting.js" />
+    <Content Include="Content\js\highcharts\modules\exporting.src.js" />
+    <Content Include="Content\js\highcharts\modules\funnel.js" />
+    <Content Include="Content\js\highcharts\modules\funnel.src.js" />
+    <Content Include="Content\js\highcharts\modules\no-data-to-display.js" />
+    <Content Include="Content\js\highcharts\modules\no-data-to-display.src.js" />
+    <Content Include="Content\js\highcharts\themes\dark-blue.js" />
+    <Content Include="Content\js\highcharts\themes\dark-green.js" />
+    <Content Include="Content\js\highcharts\themes\gray.js" />
+    <Content Include="Content\js\highcharts\themes\grid.js" />
+    <Content Include="Content\js\highcharts\themes\skies.js" />
+    <Content Include="Content\js\index.js" />
+    <Content Include="Content\js\indextab.js" />
+    <Content Include="Content\js\jqgrid\grid.locale-cn.js" />
+    <Content Include="Content\js\jqgrid\jqgrid.css" />
+    <Content Include="Content\js\jqgrid\jqgrid.min.js" />
+    <Content Include="Content\js\jqprint\dispathStyle.css" />
+    <Content Include="Content\js\jqprint\jquery-migrate-1.2.1.js" />
+    <Content Include="Content\js\jqprint\jquery.jqprint-0.3.js" />
+    <Content Include="Content\js\jqprint\jquery.jqprint.css" />
+    <Content Include="Content\js\jqprint\printStyle.css" />
+    <Content Include="Content\js\jqprint\printStyle1.css" />
+    <Content Include="Content\js\jqprint\productStyle.css" />
+    <Content Include="Content\js\jqprint\reconciliationStyle.css" />
+    <Content Include="Content\js\jqprint\RTPrinter.js" />
+    <Content Include="Content\js\jqprint\StyleSheet.css" />
+    <Content Include="Content\js\jqprint\tagPrintStyle.css" />
+    <Content Include="Content\js\jqprint\typeStyle.css" />
+    <Content Include="Content\js\jquery-file-upload\css\jquery.fileupload-ui.css" />
+    <Content Include="Content\js\jquery-file-upload\css\jquery.fileupload.css" />
+    <Content Include="Content\js\jquery-file-upload\js\jquery-3.0.0.min.js" />
+    <Content Include="Content\js\jquery-file-upload\js\jquery.fileupload.js" />
+    <Content Include="Content\js\jquery-file-upload\js\jquery.iframe-transport.js" />
+    <Content Include="Content\js\jquery-file-upload\js\jquery.ui.widget.js" />
+    <Content Include="Content\js\jquery-ui\images\calendar.gif" />
+    <Content Include="Content\js\jquery-ui\images\ui-bg_flat_0_aaaaaa_40x100.png" />
+    <Content Include="Content\js\jquery-ui\images\ui-bg_flat_75_ffffff_40x100.png" />
+    <Content Include="Content\js\jquery-ui\images\ui-bg_glass_55_fbf9ee_1x400.png" />
+    <Content Include="Content\js\jquery-ui\images\ui-bg_glass_65_ffffff_1x400.png" />
+    <Content Include="Content\js\jquery-ui\images\ui-bg_glass_75_dadada_1x400.png" />
+    <Content Include="Content\js\jquery-ui\images\ui-bg_glass_75_e6e6e6_1x400.png" />
+    <Content Include="Content\js\jquery-ui\images\ui-bg_glass_95_fef1ec_1x400.png" />
+    <Content Include="Content\js\jquery-ui\images\ui-bg_highlight-soft_75_cccccc_1x100.png" />
+    <Content Include="Content\js\jquery-ui\images\ui-icons_222222_256x240.png" />
+    <Content Include="Content\js\jquery-ui\images\ui-icons_2e83ff_256x240.png" />
+    <Content Include="Content\js\jquery-ui\images\ui-icons_454545_256x240.png" />
+    <Content Include="Content\js\jquery-ui\images\ui-icons_888888_256x240.png" />
+    <Content Include="Content\js\jquery-ui\images\ui-icons_cd0a0a_256x240.png" />
+    <Content Include="Content\js\jquery-ui\jquery-ui.min.css" />
+    <Content Include="Content\js\jquery-ui\jquery-ui.min.js" />
+    <Content Include="Content\js\jquery\jquery-1.9.1.min.js" />
+    <Content Include="Content\js\jquery\jquery-2.1.1.min.js" />
+    <Content Include="Content\js\jquery\jquery.form.js" />
+    <Content Include="Content\js\laydate\laydate.js" />
+    <Content Include="Content\js\laydate\theme\default\font\iconfont.svg" />
+    <Content Include="Content\js\laydate\theme\default\laydate.css" />
+    <Content Include="Content\js\laydate\v1.1\laydate.js" />
+    <Content Include="Content\js\laydate\v1.1\need\laydate.css" />
+    <Content Include="Content\js\laydate\v1.1\skins\default\icon.png" />
+    <Content Include="Content\js\laydate\v1.1\skins\default\laydate.css" />
+    <Content Include="Content\js\layout\jquery.layout.js" />
+    <Content Include="Content\js\layui\css\layui.css" />
+    <Content Include="Content\js\layui\css\layui.mobile.css" />
+    <Content Include="Content\js\layui\css\modules\code.css" />
+    <Content Include="Content\js\layui\css\modules\laydate\default\laydate.css" />
+    <Content Include="Content\js\layui\css\modules\layer\default\icon-ext.png" />
+    <Content Include="Content\js\layui\css\modules\layer\default\icon.png" />
+    <Content Include="Content\js\layui\css\modules\layer\default\layer.css" />
+    <Content Include="Content\js\layui\css\modules\layer\default\loading-0.gif" />
+    <Content Include="Content\js\layui\css\modules\layer\default\loading-1.gif" />
+    <Content Include="Content\js\layui\css\modules\layer\default\loading-2.gif" />
+    <Content Include="Content\js\layui\font\iconfont.svg" />
+    <Content Include="Content\js\layui\images\face\0.gif" />
+    <Content Include="Content\js\layui\images\face\1.gif" />
+    <Content Include="Content\js\layui\images\face\10.gif" />
+    <Content Include="Content\js\layui\images\face\11.gif" />
+    <Content Include="Content\js\layui\images\face\12.gif" />
+    <Content Include="Content\js\layui\images\face\13.gif" />
+    <Content Include="Content\js\layui\images\face\14.gif" />
+    <Content Include="Content\js\layui\images\face\15.gif" />
+    <Content Include="Content\js\layui\images\face\16.gif" />
+    <Content Include="Content\js\layui\images\face\17.gif" />
+    <Content Include="Content\js\layui\images\face\18.gif" />
+    <Content Include="Content\js\layui\images\face\19.gif" />
+    <Content Include="Content\js\layui\images\face\2.gif" />
+    <Content Include="Content\js\layui\images\face\20.gif" />
+    <Content Include="Content\js\layui\images\face\21.gif" />
+    <Content Include="Content\js\layui\images\face\22.gif" />
+    <Content Include="Content\js\layui\images\face\23.gif" />
+    <Content Include="Content\js\layui\images\face\24.gif" />
+    <Content Include="Content\js\layui\images\face\25.gif" />
+    <Content Include="Content\js\layui\images\face\26.gif" />
+    <Content Include="Content\js\layui\images\face\27.gif" />
+    <Content Include="Content\js\layui\images\face\28.gif" />
+    <Content Include="Content\js\layui\images\face\29.gif" />
+    <Content Include="Content\js\layui\images\face\3.gif" />
+    <Content Include="Content\js\layui\images\face\30.gif" />
+    <Content Include="Content\js\layui\images\face\31.gif" />
+    <Content Include="Content\js\layui\images\face\32.gif" />
+    <Content Include="Content\js\layui\images\face\33.gif" />
+    <Content Include="Content\js\layui\images\face\34.gif" />
+    <Content Include="Content\js\layui\images\face\35.gif" />
+    <Content Include="Content\js\layui\images\face\36.gif" />
+    <Content Include="Content\js\layui\images\face\37.gif" />
+    <Content Include="Content\js\layui\images\face\38.gif" />
+    <Content Include="Content\js\layui\images\face\39.gif" />
+    <Content Include="Content\js\layui\images\face\4.gif" />
+    <Content Include="Content\js\layui\images\face\40.gif" />
+    <Content Include="Content\js\layui\images\face\41.gif" />
+    <Content Include="Content\js\layui\images\face\42.gif" />
+    <Content Include="Content\js\layui\images\face\43.gif" />
+    <Content Include="Content\js\layui\images\face\44.gif" />
+    <Content Include="Content\js\layui\images\face\45.gif" />
+    <Content Include="Content\js\layui\images\face\46.gif" />
+    <Content Include="Content\js\layui\images\face\47.gif" />
+    <Content Include="Content\js\layui\images\face\48.gif" />
+    <Content Include="Content\js\layui\images\face\49.gif" />
+    <Content Include="Content\js\layui\images\face\5.gif" />
+    <Content Include="Content\js\layui\images\face\50.gif" />
+    <Content Include="Content\js\layui\images\face\51.gif" />
+    <Content Include="Content\js\layui\images\face\52.gif" />
+    <Content Include="Content\js\layui\images\face\53.gif" />
+    <Content Include="Content\js\layui\images\face\54.gif" />
+    <Content Include="Content\js\layui\images\face\55.gif" />
+    <Content Include="Content\js\layui\images\face\56.gif" />
+    <Content Include="Content\js\layui\images\face\57.gif" />
+    <Content Include="Content\js\layui\images\face\58.gif" />
+    <Content Include="Content\js\layui\images\face\59.gif" />
+    <Content Include="Content\js\layui\images\face\6.gif" />
+    <Content Include="Content\js\layui\images\face\60.gif" />
+    <Content Include="Content\js\layui\images\face\61.gif" />
+    <Content Include="Content\js\layui\images\face\62.gif" />
+    <Content Include="Content\js\layui\images\face\63.gif" />
+    <Content Include="Content\js\layui\images\face\64.gif" />
+    <Content Include="Content\js\layui\images\face\65.gif" />
+    <Content Include="Content\js\layui\images\face\66.gif" />
+    <Content Include="Content\js\layui\images\face\67.gif" />
+    <Content Include="Content\js\layui\images\face\68.gif" />
+    <Content Include="Content\js\layui\images\face\69.gif" />
+    <Content Include="Content\js\layui\images\face\7.gif" />
+    <Content Include="Content\js\layui\images\face\70.gif" />
+    <Content Include="Content\js\layui\images\face\71.gif" />
+    <Content Include="Content\js\layui\images\face\8.gif" />
+    <Content Include="Content\js\layui\images\face\9.gif" />
+    <Content Include="Content\js\layui\layui.all.js" />
+    <Content Include="Content\js\layui\layui.js" />
+    <Content Include="Content\js\layui\lay\modules\carousel.js" />
+    <Content Include="Content\js\layui\lay\modules\code.js" />
+    <Content Include="Content\js\layui\lay\modules\colorpicker.js" />
+    <Content Include="Content\js\layui\lay\modules\element.js" />
+    <Content Include="Content\js\layui\lay\modules\flow.js" />
+    <Content Include="Content\js\layui\lay\modules\form.js" />
+    <Content Include="Content\js\layui\lay\modules\jquery.js" />
+    <Content Include="Content\js\layui\lay\modules\laydate.js" />
+    <Content Include="Content\js\layui\lay\modules\layedit.js" />
+    <Content Include="Content\js\layui\lay\modules\layer.js" />
+    <Content Include="Content\js\layui\lay\modules\laypage.js" />
+    <Content Include="Content\js\layui\lay\modules\laytpl.js" />
+    <Content Include="Content\js\layui\lay\modules\mobile.js" />
+    <Content Include="Content\js\layui\lay\modules\rate.js" />
+    <Content Include="Content\js\layui\lay\modules\slider.js" />
+    <Content Include="Content\js\layui\lay\modules\table.js" />
+    <Content Include="Content\js\layui\lay\modules\tree.js" />
+    <Content Include="Content\js\layui\lay\modules\upload.js" />
+    <Content Include="Content\js\layui\lay\modules\util.js" />
+    <Content Include="Content\js\loading\pace.min.js" />
+    <Content Include="Content\js\md5\jquery.md5.js" />
+    <Content Include="Content\js\qrcode\jquery.qrcode.js" />
+    <Content Include="Content\js\qrcode\qrcode.js" />
+    <Content Include="Content\js\qrcode\qrcode.min.js" />
+    <Content Include="Content\js\select2\select2.min.css" />
+    <Content Include="Content\js\select2\select2.min.js" />
+    <Content Include="Content\js\simditor\css\simditor.css" />
+    <Content Include="Content\js\simditor\js\hotkeys.js" />
+    <Content Include="Content\js\simditor\js\hotkeys.min.js" />
+    <Content Include="Content\js\simditor\js\module.js" />
+    <Content Include="Content\js\simditor\js\module.min.js" />
+    <Content Include="Content\js\simditor\js\simditor.js" />
+    <Content Include="Content\js\simditor\js\simditor.min.js" />
+    <Content Include="Content\js\simditor\js\uploader.js" />
+    <Content Include="Content\js\simditor\js\uploader.min.js" />
+    <Content Include="Content\js\steps\css\element.min.css" />
+    <Content Include="Content\js\steps\js\element.min.js" />
+    <Content Include="Content\js\steps\js\vue.min.js" />
+    <Content Include="Content\js\steps\steps.css" />
+    <Content Include="Content\js\steps\steps.js" />
+    <Content Include="Content\js\tableExcel\jquery.table2excel.min.js" />
+    <Content Include="Content\js\treeview\images\ajax-loader.gif" />
+    <Content Include="Content\js\treeview\images\file.gif" />
+    <Content Include="Content\js\treeview\images\folder-closed.gif" />
+    <Content Include="Content\js\treeview\images\folder.gif" />
+    <Content Include="Content\js\treeview\images\minus.gif" />
+    <Content Include="Content\js\treeview\images\plus.gif" />
+    <Content Include="Content\js\treeview\images\treeview-black-line.gif" />
+    <Content Include="Content\js\treeview\images\treeview-black.gif" />
+    <Content Include="Content\js\treeview\images\treeview-default-line.gif" />
+    <Content Include="Content\js\treeview\images\treeview-default.gif" />
+    <Content Include="Content\js\treeview\images\treeview-famfamfam-line.gif" />
+    <Content Include="Content\js\treeview\images\treeview-famfamfam.gif" />
+    <Content Include="Content\js\treeview\images\treeview-gray-line.gif" />
+    <Content Include="Content\js\treeview\images\treeview-gray.gif" />
+    <Content Include="Content\js\treeview\images\treeview-red-line.gif" />
+    <Content Include="Content\js\treeview\images\treeview-red.gif" />
+    <Content Include="Content\js\treeview\jquery.treeview.css" />
+    <Content Include="Content\js\treeview\jquery.treeview.js" />
+    <Content Include="Content\js\validate\jquery.validate.min.js" />
+    <Content Include="Content\js\validform\Validform_v5.3.2_min.js" />
+    <Content Include="Content\js\wdtree\images\icons\add.png" />
+    <Content Include="Content\js\wdtree\images\icons\addStep.gif" />
+    <Content Include="Content\js\wdtree\images\icons\addStep_dsbl.gif" />
+    <Content Include="Content\js\wdtree\images\icons\btn-arrow.gif" />
+    <Content Include="Content\js\wdtree\images\icons\Btn.Close.gif" />
+    <Content Include="Content\js\wdtree\images\icons\Btn.Refresh.gif" />
+    <Content Include="Content\js\wdtree\images\icons\cal.gif" />
+    <Content Include="Content\js\wdtree\images\icons\checkbox_0.gif" />
+    <Content Include="Content\js\wdtree\images\icons\checkbox_0.png" />
+    <Content Include="Content\js\wdtree\images\icons\checkbox_1.gif" />
+    <Content Include="Content\js\wdtree\images\icons\checkbox_1.png" />
+    <Content Include="Content\js\wdtree\images\icons\checkbox_2.gif" />
+    <Content Include="Content\js\wdtree\images\icons\checkbox_2.png" />
+    <Content Include="Content\js\wdtree\images\icons\circle_animation.gif" />
+    <Content Include="Content\js\wdtree\images\icons\delete.png" />
+    <Content Include="Content\js\wdtree\images\icons\delItem.gif" />
+    <Content Include="Content\js\wdtree\images\icons\delItem_dsbl.gif" />
+    <Content Include="Content\js\wdtree\images\icons\edit.png" />
+    <Content Include="Content\js\wdtree\images\icons\folder_close.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico1.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico2.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico3.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico4-1-1.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico4-1.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico4-2.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico4-3.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico4-4.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico4.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico5.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico6-1.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico6-2.gif" />
+    <Content Include="Content\js\wdtree\images\icons\ico6.gif" />
+    <Content Include="Content\js\wdtree\images\icons\indicator.gif" />
+    <Content Include="Content\js\wdtree\images\icons\information.png" />
+    <Content Include="Content\js\wdtree\images\icons\Item.Add.gif" />
+    <Content Include="Content\js\wdtree\images\icons\Item.Delete.gif" />
+    <Content Include="Content\js\wdtree\images\icons\Item.Edit.gif" />
+    <Content Include="Content\js\wdtree\images\icons\Item.Input.gif" />
+    <Content Include="Content\js\wdtree\images\icons\Item.Save.gif" />
+    <Content Include="Content\js\wdtree\images\icons\Item.Search.gif" />
+    <Content Include="Content\js\wdtree\images\icons\none.gif" />
+    <Content Include="Content\js\wdtree\images\icons\note.gif" />
+    <Content Include="Content\js\wdtree\images\icons\rowdelete.png" />
+    <Content Include="Content\js\wdtree\images\icons\s.gif" />
+    <Content Include="Content\js\wdtree\images\icons\table_refresh.png" />
+    <Content Include="Content\js\wdtree\images\icons\view.png" />
+    <Content Include="Content\js\wdtree\images\tree\arrows.gif" />
+    <Content Include="Content\js\wdtree\images\tree\cbs.gif" />
+    <Content Include="Content\js\wdtree\images\tree\drop-yes.gif" />
+    <Content Include="Content\js\wdtree\images\tree\elbow-end-minus-nl.gif" />
+    <Content Include="Content\js\wdtree\images\tree\elbow-end-minus.gif" />
+    <Content Include="Content\js\wdtree\images\tree\elbow-end-plus-nl.gif" />
+    <Content Include="Content\js\wdtree\images\tree\elbow-end-plus.gif" />
+    <Content Include="Content\js\wdtree\images\tree\elbow-end.gif" />
+    <Content Include="Content\js\wdtree\images\tree\elbow-line.gif" />
+    <Content Include="Content\js\wdtree\images\tree\elbow-minus-nl.gif" />
+    <Content Include="Content\js\wdtree\images\tree\elbow-minus.gif" />
+    <Content Include="Content\js\wdtree\images\tree\elbow-plus-nl.gif" />
+    <Content Include="Content\js\wdtree\images\tree\elbow-plus.gif" />
+    <Content Include="Content\js\wdtree\images\tree\elbow.gif" />
+    <Content Include="Content\js\wdtree\images\tree\folder-open.gif" />
+    <Content Include="Content\js\wdtree\images\tree\folder.gif" />
+    <Content Include="Content\js\wdtree\images\tree\leaf.gif" />
+    <Content Include="Content\js\wdtree\images\tree\loading.gif" />
+    <Content Include="Content\js\wdtree\tree.css" />
+    <Content Include="Content\js\wdtree\tree.js" />
+    <Content Include="Content\js\wizard\wizard.css" />
+    <Content Include="Content\js\wizard\wizard.js" />
+    <Content Include="Content\js\xdoc\xdoc.js" />
+    <Content Include="Content\js\zsign\jquery.zsign.css" />
+    <Content Include="Content\js\zsign\jquery.zsign.js" />
+    <Content Include="Content\js\zsign\signet.gif" />
+    <Content Include="Content\Site.css" />
+    <Content Include="fonts\glyphicons-halflings-regular.svg" />
+    <Content Include="Global.asax" />
+    <Content Include="ReportViews\MidFinishPrint.aspx" />
+    <Content Include="ReportViews\FinishPrint.aspx" />
+    <Content Include="Scripts\bootstrap.js" />
+    <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="Configs\database.config">
+      <SubType>Designer</SubType>
+    </Content>
+    <Content Include="Configs\log4net.config" />
+    <Content Include="Configs\system.config" />
+    <Content Include="App_Data\DataSet1.xsc">
+      <DependentUpon>DataSet1.xsd</DependentUpon>
+    </Content>
+    <None Include="App_Data\DataSet1.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSet11.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <Content Include="App_Data\DataSet1.xss">
+      <DependentUpon>DataSet1.xsd</DependentUpon>
+    </Content>
+    <Content Include="Content\fonts\fontawesome-webfont.eot" />
+    <Content Include="Content\fonts\fontawesome-webfont.ttf" />
+    <Content Include="Content\fonts\fontawesome-webfont.woff" />
+    <Content Include="Content\fonts\fontawesome-webfont.woff2" />
+    <Content Include="Content\fonts\FontAwesome.otf" />
+    <Content Include="Content\fonts\glyphicons-halflings-regular.eot" />
+    <Content Include="Content\fonts\glyphicons-halflings-regular.ttf" />
+    <Content Include="Content\fonts\glyphicons-halflings-regular.woff" />
+    <Content Include="Content\fonts\glyphicons-halflings-regular.woff2" />
+    <Content Include="Content\fonts\glyphicons-halflings-regulard41d.eot" />
+    <Content Include="Content\fonts\weathericons-regular-webfont.eot" />
+    <Content Include="Content\fonts\weathericons-regular-webfont.ttf" />
+    <Content Include="Content\fonts\weathericons-regular-webfont.woff" />
+    <Content Include="Content\fonts\weathericons-regular-webfontd41d.eot" />
+    <Content Include="Content\js\datepicker\jedatefont.ttf" />
+    <Content Include="Content\js\datepicker\jedatefont.woff" />
+    <Content Include="Content\js\datepicker\skin\jedatefont.eot" />
+    <Content Include="Content\js\datepicker\skin\jedatefont.ttf" />
+    <Content Include="Content\js\datepicker\skin\jedatefont.woff" />
+    <Content Include="Content\js\laydate\theme\default\font\iconfont.eot" />
+    <Content Include="Content\js\laydate\theme\default\font\iconfont.ttf" />
+    <Content Include="Content\js\laydate\theme\default\font\iconfont.woff" />
+    <Content Include="Content\js\layui\font\iconfont.eot" />
+    <Content Include="Content\js\layui\font\iconfont.ttf" />
+    <Content Include="Content\js\layui\font\iconfont.woff" />
+    <Content Include="Content\js\simditor\css\editor.scss" />
+    <Content Include="Content\js\simditor\css\fonticon.scss" />
+    <Content Include="Content\js\simditor\css\simditor.scss" />
+    <Content Include="Content\js\steps\css\fonts\element-icons.ttf" />
+    <Content Include="Content\js\steps\css\fonts\element-icons.woff" />
+    <Content Include="Areas\ComWorkerOrderManage\Views\Order\AddReturnGoodsApplyForm.cshtml" />
+    <Content Include="Areas\ComWorkerOrderManage\Views\Order\BillPrintIndex.cshtml" />
+    <Content Include="Areas\ComWorkerOrderManage\Views\Order\GoodsReceiptIndex.cshtml" />
+    <Content Include="Areas\ComWorkerOrderManage\Views\Order\OrderIndex.cshtml" />
+    <Content Include="Areas\ComWorkerOrderManage\Views\Order\Print.cshtml" />
+    <Content Include="Areas\ComWorkerOrderManage\Views\Order\ReturnGoodsApplyIndex.cshtml" />
+    <Content Include="Areas\ComWorkerOrderManage\Views\Web.config" />
+    <Content Include="Areas\DeliveryManage\Views\Delivery\DeliveryApplyIndex.cshtml" />
+    <Content Include="Areas\DeliveryManage\Views\Delivery\DeliveryPrintIndex.cshtml" />
+    <Content Include="Areas\DeliveryManage\Views\Delivery\EditForm.cshtml" />
+    <Content Include="Areas\DeliveryManage\Views\Delivery\EditOrderForm.cshtml" />
+    <Content Include="Areas\DeliveryManage\Views\Delivery\Form.cshtml" />
+    <Content Include="Areas\DeliveryManage\Views\Delivery\Index.cshtml" />
+    <Content Include="Areas\DeliveryManage\Views\Delivery\Print.cshtml" />
+    <Content Include="Areas\DeliveryManage\Views\Delivery\SendDetailExportIndex.cshtml" />
+    <Content Include="Areas\DeliveryManage\Views\Delivery\SupplierEditForm.cshtml" />
+    <Content Include="Areas\DeliveryManage\Views\Web.config" />
+    <Content Include="Areas\DispatchManage\Views\Dispath\Print.cshtml" />
+    <Content Include="Areas\DispatchManage\Views\Dispath\PrintBill.cshtml" />
+    <Content Include="Areas\DispatchManage\Views\Dispath\PrintIndex.cshtml" />
+    <Content Include="Areas\DispatchManage\Views\Dispath\WarehouseQueryIndex.cshtml" />
+    <Content Include="Areas\DispatchManage\Views\Dispath\WarehouseUpdateIndex.cshtml" />
+    <Content Include="Areas\DispatchManage\Views\Web.config" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\AccessoryTypeForm.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\AccessoryTypePrint.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\ELeEquTypeForm.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\ELeEquTypePrint.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\ExammineCheckIndex.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\ExammineForm.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\ExammineIndex.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\ExammineStandardIndex.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\Index.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\InStoragePrint.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\LabelPrint.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\PartForm.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\PartPrint.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\ReturnGoodsReportIndex.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\SizeStandardForm.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\StoragePrinting.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\SurfaceTreatmentForm.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Exammine\SurfaceTreatmentPrint.cshtml" />
+    <Content Include="Areas\ExammineManage\Views\Web.config" />
+    <Content Include="Areas\ExampleManage\Views\BarCode\Index.cshtml" />
+    <Content Include="Areas\ExampleManage\Views\Print\Index.cshtml" />
+    <Content Include="Areas\ExampleManage\Views\SendMail\Index.cshtml" />
+    <Content Include="Areas\ExampleManage\Views\SendMessages\Index.cshtml" />
+    <Content Include="Areas\ExampleManage\Views\Signet\Index.cshtml" />
+    <Content Include="Areas\ExampleManage\Views\Web.config" />
+    <Content Include="Areas\MouldManage\Views\Mould\ContractForm.cshtml" />
+    <Content Include="Areas\MouldManage\Views\Mould\MouldAccountForm.cshtml" />
+    <Content Include="Areas\MouldManage\Views\Mould\MouldAccountsIndex.cshtml" />
+    <Content Include="Areas\MouldManage\Views\Mould\MouldDataIndex.cshtml" />
+    <Content Include="Areas\MouldManage\Views\Mould\MouldDetailIndex.cshtml" />
+    <Content Include="Areas\MouldManage\Views\Mould\MouldQueryIndex.cshtml" />
+    <Content Include="Areas\MouldManage\Views\Mould\OpenMouldQueryIndex.cshtml" />
+    <Content Include="Areas\MouldManage\Views\Mould\UpdateMouldForm.cshtml" />
+    <Content Include="Areas\MouldManage\Views\Web.config" />
+    <Content Include="Areas\PriceAdjustManage\Views\Price\CheckPriceIndex.cshtml" />
+    <Content Include="Areas\PriceAdjustManage\Views\Price\CutPriceStatisticsIndex.cshtml" />
+    <Content Include="Areas\PriceAdjustManage\Views\Price\ExaminePriceIndex.cshtml" />
+    <Content Include="Areas\PriceAdjustManage\Views\Price\ExammineQueryIndex.cshtml" />
+    <Content Include="Areas\PriceAdjustManage\Views\Price\ExchangeRateForm.cshtml" />
+    <Content Include="Areas\PriceAdjustManage\Views\Price\ImportPriceIndex.cshtml" />
+    <Content Include="Areas\PriceAdjustManage\Views\Price\PriceIndex.cshtml" />
+    <Content Include="Areas\PriceAdjustManage\Views\Price\ReplaceIndex.cshtml" />
+    <Content Include="Areas\PriceAdjustManage\Views\Price\StatisticsIndex.cshtml" />
+    <Content Include="Areas\PriceAdjustManage\Views\Web.config" />
+    <Content Include="Areas\ProductionPlanManage\Views\ProductionPlan\CommissionWorkIndex.cshtml" />
+    <Content Include="Areas\ProductionPlanManage\Views\ProductionPlan\CommissionWorkPlanIndex.cshtml" />
+    <Content Include="Areas\ProductionPlanManage\Views\ProductionPlan\DataStatisticIndex.cshtml" />
+    <Content Include="Areas\ProductionPlanManage\Views\ProductionPlan\PlanningConfigIndex.cshtml" />
+    <Content Include="Areas\ProductionPlanManage\Views\ProductionPlan\PlanningQueryIndex.cshtml" />
+    <Content Include="Areas\ProductionPlanManage\Views\ProductionPlan\ProPlanConfForm.cshtml" />
+    <Content Include="Areas\ProductionPlanManage\Views\ProductionPlan\PurchaseReturnGoodsIndex.cshtml" />
+    <Content Include="Areas\ProductionPlanManage\Views\ProductionPlan\PurchaseShortageIndex.cshtml" />
+    <Content Include="Areas\ProductionPlanManage\Views\ProductionPlan\WorkshopTaskIndex.cshtml" />
+    <Content Include="Areas\ProductionPlanManage\Views\Web.config" />
+    <Content Include="Areas\PurchaseManage\Views\Order\BuyInfoChangeIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Order\GoodsInfoCountIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Order\HopeDateIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Order\NextFiveDaysIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Order\NotAffirmIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Order\NowPriceDetailsIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Order\OrderConfirmIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Order\Pass48HoursIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Order\Pass95NotCaseIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Order\RegretConfirmIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Order\ReturnGoodsIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Purchase\CheckPurchaseForm.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Purchase\CheckPurchaseIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Purchase\ConfirmIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Purchase\Form.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Purchase\Index.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Purchase\SettingSupplierIndex.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Purchase\UpdateSuplier.cshtml" />
+    <Content Include="Areas\PurchaseManage\Views\Web.config" />
+    <Content Include="Areas\ReconciliationManage\Views\Finance\AddSendGoodsForm.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Finance\CashDiffrentIndex.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Finance\EditReconciForm.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Finance\FinanceQueryDetailIndex.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Finance\FinanceQueryIndex.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Finance\FinanceReconcIndex.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Finance\InvoiceForm.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Finance\InvoiceIndex.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Finance\PrdNoForm.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Finance\ReconciDetailIndex.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Finance\ReconciHanleIndex.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Supplier\DefaultIndex.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Supplier\ReconciConfirmIndex.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Supplier\ReconciliationApplyIndex.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Supplier\ReconcQueryDetailIndex.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Supplier\ReconcQueryIndex.cshtml" />
+    <Content Include="Areas\ReconciliationManage\Views\Web.config" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample1.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample10.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample11.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample12.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample13.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample14.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample15.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample16.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample2.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample3.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample4.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample5.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample6.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample7.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample8.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Highcharts\Sample9.cshtml" />
+    <Content Include="Areas\ReportManage\Views\Web.config" />
+    <Content Include="Areas\SystemManage\Views\Area\Form.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Area\Index.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Duty\Details.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Duty\Form.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Duty\Index.cshtml" />
+    <Content Include="Areas\SystemManage\Views\ItemsData\Details.cshtml" />
+    <Content Include="Areas\SystemManage\Views\ItemsData\Form.cshtml" />
+    <Content Include="Areas\SystemManage\Views\ItemsData\Index.cshtml" />
+    <Content Include="Areas\SystemManage\Views\ItemsType\Details.cshtml" />
+    <Content Include="Areas\SystemManage\Views\ItemsType\Form.cshtml" />
+    <Content Include="Areas\SystemManage\Views\ItemsType\Index.cshtml" />
+    <Content Include="Areas\SystemManage\Views\ModuleButton\CloneButton.cshtml" />
+    <Content Include="Areas\SystemManage\Views\ModuleButton\Details.cshtml" />
+    <Content Include="Areas\SystemManage\Views\ModuleButton\Form.cshtml" />
+    <Content Include="Areas\SystemManage\Views\ModuleButton\Index.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Module\Details.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Module\Form.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Module\Index.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Organize\Details.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Organize\Form.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Organize\Index.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Role\Details.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Role\Form.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Role\Index.cshtml" />
+    <Content Include="Areas\SystemManage\Views\User\ChangePwd.cshtml" />
+    <Content Include="Areas\SystemManage\Views\User\Details.cshtml" />
+    <Content Include="Areas\SystemManage\Views\User\Form.cshtml" />
+    <Content Include="Areas\SystemManage\Views\User\Index.cshtml" />
+    <Content Include="Areas\SystemManage\Views\User\Info.cshtml" />
+    <Content Include="Areas\SystemManage\Views\User\RevisePassword.cshtml" />
+    <Content Include="Areas\SystemManage\Views\Web.config" />
+    <Content Include="Areas\WorkshopPlanManage\Views\Product\EditWorkPlanForm.cshtml" />
+    <Content Include="Areas\WorkshopPlanManage\Views\Product\FinishedProductPrint.cshtml" />
+    <Content Include="Areas\WorkshopPlanManage\Views\Product\PartiallyPreparedProductPrint.cshtml" />
+    <Content Include="Areas\WorkshopPlanManage\Views\Product\ProductConfigIndex.cshtml" />
+    <Content Include="Areas\WorkshopPlanManage\Views\Product\ProductionDayReportIndex.cshtml" />
+    <Content Include="Areas\WorkshopPlanManage\Views\Product\ProductPrintIndex.cshtml" />
+    <Content Include="Areas\WorkshopPlanManage\Views\Product\WorkshopPlanConfigIndex.cshtml" />
+    <Content Include="Areas\WorkshopPlanManage\Views\Web.config" />
+    <Content Include="libman.json" />
+    <Content Include="App_Data\DataSet2.xsc">
+      <DependentUpon>DataSet2.xsd</DependentUpon>
+    </Content>
+    <None Include="App_Data\DataSet2.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSet22.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <Content Include="App_Data\DataSet2.xss">
+      <DependentUpon>DataSet2.xsd</DependentUpon>
+    </Content>
+    <Content Include="Areas\BOMManage\Views\BOMManage\Index.cshtml" />
+    <Content Include="Areas\BOMManage\Views\web.config" />
+    <Content Include="Areas\BOMManage\Views\BOMManage\OrderIndex.cshtml" />
+    <Content Include="File\Temp\WorkTime.xls" />
+    <Content Include="File\Temp\主供应商设置模板.xls" />
+    <Content Include="File\Temp\价格调整模板.xls" />
+    <Content Include="File\Temp\模板.xls" />
+    <Content Include="Areas\ReconciliationManage\Views\Supplier\UploadInvoiceForm.cshtml" />
+    <Content Include="Areas\BOMManage\Views\BOMManage\PackingMaterialQueryIndex.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\web.config" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\Index.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\BaseIndex.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\BaseProductForm.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\ExammineProductForm.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\SaveAsBaseProductForm.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\ExammineProductIndex.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\ExammineProductQueryIndex.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\ExammineProductDetail.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\SaveExmineProductForm.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\BaseProductDetail.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\ExmineProductReportIndex.cshtml" />
+    <Content Include="Areas\DispatchManage\Views\Dispath\PrintQueryIndex.cshtml" />
+    <Content Include="Areas\DispatchManage\Views\Dispath\PrintQuery.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\UploadForm.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\DocViewForm.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\MaterialFileIndex.cshtml" />
+    <Content Include="Areas\ProductTrackManage\Views\Product\MaterialFileForm.cshtml" />
+    <Content Include="Areas\DispatchManage\Views\Dispath\BatchDistributionIndex.cshtml" />
+    <Content Include="Areas\WorkshopPlanManage\Views\Product\TLPProductPrintIndex.cshtml" />
+    <Content Include="Areas\WorkshopPlanManage\Views\Product\TLPProductPrint.cshtml" />
+    <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
+    <Content Include="App_Data\DataSet3.xsc">
+      <DependentUpon>DataSet3.xsd</DependentUpon>
+    </Content>
+    <None Include="App_Data\DataSet3.xsd">
+      <SubType>Designer</SubType>
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSet3.Designer.cs</LastGenOutput>
+    </None>
+    <Content Include="App_Data\DataSet3.xss">
+      <DependentUpon>DataSet3.xsd</DependentUpon>
+    </Content>
+    <Content Include="App_Data\DataSet4.xsc">
+      <DependentUpon>DataSet4.xsd</DependentUpon>
+    </Content>
+    <None Include="App_Data\DataSet4.xsd">
+      <SubType>Designer</SubType>
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSet4.Designer.cs</LastGenOutput>
+    </None>
+    <Content Include="App_Data\DataSet4.xss">
+      <DependentUpon>DataSet4.xsd</DependentUpon>
+    </Content>
+    <Content Include="App_Data\DataSet5.xsc">
+      <DependentUpon>DataSet5.xsd</DependentUpon>
+    </Content>
+    <None Include="App_Data\DataSet5.xsd">
+      <SubType>Designer</SubType>
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSet5.Designer.cs</LastGenOutput>
+    </None>
+    <Content Include="App_Data\DataSet5.xss">
+      <DependentUpon>DataSet5.xsd</DependentUpon>
+    </Content>
+    <None Include="Properties\PublishProfiles\FolderProfile1.pubxml" />
+    <None Include="Scripts\jquery-1.10.2.intellisense.js" />
+    <Content Include="Scripts\jquery-1.10.2.js" />
+    <Content Include="Scripts\jquery-1.10.2.min.js" />
+    <Content Include="Scripts\jquery.signalR-2.4.3.js" />
+    <Content Include="Scripts\jquery.signalR-2.4.3.min.js" />
+    <Content Include="Scripts\modernizr-2.6.2.js" />
+    <Content Include="SqlServerTypes\readme.htm" />
+    <Content Include="SqlServerTypes\x64\msvcr120.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="SqlServerTypes\x64\SqlServerSpatial140.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="SqlServerTypes\x86\msvcr120.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="SqlServerTypes\x86\SqlServerSpatial140.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ReportViews\WebForm1.aspx" />
+    <Content Include="Web.config">
+      <SubType>Designer</SubType>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App_Data\DataSet1.Designer.cs" />
+    <Compile Include="App_Data\DataSet11.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>DataSet1.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="App_Data\DataSet2.Designer.cs" />
+    <Compile Include="App_Data\DataSet22.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>DataSet2.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\Handler\ControllerBase.cs" />
+    <Compile Include="App_Start\Handler\HandlerAjaxOnlyAttribute.cs" />
+    <Compile Include="App_Start\Handler\HandlerAuthorizeAttribute.cs" />
+    <Compile Include="App_Start\Handler\HandlerErrorAttribute.cs" />
+    <Compile Include="App_Start\Handler\HandlerLoginAttribute.cs" />
+    <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Areas\BOMManage\BOMManageAreaRegistration.cs" />
+    <Compile Include="Areas\BOMManage\Controllers\BOMManageController.cs" />
+    <Compile Include="Areas\ComWorkerOrderManage\ComWorkerOrderManageAreaRegistration.cs" />
+    <Compile Include="Areas\ComWorkerOrderManage\Controllers\OrderController.cs" />
+    <Compile Include="Areas\DeliveryManage\Controllers\DeliveryController.cs" />
+    <Compile Include="Areas\DeliveryManage\DeliveryManageAreaRegistration.cs" />
+    <Compile Include="Areas\DispatchManage\Controllers\DispathController.cs" />
+    <Compile Include="Areas\DispatchManage\Controllers\MOMLController.cs" />
+    <Compile Include="Areas\DispatchManage\DispatchManageAreaRegistration.cs" />
+    <Compile Include="Areas\DispatchManage\Entitys\ApiResult.cs" />
+    <Compile Include="Areas\DispatchManage\Entitys\AuthData.cs" />
+    <Compile Include="Areas\DispatchManage\Entitys\GenMLData.cs" />
+    <Compile Include="Areas\DispatchManage\Entitys\MF_ML.cs" />
+    <Compile Include="Areas\DispatchManage\Entitys\MF_TW.cs" />
+    <Compile Include="Areas\DispatchManage\Entitys\TF_ML.cs" />
+    <Compile Include="Areas\DispatchManage\Entitys\TF_TW.cs" />
+    <Compile Include="Areas\ExammineManage\Controllers\ExammineController.cs" />
+    <Compile Include="Areas\ExammineManage\ExammnieManageAreaRegistration.cs" />
+    <Compile Include="Areas\ExampleManage\Controllers\BarCodeController.cs" />
+    <Compile Include="Areas\ExampleManage\Controllers\PrintController.cs" />
+    <Compile Include="Areas\ExampleManage\Controllers\SendMailController.cs" />
+    <Compile Include="Areas\ExampleManage\Controllers\SendMessagesController.cs" />
+    <Compile Include="Areas\ExampleManage\Controllers\SignetController.cs" />
+    <Compile Include="Areas\ExampleManage\ExampleManageAreaRegistration.cs" />
+    <Compile Include="Areas\MouldManage\Controllers\MouldController.cs" />
+    <Compile Include="Areas\MouldManage\MouldManageAreaRegistration.cs" />
+    <Compile Include="Areas\PriceAdjustManage\Controllers\PriceController.cs" />
+    <Compile Include="Areas\PriceAdjustManage\PriceAdjustManageAreaRegistration.cs" />
+    <Compile Include="Areas\ProductionPlanManage\Controllers\ProductionPlanController.cs" />
+    <Compile Include="Areas\ProductionPlanManage\ProductionPlanManageAreaRegistration.cs" />
+    <Compile Include="Areas\ProductTrackManage\Controllers\ProductController.cs" />
+    <Compile Include="Areas\ProductTrackManage\Models\BASEPRODUCTIEM.cs" />
+    <Compile Include="Areas\ProductTrackManage\Models\BASEPRODUCT.cs" />
+    <Compile Include="Areas\ProductTrackManage\ProductTrackManageAreaRegistration.cs" />
+    <Compile Include="Areas\PurchaseManage\Controllers\OrderController.cs" />
+    <Compile Include="Areas\PurchaseManage\Controllers\PurchaseController.cs" />
+    <Compile Include="Areas\PurchaseManage\PurchaseManageAreaRegistration.cs" />
+    <Compile Include="Areas\ReconciliationManage\Controllers\FinanceController.cs" />
+    <Compile Include="Areas\ReconciliationManage\Controllers\SupplierController.cs" />
+    <Compile Include="Areas\ReconciliationManage\ReconciliationManageAreaRegistration.cs" />
+    <Compile Include="Areas\ReportManage\Controllers\EchartsController.cs" />
+    <Compile Include="Areas\ReportManage\Controllers\HighchartsController.cs" />
+    <Compile Include="Areas\ReportManage\ReportManageAreaRegistration.cs" />
+    <Compile Include="Areas\SystemManage\Controllers\AreaController.cs" />
+    <Compile Include="Areas\SystemManage\Controllers\DutyController.cs" />
+    <Compile Include="Areas\SystemManage\Controllers\ItemsDataController.cs" />
+    <Compile Include="Areas\SystemManage\Controllers\ItemsTypeController.cs" />
+    <Compile Include="Areas\SystemManage\Controllers\ModuleButtonController.cs" />
+    <Compile Include="Areas\SystemManage\Controllers\ModuleController.cs" />
+    <Compile Include="Areas\SystemManage\Controllers\OrganizeController.cs" />
+    <Compile Include="Areas\SystemManage\Controllers\RoleAuthorizeController.cs" />
+    <Compile Include="Areas\SystemManage\Controllers\RoleController.cs" />
+    <Compile Include="Areas\SystemManage\Controllers\UserController.cs" />
+    <Compile Include="Areas\SystemManage\SystemManageAreaRegistration.cs" />
+    <Compile Include="Areas\WorkshopPlanManage\Controllers\ProductController.cs" />
+    <Compile Include="Areas\WorkshopPlanManage\WorkshopPlanManageAreaRegistration.cs" />
+    <Compile Include="Controllers\ClientsDataController.cs" />
+    <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\LoginController.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="App_Data\DataSet3.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>DataSet3.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="App_Data\DataSet4.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>DataSet4.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="App_Data\DataSet5.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>DataSet5.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="ReportViews\MidFinishPrint.aspx.cs">
+      <DependentUpon>MidFinishPrint.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ReportViews\MidFinishPrint.aspx.designer.cs">
+      <DependentUpon>MidFinishPrint.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="ReportViews\FinishPrint.aspx.cs">
+      <DependentUpon>FinishPrint.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ReportViews\FinishPrint.aspx.designer.cs">
+      <DependentUpon>FinishPrint.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="SqlServerTypes\Loader.cs" />
+    <Compile Include="ReportViews\WebForm1.aspx.cs">
+      <DependentUpon>WebForm1.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ReportViews\WebForm1.aspx.designer.cs">
+      <DependentUpon>WebForm1.aspx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Views\web.config">
+      <SubType>Designer</SubType>
+    </Content>
+    <Content Include="fonts\glyphicons-halflings-regular.woff" />
+    <Content Include="fonts\glyphicons-halflings-regular.ttf" />
+    <Content Include="fonts\glyphicons-halflings-regular.eot" />
+    <None Include="packages.config">
+      <SubType>Designer</SubType>
+    </None>
+    <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Home\Index.cshtml" />
+    <Content Include="Scripts\jquery-1.10.2.min.map" />
+    <Content Include="Views\Home\Default.cshtml" />
+    <Content Include="Views\Shared\Web.config" />
+    <Content Include="Views\Shared\_Form.cshtml" />
+    <Content Include="Views\Shared\_Index.cshtml" />
+    <Content Include="Views\Shared\_LayoutIndex.cshtml" />
+    <Content Include="Views\Login\Index.cshtml" />
+    <None Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+    <None Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Supplier.Application\Supplier.Application.csproj">
+      <Project>{f2035ee2-b73d-4fb8-a433-cab465de6a2a}</Project>
+      <Name>Supplier.Application</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Supplier.Code\Supplier.Code.csproj">
+      <Project>{db19ce03-c307-43fe-a209-08aa4ae10e21}</Project>
+      <Name>Supplier.Code</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Supplier.Domain\Supplier.Domain.csproj">
+      <Project>{7dc886cd-b8a0-44e8-aadd-57fcb0cfecb8}</Project>
+      <Name>Supplier.Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Supplier.Mapping\Supplier.Mapping.csproj">
+      <Project>{4e642cbe-f6c5-4cb9-9474-6b349652fe77}</Project>
+      <Name>Supplier.Mapping</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Rdlc\MidFinshReport.rdlc" />
+    <EmbeddedResource Include="Rdlc\FinshReport.rdlc" />
+    <EmbeddedResource Include="Rdlc\Report.rdlc" />
+    <EmbeddedResource Include="Rdlc\Report1.rdlc">
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Rdlc\SubDisPath.rdlc" />
+    <EmbeddedResource Include="Rdlc\SubFinish.rdlc" />
+    <EmbeddedResource Include="Rdlc\SubMidFinish.rdlc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Areas\ProductTrackManage\Views\Shared\" />
+    <Folder Include="Areas\ReportManage\Views\Echarts\" />
+    <Folder Include="Excel\" />
+    <Folder Include="File\MouldAnnex\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{4A0DDDB5-7A95-4FBF-97CC-616D07737A77}" />
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+  <PropertyGroup>
+    <SignAssembly>true</SignAssembly>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x86</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.targets" Condition="Exists('$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.targets')" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>30691</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>http://localhost:30691/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>这台计算机上缺少此项目引用的 NuGet 程序包。使用“NuGet 程序包还原”可下载这些程序包。有关更多信息，请参见 http://go.microsoft.com/fwlink/?LinkID=322105。缺少的文件是 {0}。</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.0\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.0\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.3.0\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.3.0\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.3.0\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.3.0\build\EntityFramework.targets'))" />
+  </Target>
+  <Import Project="..\packages\EntityFramework.6.3.0\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.3.0\build\EntityFramework.targets')" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

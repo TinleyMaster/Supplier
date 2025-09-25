@@ -1,0 +1,318 @@
+﻿@{
+    ViewBag.Title = "EditWorkPlanForm";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script>
+    var roleFlag = false;
+    var data;
+    $(function () {
+        data = getPara(); 
+        $("#form1").formSerialize(data);
+        initParam();
+        CheackEditRole();
+    });
+    function initParam() {
+        $("#LONG").val(parseFloat(data.LONG));
+        $("#HIGH").val(parseFloat(data.HIGH));
+        $("#WIDTH").val(parseFloat(data.WIDTH));
+        $("#COUNT1").val(parseFloat(data.COUNT1));
+        $("#txtSC").val(data.MRP_NO.substr(0, 2));
+        $("#PLANQTY").val(parseInt(data.PLANQTY));
+        $("#COUNT1").val(parseInt(data.COUNT1));
+        if ($("#COUNT1").val() != "0") {
+            $("#BOXES").val(parseInt(parseInt($("#FINISHNUM").val()) / parseInt($("#COUNT1").val())));
+        }
+        if (data.ACTUALLYMan == 0)
+            $("#ACTUALLYMAN").val(data.HUMAN);
+        else
+            $("#ACTUALLYMAN").val(data.ACTUALLYMan);
+
+        $("#unusualStopTime").val("0.0");
+    }
+    function countBox() {
+        var finishNum = $("#FINISHNUM").val();
+        var perBoxNum = $("#COUNT1").val();
+        if (finishNum!=""&&perBoxNum!="") {
+            var box = parseInt(finishNum) / parseInt(perBoxNum);
+            $("#BOXES").val(box);
+        }
+    }
+    function countFinishNum() {
+        var perBoxNum = $("#COUNT1").val();
+        var boxes = $("#BOXES").val();
+        if (boxes != "" && perBoxNum != "") {
+            var finishNum = parseInt(perBoxNum) * parseInt(boxes);
+            $("#FINISHNUM").val(finishNum);
+        }
+    }
+    function getPara() {
+        var query = decodeURIComponent(location.search);
+        var box = query.length > 0 ? query.slice(1) : '';
+        var box2 = box.split('&');
+        var box3 = null, box4 = [], name = null, value = null;
+        for (var i = 0; i < box2.length; i++) {
+            box3 = box2[i].split('=');
+            name = box3[0];
+            value = decodeURI(box3[1]);
+            box4[name] = value;
+        };
+        return box4;
+    };
+    function CheackEditRole() {
+        $.ajax({
+            url: '/WorkshopPlanManage/Product/CheackEditRole',
+            type: 'GET',
+            dataType:'json',
+            success: function (resp) {
+                roleFlag = resp; 
+                if (roleFlag) {
+                    $("#trMan").show();
+                    $("#trRea").show();
+                    $("#trOr").hide();
+                    $("#trOri").hide();
+                    var realFinNum = parseInt(data.PLANQTY) - parseInt(data.FINISHNUM);
+                    $("#FINISHNUM").val(realFinNum);
+                    $("#txtOriFinNum").val(data.FINISHNUM);
+                    $("#PLANQTY").attr("readonly", "readonly");
+                } else {
+                    $("#trMan").hide();
+                    $("#trRea").hide();
+                    $("#trOr").show();
+                    $("#trOri").show();
+                    $("#PERBOXNUM").val($("#PLANQTY").val());
+                }
+                if (data.COUNT1 == 0) {
+                    $("#COUNT1").val(1);
+                } else {
+                    $("#COUNT1").val(parseFloat(data.COUNT1));
+                }
+                $("#BOXES").val(parseInt($("#FINISHNUM").val()) / parseInt($("#COUNT1").val()));
+            },
+            error: function () {
+
+            }
+        });
+    }
+    function submitForm() {
+        var patrn1 = /^[1-9]\d*$/; 
+        if (roleFlag) {
+            var patrn2 = /^\d+$/;
+            var patrn3 = /^\d+(\.\d+)?$/;
+            var patrn4 = /^[a-zA-Z]{2}$/;
+
+            var finishNum = $("#FINISHNUM").val();
+            var actuallyMan = $("#ACTUALLYMAN").val();
+            var unusualTime = $("#unusualStopTime").val();
+            var planNum = $("#PLANQTY").val();
+            var oriFinishNum = $("#txtOriFinNum").val();
+
+            if (!patrn1.test(finishNum)) {
+                $("#FINISHNUM").focus();
+                alert("已完工量只能为正整数");
+                return false;
+            } else if (!patrn2.test(actuallyMan)) {
+                $("#ACTUALLYMAN").focus();
+                alert("实际出勤人数只能为非负整数");
+                return false;
+            } else if (!patrn3.test(unusualTime)) {
+                $("#unusualStopTime").focus();
+                alert("异常停线时间只能是非负数");
+                return false;
+            } else if (parseInt(finishNum) > (parseInt(planNum) - parseInt(oriFinishNum))) {
+                $("#FINISHNUM").focus();
+                var realVal = parseInt(planNum) - parseInt(oriFinishNum);
+                alert("已完工量必须小于等于" + realVal);
+                return false;
+            } else if (!patrn1.test($("#COUNT1").val())) {
+                $("#COUNT1").focus();
+                alert("每箱数量只能为正整数");
+                return false;
+            } else if (!patrn1.test($("#BOXES").val())) {
+                $("#BOXES").focus();
+                alert("箱数只能为正整数");
+                return false;
+            } else if (!patrn3.test($("#LONG").val())) {
+                $("#LONG").focus();
+                alert("外箱长度只能为正数");
+                return false;
+            } else if (!patrn3.test($("#WIDTH").val())) {
+                $("#WIDTH").focus();
+                alert("外箱宽度只能为正数");
+                return false;
+            } else if (!patrn3.test($("#HIGH").val())) {
+                $("#HIGH").focus();
+                alert("外箱高度只能为正数");
+                return false;
+            } else if (!patrn3.test($("#GROSSWEIGHT").val())) {
+                $("#GROSSWEIGHT").focus();
+                alert("毛重只能为正数");
+                return false;
+            } else if (!patrn3.test($("#NETWEIGHT").val())) {
+                $("#NETWEIGHT").focus();
+                alert("净重只能为正数");
+                return false;
+            } else if (parseFloat($("#GROSSWEIGHT").val()) < parseFloat($("#NETWEIGHT").val())) {
+                alert("毛重不能小于净重");
+                return false;
+            } else if (!patrn4.test($("#txtSC").val())) {
+                alert("客户只能输入两个字母");
+                return false;
+            }
+        } else {
+            var planNum = $("#PLANQTY").val();
+            if (!patrn1.test(planNum)) {
+                $("#PLANQTY").focus();
+                alert("计划数量只能为正整数");
+                return false;
+            }
+        }
+        $.submitForm({
+            url: "/WorkshopPlanManage/Product/SubmitNumRemark",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").resetSelection();
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+</script>
+<form name="myForm" id="form1">
+    <div style="padding-top: 10px; margin-right: 10px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">组别</th>
+                <td class="formValue">
+                    <input type="hidden" id="ID" name="ID" />
+                    <label id="DEP" name="DEP"></label>
+                </td>
+                <th class="formTitle">制令单号</th>
+                <td class="formValue">
+                    <label id="MO_NO" name="MO_NO"></label>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">成品编码</th>
+                <td class="formValue">
+                    <label id="MRP_NO" name="MRP_NO"></label>
+                </td>
+                <th class="formTitle">产品型号</th>
+                <td class="formValue">
+                    <label id="NAME_ENG" name="NAME_ENG"></label>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">中文名称</th>
+                <td class="formValue" colspan="3">
+                    <label id="NAME" name="NAME"></label>
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">已完工量</th>
+                <td class="formValue">
+                    <input type="text" id="FINISHNUM" name="FINISHNUM" class="form-control required" onblur="countBox()"/>
+                </td>
+                <th class="formTitle">计划数量</th>
+                <td class="formValue">
+                    <input type="text" id="PLANQTY" name="PLANQTY" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">每箱数量</th>
+                <td class="formValue">
+                    <input type="text" id="COUNT1" name="COUNT1" class="form-control required" />
+                </td>
+                <th class="formTitle">外箱长度</th>
+                <td class="formValue">
+                    <input type="text" id="LONG" name="LONG" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">箱数</th>
+                <td class="formValue">
+                    <input type="text" id="BOXES" name="BOXES" class="form-control required" onblur="countFinishNum()" />
+                </td>
+                <th class="formTitle">外箱宽度</th>
+                <td class="formValue">
+                    <input type="text" id="WIDTH" name="WIDTH" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">毛重（KG）</th>
+                <td class="formValue">
+                    <input type="text" id="GROSSWEIGHT" name="GROSSWEIGHT" class="form-control required" />
+                </td>
+                <th class="formTitle">外箱高度</th>
+                <td class="formValue">
+                    <input type="text" id="HIGH" name="HIGH" class="form-control" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">净重（KG）</th>
+                <td class="formValue">
+                    <input type="text" id="NETWEIGHT" name="NETWEIGHT" class="form-control required" />
+                </td>
+                <th class="formTitle">客户订单</th>
+                <td class="formValue">
+                    <input type="text" id="CUS_OS_NO" name="CUS_OS_NO" class="form-control required" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">客户</th>
+                <td class="formValue" colspan="3">
+                    <input type="text" id="txtSC" name="txtSC" class="form-control" />
+                </td>
+            </tr>
+            <tr id="trOr">
+                <th class="formTitle">订单数</th>
+                <td class="formValue">
+                    <input type="text" id="QTY" name="QTY" class="form-control" readonly="readonly" />
+                </td>
+                <th class="formTitle">已缴库量</th>
+                <td class="formValue">
+                    <input type="text" id="QTY_FIN" name="QTY_FIN" class="form-control" readonly="readonly" />
+                </td>
+            </tr>
+            <tr id="trOri">
+                <th class="formTitle">原计划量</th>
+                <td class="formValue">
+                    <input type="text" id="PERBOXNUM" name="PERBOXNUM" class="form-control" readonly="readonly" />
+                </td>
+                <th class="formTitle">已排产量</th>
+                <td class="formValue">
+                    <input type="text" id="PLANNUM" name="PLANNUM" class="form-control" readonly="readonly" />
+                </td>
+            </tr>
+            <tr id="trMan">
+                <th class="formTitle">实际出勤人数</th>
+                <td class="formValue"><input type="text" id="ACTUALLYMAN" name="ACTUALLYMAN" class="form-control" /></td>
+                <th class="formTitle">异常停线时间(h)</th>
+                <td class="formValue"><input type="text" id="unusualStopTime" name="unusualStopTime" class="form-control" /></td>
+            </tr>
+            <tr id="trRea">
+                <th class="formTitle">异常停线原因</th>
+                <td class="formValue">
+                    <select id="unusualStopReason" name="unusualStopReason" class="form-control">
+                        <option value="0">请选择</option>
+                        <option value="A">品质异常</option>
+                        <option value="B">欠料</option>
+                        <option value="C">设备故障</option>
+                        <option value="D">停电</option>
+                        <option value="E">其它</option>
+                    </select>
+                </td>
+                <th class="formTitle">原完工量</th>
+                <td class="formValue">
+                    <input type="text" id="txtOriFinNum" class="form-control" disabled="disabled" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">
+                    外铁框编号
+                </th>
+                <td class="formValue" colspan="3">
+                    <input type="text" id="REMARK" name="REMARK" class="form-control" />
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>

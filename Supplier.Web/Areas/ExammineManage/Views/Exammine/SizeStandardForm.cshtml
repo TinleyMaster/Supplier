@@ -1,0 +1,48 @@
+﻿@{
+    ViewBag.Title = "SizeStandardForm";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script>
+    function submitForm() {
+        if (!$('#form1').formValid()) {
+            return false;
+        }
+        $.submitForm({
+            url: "/ExammineManage/Exammine/SubmitSizeStandard",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+</script>
+<form id="form1">
+    <div style="margin-top: 10px; margin-left: 10px; margin-right: 10px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">物料编码</th>
+                <td class="formValue">
+                    <input id="PRD_NO" name="PRD_NO" type="text" class="form-control required" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">原图尺寸</th>
+                <td class="formValue">
+                    <input id="ORI_SIZE" name="ORI_SIZE" class="form-control required" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">最大值</th>
+                <td class="formValue">
+                    <input id="MAX_SIZE" name="MAX_SIZE" type="text" class="form-control required" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">最小值 </th>
+                <td class="formValue">
+                    <input id="MIN_SIZE" name="MIN_SIZE" type="text" class="form-control required" />
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>

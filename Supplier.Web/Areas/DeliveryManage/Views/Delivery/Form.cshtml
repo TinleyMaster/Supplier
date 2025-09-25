@@ -1,0 +1,57 @@
+﻿@{
+    ViewBag.Title = "Form";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script>
+    var keyValue = $.request("keyValue");
+    $(function () {
+        laydate.render({
+            elem: '#txtDate',
+            trigger: 'click'
+        });
+    });
+    function submitForm() {
+        if (!$('#form1').formValid()) {
+            return false;
+        }
+        $.submitForm({
+            url: "/DeliveryManage/Delivery/AddSendGoods",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+</script>
+<form id="form1">
+    <div style="margin-top: 10px; margin-left: 10px; margin-right: 10px;">
+            <table class="form">
+                <tr>
+                    <th class="formTitle">物料编码</th>
+                    <td class="formValue">
+                        <input id="prdNo" name="prdNo" type="text" class="form-control required" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle">送货数量</th>
+                    <td class="formValue">
+                        <input id="txtCount" name="txtCount" class="form-control required" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle">送货日期</th>
+                    <td class="formValue">
+                        <input id="txtDate" name="txtDate" type="text" class="form-control required" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle" valign="top" style="padding-top: 5px;">
+                        备注
+                    </th>
+                    <td class="formValue">
+                        <textarea id="remark" name="remark" class="form-control" style="height:100px;width:100%;"></textarea>
+                    </td>
+                </tr>
+            </table>
+        </div>
+</form>

@@ -1,0 +1,236 @@
+﻿@{
+    ViewBag.Title = "BaseIndex";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        gridList();
+    });
+
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ProductTrackManage/Product/GetBaseProductList",
+            height: $(window).height() - 128,
+            postData: {
+                keyValue: $.trim($("#prdNo").val())
+            },
+            colModel: [
+                {
+                    name: "PRD_NO", label: "操作", width: 150,
+                    formatter(cellvalue, option, rowObject) {
+                        var actions = [];
+                        actions.push("<a class='btn btn-primary btn-xs' onclick=btn_details('" + cellvalue + "') >查看</a>");
+                        actions.push("<a class='btn btn-default btn-xs' onclick=btn_upload('" + cellvalue + "') >上传附件</a>");
+                        return actions.join('&nbsp;');
+                    }
+                },
+                {
+                    label: "创建日期", name: "CREATE_DATE", width: 100, align: "left",
+                    formatter: "date", formatoptions: { srcformat: "Y-m-d", newformat: "Y-m-d" }
+                },
+                { label: "成品编码", name: "PRD_NO", width: 200, align: "left", key: true },
+                { label: "产品型号", name: "SPC", width: 200, align: "left" },
+                { label: "中文名称", name: "PRD_NAME", width: 200, align: "left" },
+                {
+                    label: "附件", name: "ANNEX", width: 200, align: "left",
+                    formatter(cellvalue, option, rowObject) {
+                        return '<a onclick=btn_view("' + rowObject.PRD_NO + '") >' + cellvalue + '</a>';
+                    }
+                },
+                { label: "备注", name: "REMARK", width: 150, align: "left" }
+            ],
+            rowNum: -1,
+            autowidth: true,
+            multiselect: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    keyValue: $.trim($("#prdNo").val())
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+
+    function btn_add() {
+        $.modalOpen({
+            id: 'Form',
+            title: '新增产品基础资料',
+            url: '/ProductTrackManage/Product/BaseProductForm',
+            width: "60%",
+            height: "90%",
+            callBack: function (iframeId) {
+                top.frames[iframeId].submitForm();
+            }
+        });
+    }
+
+    function btn_edit() {
+        if ($("#gridList").jqGridRowValue().length == 0) {
+            $.modalMsg("未选择数据！", "error");
+            return;
+        }
+        var keyValue = $("#gridList").jqGridRowValue()[0].PRD_NO;
+        $.modalOpen({
+            id: 'Form',
+            title: '编辑产品基础资料',
+            url: '/ProductTrackManage/Product/BaseProductForm',//?keyValue=' + keyValue,
+            width: "60%",
+            height: "90%",
+            callBack: function (iframeId) {
+                top.frames[iframeId].submitForm();
+            }
+        });
+    }
+
+    function btn_upload(keyValue) {
+        $.modalOpen({
+            id: "Form",
+            title: "附件上传",
+            url: "/ProductTrackManage/Product/UploadForm?keyValue=" + keyValue,
+            width: "600px",
+            height: "250px",
+            callBack: function (iframeId) {
+                top.frames[iframeId].submitForm();
+            }
+        });
+    }
+
+    function btn_delete() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        if (ids.length == 0) {
+            $.modalMsg("未选择数据！", "error");
+            return;
+        }
+        var keyValue = ids.join(",");
+        $.deleteForm({
+            url: "/ProductTrackManage/Product/DeleteBaseProduct",
+            param: { keyValue: keyValue },
+            success: function () {
+                $("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+
+    function btn_saveAs() {
+        if ($("#gridList").jqGridRowValue().length == 0) {
+            $.modalMsg("未选择数据！", "error");
+            return;
+        }
+        var keyValue = $("#gridList").jqGridRowValue()[0].PRD_NO;
+        $.modalOpen({
+            id: 'Form',
+            title: '另存为',
+            url: '/ProductTrackManage/Product/SaveAsBaseProductForm?keyValue=' + keyValue,
+            width: "60%",
+            height: "90%",
+            callBack: function (iframeId) {
+                top.frames[iframeId].submitForm();
+            }
+        });
+    }
+
+    function btn_details(keyValue) {
+        $.modalOpen({
+            id: "Details",
+            title: "查看",
+            url: "/ProductTrackManage/Product/BaseProductDetail?keyValue=" + keyValue,
+            width: "60%",
+            height: "90%",
+            btn: null,
+        });
+    }
+
+    function btn_view(keyValue) {
+       // fileName = fileName == null ? $("#fileList").val() : fileName;
+       // var params = { keyValue: keyValue, fileName: fileName };
+       // const baseUrl = '/ProductTrackManage/Product/OpenFTPFloder';
+       // const queryString = Object.keys(params).map(key => `${key}=${encodeURIComponent(params[key])}`).join('&');
+       // const urlWithParams = `${baseUrl}?${queryString}`;
+        //const xhr = new XMLHttpRequest();
+        //xhr.open('post', '', true);//urlWithParams
+        //xhr.responseType = 'blob';
+        //xhr.onreadystatechange = function () {
+        //    if (xhr.readyState === 4 && xhr.status === 200) {
+        //        const blob = xhr.response;
+        //        const fileType = blob.type;
+        //        console.log(blob);
+        //        //const file = new File([blob], fileName, { type: fileType });
+        //        //docx.renderAsync(file, document.getElementById("container"))
+        //        //    .then(x => console.log("docx: finished"));
+        //        //docx.renderAsync(data, this.$refs.file, null, {
+        //        //    className: 'text-docx',
+        //        //    inWrapper: true,
+        //        //    ignoreWidth: false,
+        //        //    ignoreHeight: false,
+        //        //    ignoreFonts: false,
+        //        //    breakPages: true,
+        //        //    ignoreLastRenderedPageBreak: true,
+        //        //    experimental: true,
+        //        //    trimXmlDeclaration: true,
+        //        //    useBase64URL: false,
+        //        //    useMathMLPolyfill: true,
+        //        //    debug: false
+        //        //});
+        //    }
+        //};
+        //xhr.send();
+
+        //axios({
+        //    method: 'get',
+        //    responseType: 'blob',
+        //    url: '/ProductTrackManage/Product/DownloadProductAnnex'
+        //}).then(({ data }) => {
+        //    // 在此处使用文件流 data 进行后续操作
+        //});
+        window.open("/ProductTrackManage/Product/DocViewForm?keyValue=" + keyValue, "_blank", null);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>成品编码：</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="prdNo" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="baseprdt_add" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_add()">新增</a>
+        </div>
+        <div class="btn-group">
+            <a id="baseprdt_saveAs" authorize="yes"  class="btn btn-primary dropdown-text" onclick="btn_saveAs()">另存为</a>
+        </div>
+        <div class="btn-group">
+            <a id="baseprdt_edit" authorize="yes"  class="btn btn-primary dropdown-text" onclick="btn_edit()">编辑</a>
+        </div>
+        <div class="btn-group visible">
+            <a id="baseprdt_delete" authorize="yes"  class="btn btn-primary dropdown-text" onclick="btn_delete()">删除</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>
+

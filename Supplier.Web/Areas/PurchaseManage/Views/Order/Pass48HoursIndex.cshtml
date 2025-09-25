@@ -1,0 +1,120 @@
+﻿@{
+    ViewBag.Title = "已超48小时未转单进货检验单明细表";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        gridList();
+    })
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/PurchaseManage/Order/GetPass48HoursList",
+            height: $(window).height-98,
+            caption: '已超48小时未转单进货检验单明细表',
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    label: "单据日期", name: "TY_DD", width: 75, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "检验单号", name: "TY_NO", width: 90, align: 'left' },
+                { label: "来源单号", name: "BIL_NO", width: 80, align: 'left' },
+                { label: "厂商简称", name: "SNM", width: 60, align: 'left' },
+                { label: "物料编码", name: "PRD_NO", width: 90, align: 'left' },
+                { label: "物料名称", name: "PRD_NAME", width: 100, align: 'left' },
+                { label: "型号", name: "NAME_ENG", width: 80, align: 'left' },
+                { label: "规格", name: "SPC", width: 100, align: 'left' },
+                {
+                    label: "验货数量", name: "QTY_CHK", width: 60, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "已转合格量", name: "QTY_OK_RTN", width: 60, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {   label: "合格转单据", name: "MM_NO", width: 90, align: 'left' },
+                {
+                    label: "已转不合格量", name: "QTY_LOST_RTN", width: 60, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "不合格转单据", name: "BUILD_BIL", width: 90, align: 'left' }
+            ],
+            rowNum: -1
+        });
+    }
+    function btn_export() {
+        var keyValue = ".xls";
+        $.ajax({
+            url: '/PurchaseManage/Order/ExportPass48HoursExcel',
+            type: "GET",
+            data: {
+                keyValue: keyValue
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {  ``
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td></td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="fivedays_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+</div>

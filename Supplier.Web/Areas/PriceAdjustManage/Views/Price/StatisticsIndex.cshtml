@@ -1,0 +1,129 @@
+﻿@{
+    ViewBag.Title = "StatisticsIndex";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        gridList();
+    });
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/PriceAdjustManage/Price/GetStatisticsList",
+            height: $(window).height() - 128,
+            postData: {
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                conValue: $("#conValue").val(),
+                tag: $("#tag").val()
+            },
+            colModel: [
+                    { name: "ID", label: "主键", hidden: true, key: true },
+                    { name: "CTNO", label: "考核单号", align: "left", width: 200 },
+                    { name: "BUYER", label: "采购员", align: "left", width: 200 },
+                    { name: "PRDATA", label: "考核实际值小计", align: "left", width: 200 }
+            ],
+            pager: "#gridPager",
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            multiselect: true,
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val(),
+                    conValue: $("#conValue").val(),
+                    tag: $("#tag").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_export() {
+        var keyValue = ".xls";
+        $.ajax({
+            url: '/PriceAdjustManage/Price/ExportStatisticsExcel',
+            type: "GET",
+            data: {
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                conValue: $("#conValue").val(),
+                tag: $("#tag").val()
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>查询条件：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="tag">
+                                    <option value="0">请选择</option>
+                                    <option value="1">考核单号</option>
+                                    <option value="2">采购员</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" id="conValue" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="statistic_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>

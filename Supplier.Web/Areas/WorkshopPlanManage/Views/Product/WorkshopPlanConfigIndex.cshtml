@@ -1,0 +1,662 @@
+﻿@{
+    ViewBag.Title = "车间计划配置";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        initDate();
+        initLine();
+        gridList();
+        changeValue();
+        smallGridList();
+    });
+    function changePanel() {
+        initLine();
+        $("#gridList").jqGrid('setGridParam', {
+            postData: {
+                ddlState: $.trim($("#ddlState").val()),
+                ddlLine: $.trim($("#ddlLine").val()),
+                ddlDepartment: $.trim($("#ddlDepartment").val()),
+                txtNo: $.trim($("#txtNo").val()),
+                txtNum: $.trim($("#txtNum").val()),
+                txtDate: $.trim($("#txtDate").val())
+            },
+        }).trigger('reloadGrid');
+        $("#smallGridList").jqGrid('setGridParam', {
+            postData: {
+                date: $("#txtDate").val()
+            },
+        }).trigger('reloadGrid');
+    }
+    function changeValue() {
+        var tag=$("#ddlState").val();
+        switch (tag) {
+            case "N":
+                $(".visible").css("display", "none");
+                $(".disvisible").css("display", "inline-block");
+                $("#gridList").hideCol("PRODUCTDATE").hideCol("HUMAN").hideCol("RESTNUM").hideCol("PLANQTY").hideCol("PLANTIME").hideCol("FINISHNUM")
+                           .hideCol("REMARK").hideCol("ACTUALLYMan").hideCol("LONG").hideCol("WIDTH").hideCol("HIGH").jqGrid('setGridParam', {
+                               postData: {
+                                   ddlState: $("#ddlState").val(),
+                                   ddlLine: $("#ddlLine").val(),
+                                   ddlDepartment: $("#ddlDepartment").val(),
+                                   txtNo: $("#txtNo").val(),
+                                   txtNum: $("#txtNum").val(),
+                                   txtDate: $("#txtDate").val()
+                               },
+                           }).trigger('reloadGrid');
+                break;
+            case "Y":
+                $(".visible").css("display", "inline-block");
+                $(".disvisible").css("display", "none");
+                $("#gridList").hideCol("MF_MO_REM").showCol("PRODUCTDATE").showCol("HUMAN").showCol("RESTNUM").showCol("PLANQTY").showCol("PLANTIME").showCol("FINISHNUM")
+                            .showCol("REMARK").showCol("ACTUALLYMan").showCol("LONG").showCol("WIDTH").showCol("HIGH").jqGrid('setGridParam', {
+                                postData: {
+                                    ddlState: $("#ddlState").val(),
+                                    ddlLine: $("#ddlLine").val(),
+                                    ddlDepartment: $("#ddlDepartment").val(),
+                                    txtNo: $("#txtNo").val(),
+                                    txtNum: $("#txtNum").val(),
+                                    txtDate: $("#txtDate").val()
+                                },
+                            }).trigger('reloadGrid');
+                break;
+            case "Z":
+                $(".visible").css("display", "inline-block");
+                $(".disvisible").css("display", "none");
+                $("#gridList").hideCol("MF_MO_REM").showCol("PRODUCTDATE").showCol("HUMAN").showCol("RESTNUM").showCol("PLANQTY").showCol("PLANTIME").showCol("FINISHNUM")
+                            .showCol("REMARK").showCol("ACTUALLYMan").showCol("LONG").showCol("WIDTH").showCol("HIGH").jqGrid('setGridParam', {
+                                postData: {
+                                    ddlState: $("#ddlState").val(),
+                                    ddlLine: $("#ddlLine").val(),
+                                    ddlDepartment: $("#ddlDepartment").val(),
+                                    txtNo: $("#txtNo").val(),
+                                    txtNum: $("#txtNum").val(),
+                                    txtDate: $("#txtDate").val()
+                                },
+                            }).trigger('reloadGrid');
+                break;
+        }
+    }
+    function initDate() {
+        var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth() + 1;
+        var date = d.getDate();
+        switch (month) {
+            case 1:
+            case 3:
+            case 5:
+            case 7:
+            case 8:
+            case 10:
+            case 12:
+                if (date == 31) {
+                    if (month == 12) { year = year + 1; month = 1; date = 1; } else
+                    { month = month + 1; date = 01; } 
+                } else { date = date + 1; }
+                break;
+            case 4:
+            case 6:
+            case 9:
+            case 11:
+                if (date == 30) {
+                    month = month + 1;
+                    date = 01;
+                } else { date = date + 1; }
+                break;
+            case 2:
+                if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                    if (date == 29) {
+                        month = month + 1;
+                        date = 01;
+                    } else { date = date + 1; }
+                } else {
+                    if (date == 28) {
+                        month = month + 1;
+                        date = 01;
+                    } else { date = date + 1; }
+                }
+                break;
+        }
+        laydate.render({
+            elem: '#txtDate',
+            value: year + '-' + lay.digit(month) + '-' + lay.digit(date),
+            trigger: 'click'
+        });
+    }
+    function initLine()
+    {
+        $.ajax({
+            url: '/WorkshopPlanManage/Product/GetProduceLineList',
+            type: 'GET',
+            data: {
+                ddlDepartment: $("#ddlDepartment").val(),
+                txtDate: $("#txtDate").val()
+            },
+            async:false,
+            dataType: 'JSON',
+            success: function (data) {
+                var opts = '';
+                for (var i = 0; i < data.length; i++) {
+                    opts += '<option value="' + data[i].GROUPNO + '">' + data[i].GROUPNO + '</option>';
+                }
+                $("#ddlLine").html(opts);
+            },
+            error: function () { }
+        });
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/WorkshopPlanManage/Product/GetWorkShopPlanConfigList",
+            height: $(window).height() - 400,
+            postData: {
+                ddlState: $.trim($("#ddlState").val()),
+                ddlLine: $.trim($("#ddlLine").val()),
+                ddlDepartment: $.trim($("#ddlDepartment").val()),
+                txtNo: $.trim($("#txtNo").val()),
+                txtNum: $.trim($("#txtNum").val()),
+                txtDate: $.trim($("#txtDate").val())
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { name: 'ID', index: 'ID', hidden: true },
+                {
+                    label: "生产日期", name: "PRODUCTDATE", width: 75, align: "left",
+                    formatter: "date", formatoptions: { srcformat: "Y-m-d", newformat: "Y-m-d" }
+                },
+                { label: "组别", name: "DEP", width: 43, align: "left" },
+                { label: "人数", name: "HUMAN", width: 35, align: "left" },
+                { label: "制令单号", name: "MO_NO", width: 90, align: "left" },
+                { label: "成品编码", name: "MRP_NO", width: 90, align: "left" },
+                { label: "规格", name: "SPC", width: 90, align: "left" },
+                { label: "产品型号", name: "NAME_ENG", width: 90, align: "left", sortable: true },
+                { label: "中文名称", name: "NAME", width: 80, align: "left" },
+                {
+                    label: "订单数", name: "QTY", width: 40, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "已缴库量", name: "QTY_FIN", width: 50, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "已排产量", name: "PLANNUM", width: 50, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "0.00";
+                        }
+                    }
+                },
+                {
+                    label: "待生产数", name: "RESTNUM", width: 50, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "0.00";
+                        }
+                    }
+                },
+                {
+                    label: "标准工时(H)", name: "UNITTIME", width: 65, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return cellvalue; //(parseFloat(cellvalue)/60).toFixed(4);
+                        } else {
+                            return "0.0000";
+                        }
+                    }
+                },
+                {
+                    label: "总工时(H)", name: "TOTALTIME", width: 60, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "需求 日期", name: "NEED_DD", width: 75, align: "left", sortable: true,
+                    formatter: "date", formatoptions: { srcformat: "Y-m-d", newformat: "Y-m-d" }
+                },
+                { label: "领料单号", name: "NEW_ML_NO", width: 75, align: "left", sortable: true },
+                { label: "计划数量", name: "PLANQTY", width: 60, align: "left"},
+                {
+                    label: "计划工时", name: "PLANTIME", width: 60, align: "left", 
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "已完工量", name: "FINISHNUM", width: 60, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue);
+                        } else {
+                            return "0";
+                        }
+                    }
+                },
+                { label: "备注", name: "REMARK", width: 60, align: "left" },
+                {
+                    label: "客户订单", name: "CUS_OS_NO", width: 60, align: "left"
+                },
+                {
+                    label: "实际人数", name: "ACTUALLYMan", width: 50, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue == null || cellvalue == "")
+                            return "0";
+                        else
+                            return cellvalue;
+                    }
+                },
+                { label: "计划备注", name: "MF_MO_REM", width: 60, align: "left" },
+                {
+                    label: "每箱数量", name: "COUNT1", width: 60, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "0";
+                        }
+                    }
+                },
+                {
+                    label: "长", name: "LONG", width: 40, align: "left", 
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "0";
+                        }
+                    }
+                },
+                {
+                    label: "宽", name: "WIDTH", width: 40, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "0";
+                        }
+                    }
+                },
+                {
+                    label: "高", name: "HIGH", width: 40, align: "left", 
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "0";
+                        }
+                    }
+                }
+            ],
+            ondblClickRow: function (rowId) {
+                var rowData = $gridList.jqGrid("getRowData", rowId);
+                var queryParts = []; 
+                $.each(rowData, function (key, value) {
+                    var cleanValue = String(value).replace(/["']/g, '');
+                    queryParts.push(key + "=" + encodeURIComponent(cleanValue));
+                });
+                var query = queryParts.join("&");
+                if ($("#ddlState").val()=="Y") {
+                    $.modalOpen({
+                        id: "Form",
+                        url: '/WorkshopPlanManage/Product/EditWorkPlanForm?' + encodeURIComponent(query),
+                        title: "修改",
+                        width: "600px",
+                        height: "600px",
+                        callBack: function (iframeId) {
+                            top.frames[iframeId].submitForm();
+                        }
+                    });
+                }
+            },
+            rowNum: -1,
+            autowidth: true,
+            multiselect: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    ddlState: $.trim($("#ddlState").val()),
+                    ddlLine: $.trim($("#ddlLine").val()),
+                    ddlDepartment: $.trim($("#ddlDepartment").val()),
+                    txtNo: $.trim($("#txtNo").val()),
+                    txtNum: $.trim($("#txtNum").val()),
+                    txtDate: $.trim($("#txtDate").val())
+                },
+            }).trigger('reloadGrid');
+            $("#smallGridList").jqGrid('setGridParam', {
+                postData: {
+                    date: $("#txtDate").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function smallGridList()
+    {
+        var $gridList = $("#smallGridList");
+        $gridList.dataGrid({
+            url: "/WorkshopPlanManage/Product/GetProduceStatisticsDataList",
+            caption: '排产统计',
+            height: 150,
+            postData: {
+                date: $("#txtDate").val()
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: "组别", name: "GROUPNO", width: 60, align: "left" },
+                {
+                    label: "计划工时", name: "WORKTIMES", width: 60, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "上日不足", name: "NOTFINTIME", width: 60, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "排产工时", name: "PLAN_TIME", width: 65, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                }
+            ],
+            rowNum: -1
+        });
+    }
+    function hideTable()
+    {
+        $("#smallTable").css('display', 'none');
+        $("#gridList").setGridHeight($(window).height() - 178);
+    }
+    function btn_scheme()
+    {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        if (ids.length == 0) {
+            $.modalMsg("未选择数据！", "error");
+            return;
+        }
+        if ($("#ddlLine").val() == "") {
+            $.modalMsg("生产线别不能为空！", "error");
+            return false;
+        }
+        var patrn1 = /^[1-9]\d*$/;
+        var human = $("#txtNum").val();
+        if (human != ""){
+            if (!patrn1.test(human)) {
+                $.modalMsg("生产数量只能为正整数", "error");
+                return false;
+            }
+        }
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.submitForm({
+            url: "/WorkshopPlanManage/Product/SchemeWorkshopProduct",
+            param: { AllData: encodeURIComponent(AllData), txtDate: $("#txtDate").val(), ddlLine: $("#ddlLine").val(), txtNum: $("#txtNum").val(), ddlState: $("#ddlState").val() },
+            success: function () {
+                $("#gridList").trigger("reloadGrid");
+                $("#smallGridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function btn_cancel()
+    {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        if (ids.length == 0) {
+            $.modalMsg("未选择数据！", "error");
+            return;
+        }
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.submitForm({
+            url: "/WorkshopPlanManage/Product/CancelWorkshopProduct",
+            param: { AllData: encodeURIComponent(AllData), txtCancelReason: $("#txtCancelReason").val() },
+            success: function () {
+                $("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function btn_delete() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        if (ids.length == 0) {
+            $.modalMsg("未选择数据！", "error");
+            return;
+        }
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.deleteForm({
+            url: "/WorkshopPlanManage/Product/DeleteWorkshopProduct",
+            param: { AllData: encodeURIComponent(AllData)},
+            success: function () {
+                $("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function btn_export() {
+        var keyValue = ".xls";
+        $.ajax({
+            url: '/WorkshopPlanManage/Product/ExportWorkshopProductExcel',
+            type: "GET",
+            data: {
+                keyValue: keyValue,
+                ddlState: $("#ddlState").val(),
+                ddlLine: $("#ddlLine").val(),
+                ddlDepartment: $("#ddlDepartment").val(),
+                txtNo: $("#txtNo").val(),
+                txtNum: $("#txtNum").val(),
+                txtDate: $("#txtDate").val()
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel" style="height:100px;">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>生产部门：</label>
+                            <div class="input-group">
+                                <select id="ddlDepartment" class="form-control" onchange="changePanel()">
+                                    <option value="002">装配车间</option>
+                                    <option value="007">表面处理车间</option>
+                                    <option value="005">机加车间</option>
+                                    <option value="018">喷粉车间</option>
+                                    <option value="015">喷漆车间</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>生产线别：</label>
+                            <div class="input-group">
+                                <select id="ddlLine" class="form-control"></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>排产状态：</label>
+                            <div class="input-group">
+                                <select id="ddlState" class="form-control" onchange="changeValue()">
+                                    <option value="N">未排产</option>
+                                    <option value="Y" selected="selected">已排产</option>
+                                    <option value="Z">已生产</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>生产日期：</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="txtDate" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>生产数量：</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="txtNum" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>制令型号：</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="txtNo" />
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group disvisible">
+            <a id="workshop_scheme" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_scheme()">排产</a>
+        </div>
+        <div class="btn-group visible">
+            <a id="workshop_cancel" authorize="yes" class="btn btn-primary dropdown-text"  onclick="btn_cancel()">撤销</a>
+        </div>
+        <div class="btn-group visible">
+            <a id="workshop_delete" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_delete()">删除</a>
+        </div>
+        <div class="btn-group">
+            <a id="workshop_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+    <div id="smallTable" class="table" style="width:320px;height:200px;float:right;">
+        <a style=" position: absolute;z-index: 999;font-size: 20px;right: 6px;color: #000;cursor:pointer;" onclick="hideTable()">×</a>
+        <table id="smallGridList"></table>
+    </div>
+</div>
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title" id="myModalLabel">撤销</h4>
+            </div>
+            <div class="modal-body">
+                <form name="form" id="myForm" enctype="multipart/form-data" method="post">
+                    <table class="form">
+                        <tr>
+                            <th class="formTitle">撤销理由:</th>
+                            <td class="formValue">
+                               <textarea id="txtCancelReason" class="form-control"></textarea>
+                            </td>
+                        </tr>
+                    </table>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                <button type="button" class="btn btn-primary" onclick="btn_cancel()">提交</button>
+            </div>
+        </div>
+    </div>
+</div>

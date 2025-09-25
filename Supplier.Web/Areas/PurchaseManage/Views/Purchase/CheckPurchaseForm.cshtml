@@ -1,0 +1,34 @@
+﻿@{
+    ViewBag.Title = "CheckPurchaseForm";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script>
+
+</script>
+<form name="myForm" id="form1">
+    <div style="padding-top: 20px; margin-right: 20px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">姓名</th>
+                <td class="formValue">
+                    <input type="hidden" id="F_UserId" name="F_UserId" />
+                    <input type="text" id="F_RealName" name="F_RealName" class="form-control required" />
+                </td>
+                <th class="formTitle">工号</th>
+                <td class="formValue">
+                    <input id="F_Account" name="F_Account" type="text" class="form-control" readonly="readonly" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">所属部门</th>
+                <td class="formValue">
+                    <input id="F_DepartmentId" name="F_DepartmentId" type="text" class="form-control" readonly="readonly" />
+                </td>
+                <th class="formTitle">所在职位</th>
+                <td class="formValue">
+                    <input id="F_DutyId" name="F_DutyId" type="text" class="form-control" readonly="readonly" />
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>

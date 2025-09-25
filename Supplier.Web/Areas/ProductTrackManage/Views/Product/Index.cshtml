@@ -1,0 +1,169 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        gridList();
+    });
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ProductTrackManage/Product/GetProductList",
+            height: $(window).height() - 128,
+            postData: {
+                MrpNo: $.trim($("#MrpNo").val()),
+                MoNo: $.trim($("#MoNo").val())
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { name: 'ID', index: 'ID', hidden: true },
+                { label: "组别", name: "DEP", width: 100, align: "left" },
+                { label: "制令单号", name: "MO_NO", width: 100, align: "left" },
+                { label: "成品编码", name: "MRP_NO", width: 100, align: "left" },
+                { label: "产品型号", name: "NAME_ENG", width: 150, align: "left", sortable: true },
+                { label: "中文名称", name: "NAME", width: 150, align: "left" },
+                {
+                    label: "订单数", name: "QTY", width: 60, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "0";
+                        }
+                    }
+                },
+                {
+                    label: "检验数量", name: "TEMPNUM", width: 80, align: "left", editable: true,
+                    editrules: { number: true, required: true },
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return parseFloat(rowObject.QTY).toFixed(2);
+                        }
+                    }
+                },
+                {
+                    label: "标准工时(H)", name: "UNITTIME", width: 80, align: "left",
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "0.00";
+                        }
+                    }
+                },
+                {
+                    label: "需求日期", name: "NEED_DD", width: 75, align: "left", sortable: true,
+                    formatter: "date", formatoptions: { srcformat: "Y-m-d", newformat: "Y-m-d" }
+                },
+                { label: "领料单号", name: "NEW_ML_NO", width: 75, align: "left", sortable: true }
+            ],
+            rowNum: -1,
+            autowidth: true,
+            multiselect: true,
+            viewrecords: true,
+            cellEdit: false,
+            cellsubmit: 'clientArray',
+            onCellSelect: function (rowid, index, contents, event) {
+                var total = $("#gridList").jqGrid('getDataIDs');
+                for (var i = 0; i < total.length; i++) {
+                    $("#gridList").editRow(total[i]);
+                }
+                $(".ui-jqgrid .ui-jqgrid-view #gridList input[type=text]").focus(function () {
+                    $(this).get(0).select();
+                });
+                $(".ui-jqgrid .ui-jqgrid-view #gridList input[type=text]").blur(function () {
+                    $(this).parent("td").html($(this).val());
+                });
+                $(".ui-jqgrid .ui-jqgrid-view #gridList input[type=text]").keydown(function (e) {
+                    if (e.keyCode == 13) {
+                        $(this).parent("td").html($(this).val());
+                    }
+                });
+            }
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    MrpNo: $.trim($("#MrpNo").val()),
+                    MoNo: $.trim($("#MoNo").val())
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function searchGrid()
+    {
+        $("#btn_search").click();
+    }
+    function btn_exammine() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.submitForm({
+            url: "/ProductTrackManage/Product/DistributeBill",
+            param: { AllData: AllData },
+            success: function () {
+                $("#gridList").jqGrid('setGridParam', {
+                    postData: {
+                        MrpNo: $.trim($("#MrpNo").val()),
+                        MoNo: $.trim($("#MoNo").val())
+                    }
+                }).trigger('reloadGrid');
+            }
+        });
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>成品编码：</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="MrpNo" onkeyup="searchGrid()" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>制令单号：</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="MoNo" onkeyup="searchGrid()"/>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="producttrack_exammine" authorize="yes"  class="btn btn-primary dropdown-text" onclick="btn_exammine()">检验</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>
+
+

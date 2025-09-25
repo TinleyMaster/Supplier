@@ -1,0 +1,238 @@
+﻿@{
+    ViewBag.Title = "FinanceQueryDetailIndex";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script src="~/Content/js/jqprint/jquery.jqprint-0.3.js"></script>
+<link media="print" href="~/Content/js/jqprint/jquery.jqprint.css" rel="stylesheet" />
+<link href="~/Content/js/jqprint/reconciliationStyle.css" rel="stylesheet" media="print" />
+<script>
+    var keyValue = $.request("keyValue");
+    $(function () {
+        initTable()
+        gridList();
+    });
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ReconciliationManage/Finance/GetOverallList?keyValue=" + keyValue,
+            height: 'auto',
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    name: "CS_SH_DD", label: "送货日期", width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { name: "CS_SH_NO", label: "送货单号", width: 80, align: 'left' },
+                { name: "XY_PO_NO", label: "客户单号", width: 80, align: 'left' },
+                { name: "XY_PRD_NO", label: "物料编码", width: 100, align: 'left' },
+                { name: "XY_PRD_NAME", label: "物料名称", width: 150, align: 'left' },
+                {
+                    name: "CS_QTY", label: "数量", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            if (cellvalue.indexOf("￥") == -1) {
+                                return parseFloat(cellvalue).toFixed(2);
+                            } else {
+                                return cellvalue;
+                            }
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "CS_UP", label: "单价", width: 70, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            if (!isNaN(parseFloat(cellvalue).toFixed(4))) {
+                                return parseFloat(cellvalue).toFixed(4);
+                            } else {
+                                return cellvalue;
+                            }
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "CS_AMT", label: "金额", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            if (!isNaN(parseFloat(cellvalue).toFixed(2))) {
+                                return parseFloat(cellvalue).toFixed(2);
+                            } else {
+                                return cellvalue;
+                            }
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "DIFF_AMT", label: "差异金额", width: 70, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            if (!isNaN(parseFloat(cellvalue).toFixed(2))) {
+                                return parseFloat(cellvalue).toFixed(2);
+                            } else {
+                                return cellvalue;
+                            }
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "AFFIRM_AMT", label: "确认金额", width: 70, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            if (!isNaN(parseFloat(cellvalue).toFixed(2))) {
+                                return parseFloat(cellvalue).toFixed(2);
+                            } else {
+                                return cellvalue;
+                            }
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { name: "CS_REMARK", label: "备注", width: 70, align: 'left' }
+            ],
+            rowNum: -1,
+            footerrow: true,
+            gridComplete: function () {
+                var rowNum = parseInt($(this).getGridParam("records"), 20);//获取行数
+                if (rowNum > 0) {
+                    $(".ui-jqgrid-sdiv").show();
+                    var estatecount = $(this).getCol("CS_AMT", false, "sum") == 0 ? 0 : $(this).getCol("CS_AMT", false, "sum").toFixed(2);
+                    var realareasum = $(this).getCol("AFFIRM_AMT", false, "sum") == 0 ? 0 : $(this).getCol("AFFIRM_AMT", false, "sum").toFixed(2);
+                    $(this).footerData("set", {
+                        "CS_UP": "对账总金额:", "CS_AMT": "￥" + estatecount,
+                        "DIFF_AMT": "确认总金额：", "AFFIRM_AMT": "￥" + realareasum
+                    }); 
+                } else {
+                    $(".ui-jqgrid-sdiv").hide();
+                }
+            },
+            rownumbers: true,
+            autowidth: true,
+            shrinkToFit: false,
+            viewrecords: true
+        });
+    }
+    function initTable() {
+        //var isSupplier;
+        //$.ajax({
+        //    url: '/ReconciliationManage/Supplier/WhetherSupplier',
+        //    type: 'GET',
+        //    async: false,
+        //    success: function (data) {
+        //        isSupplier = data;
+        //    },
+        //    error: function () {
+
+        //    }
+        //});
+        $.ajax({
+            url: '/ReconciliationManage/Supplier/GetReconcQueryHeadList?keyValue=' + keyValue,
+            type: 'GET',
+            async: false,
+            dataType: 'json',
+            success: function (json) {
+                var data = json[0];
+                $("#title").text(data.MF_YEAR + "年" + data.MF_MONTH + "月" + data.SNM + "对账单");
+                $("#CS_SQ_NO").text(data.CS_SQ_NO);
+                $("#XY_DZUSR").text(data.cs_affirmUser);
+                $("#cs_affirmUser").text(data.XY_DZUSR);
+                
+            },
+            error: function () {
+
+            }
+        });
+    }
+    function btn_print() {
+        $(".ui-jqgrid .loading").css("display", "none");
+        $("#table_set").css("padding-left", "10px").css("padding-right", "10px");
+        $("#gridList").setGridWidth("90%");
+        $(".gridPanel").jqprint({
+            debug: false, //如果是true则可以显示iframe查看效果（iframe默认高和宽都很小，可以再源码中调大），默认是false
+            importCSS: true, //true表示引进原来的页面的css，默认是true。（如果是true，先会找$("link[media=print]")，若没有会去找$("link")中的css文件）
+            printContainer: true, //表示如果原来选择的对象必须被纳入打印（注意：设置为false可能会打破你的CSS规则）。
+            operaSupport: true//表示如果插件也必须支持歌opera浏览器，在这种情况下，它提供了建立一个临时的打印选项卡。默认是true
+        });
+        $("#table_set").css("padding-left", "7%").css("padding-right", "7%");
+    }
+    function btn_export() {
+        $.ajax({
+            url: '/ReconciliationManage/Supplier/ExportReconciExcel',
+            type: "GET",
+            data: {
+                keyValue: keyValue,
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td></td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group sumbit ">
+            <a id="export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出Excel</a>
+        </div>
+        <div class="btn-group">
+            <a id="print" class="btn btn-primary dropdown-text" onclick="btn_print()">打印</a>
+        </div>
+    </div>
+</div>
+<div class="gridPanel">
+    <table class="form" style="width:100%;">
+        <tr>
+            <th colspan="6" id="title" style="text-align:center;font-size:20px;">年月对账单</th>
+        </tr>
+        <tr>
+            <td class="formTitle">对账单号：</td>
+            <td id="CS_SQ_NO" class="formValue"></td>
+            <td class="formTitle">对账人：</td>
+            <td id="cs_affirmUser" class="formValue"></td>
+            <td class="formTitle">确认人：</td>
+            <td class="formValue" id="XY_DZUSR"></td>
+        </tr>
+        <tr>
+            <td colspan="6" id="table_set" style="padding-left: 7%;padding-right: 7%;">
+                <table id="gridList" style="width:100%;"></table>
+            </td>
+        </tr>
+    </table>
+</div>

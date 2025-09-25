@@ -1,0 +1,481 @@
+﻿@{
+    ViewBag.Title = "Print";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script src="~/Content/js/jqprint/jquery.jqprint-0.3.js"></script>
+<link media="print" href="~/Content/js/jqprint/jquery.jqprint.css" rel="stylesheet" />
+<link href="~/Content/js/jqprint/StyleSheet.css" rel="stylesheet" media="print" />
+<style>
+    .form {
+        table-layout: unset;
+        word-wrap: unset;
+        word-break: unset;
+    }
+
+    .price-table th {
+        width: auto;
+        height: 20px;
+        border: 1px solid #000;
+        text-align: left;
+        font-family: 'SimHei';
+        font-size: 0.9em;
+        color: #000;
+        font-weight: normal;
+    }
+
+    .price-info th, td {
+        font-family: 'SimHei';
+        font-size: 13px;
+        height: 20px;
+        font-weight: normal;
+        padding: 0;
+        margin: 0;
+        word-wrap: break-word;
+    }
+
+    .price-info table .formTitle {
+        text-align: right;
+    }
+
+    .price-table th {
+        width: auto;
+        border: solid 1px;
+        text-align: center;
+        font-family: 'SimHei';
+        font-size: 1em;
+        font-weight: normal;
+    }
+
+    .price-info th, td {
+        font-family: 'SimHei';
+        font-size: 13px;
+        height: 20px;
+        font-weight: normal;
+    }
+
+    .price-table tr.noboder td {
+        border: 0px;
+    }
+
+    .remark-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 2px 5px;
+        border: 1px solid #ccc;
+    }
+</style>
+<script>
+    var keyValue = $.request("keyValue");
+    $(function () {
+        keyValue = keyValue.split(",")[0];
+        top.$(".content-iframe").css("background-color", "#f9f9f9");
+    })
+
+    function btn_print() {
+        var strs = new Array();
+        strs = keyValue.split(",");
+        $(".tableinfo").css("display", "block");
+        $(".tableinfo").jqprint({
+            debug: false,
+            importCSS: true,
+            printContainer: true,
+            operaSupport: true
+        });
+    }
+
+    function changeBill(key) {
+        $(".tableinfo").css("display", "none");
+        $("#title" + key).css("display", "block");
+    }
+
+    function btn_excel() {
+        $.ajax({
+            url: '/WorkshopPlanManage/Product/ExportTLPExcel',
+            type: "GET",
+            data: {
+                keyValue: keyValue
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent);
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url);
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+
+    // 编辑功能相关方法
+    function enterEditMode() {
+        $("#btnEdit").hide();
+        $("#btnSave").show();
+
+        // 转换外铁框编号为输入框
+        $(".remark-cell").each(function () {
+            var id = $(this).data("id");
+            var currentValue = $(this).text().trim();
+            $(this).html(`<input type="text" class="remark-input"
+                data-id="${id}"
+                value="${currentValue}">`);
+        });
+    }
+
+    function saveRemarks() {
+        var updateData = [];
+        $(".remark-input").each(function () {
+            updateData.push({
+                ID: $(this).attr("data-id"),
+                REMARK: $(this).val().trim()
+            });
+        });
+        $.submitForm({
+            url: "/WorkshopPlanManage/Product/UpdateTLPRemark",
+            param: { AllData: encodeURIComponent(JSON.stringify(updateData)) },
+            success: function (data) {
+                alert(data.message);
+                $("#btnSave").hide();
+                $("#btnEdit").show();
+                $(".remark-input").each(function () {
+                    var newValue = $(this).val().trim();
+                    $(this).parent().text(newValue);
+                });
+            }
+        });
+    }
+</script>
+
+<div style="position: absolute; top: 22px; left: 8px;">
+    @for (int i = 0; i < Model.Count; i++)
+    {
+        <div><a onclick="changeBill(@i)">@Model[i].PONO</a></div>
+    }
+</div>
+
+<div style="position: absolute; top: 22px; right: 8px;">
+    <a class="btn btn-default" id="btnEdit" onclick="enterEditMode()"><i class="fa fa-edit" style="margin-right: 5px; font-size: 13px;"></i>编辑</a>
+    <a class="btn btn-default" id="btnSave" onclick="saveRemarks()" style="display:none;"><i class="fa fa-save" style="margin-right: 5px; font-size: 13px;"></i>保存</a>
+    <a class="btn btn-default " onclick="btn_print()"><i class="fa fa-print" style="margin-right: 5px; font-size: 13px;"></i>打印</a>
+    <a class="btn btn-default " onclick="btn_excel()"><i class="fa fa-export" style="margin-right: 5px; font-size: 13px;"></i>导出</a>
+    <a class="btn btn-default" href="javascript:window.opener=null;window.open('','_self');window.close();">退出</a>
+</div>
+
+<div class="price-box">
+    @for (int i = 0; i < Model.Count; i++)
+    {
+        if (i == 0)
+        {
+            if (Model.Count == 1)
+            {
+                var title = "title" + i;
+                <div id="@title" class="tableinfo" style="width:100%;">
+                    <table style="table-layout:fixed;">
+                        <thead style="display: table-header-group;">
+                            <tr>
+                                <th class="bill-title price-title tablehead" colspan="16" style="border:none;text-align:center;font-size:18px;font-weight:normal;">广州雄义精密五金有限公司</th>
+                            </tr>
+                            <tr>
+                                <th class="bill-title price-title tablehead" colspan="16" style="border:none;text-align:center;font-size:18px;font-weight:normal;">菲律宾物料交接表</th>
+                            </tr>
+                            <tr>
+                                <th class="formTitle" style="border:none;font-weight:normal;">生产单位‎:</th>
+                                <th class="formValue" style="border:none;text-align:left;font-weight:normal;" colspan="10">@Model[i].GROUPNO</th>
+                                <th class="formTitle" style="border:none;font-weight:normal;text-align:right;" colspan="3">入库日期:</th>
+                                <th class="formValue" style="border:none;text-align:center;font-weight:normal;" colspan="2">@DateTime.Parse(Model[0].PRODUCEDATE).ToString("yyyy-MM-dd")</th>
+                            </tr>
+                            <tr>
+                                <th style="width:10%;border:1px solid #000;font-weight:normal;">‎物料编码</th>
+                                <th style="width:15%;border:1px solid #000;font-weight:normal;">产品型号或名称‎</th>
+                                <th style="width:10%;border:1px solid #000;font-weight:normal;">规格‎</th>
+                                <th style="width:2%;border:1px solid #000;font-weight:normal;">单位‎</th>
+                                <th style="width:3%;border:1px solid #000;font-weight:normal;">入库数量</th>
+                                <th style="width:3%;border:1px solid #000;font-weight:normal;">每箱数量</th>
+                                <th style="width:3%;border:1px solid #000;font-weight:normal;">箱数</th>
+                                <th style="width:2%;border:1px solid #000;font-weight:normal;">毛重</th>
+                                <th style="width:2%;border:1px solid #000;font-weight:normal;">净重</th>
+                                <th style="width:2%;border:1px solid #000;font-weight:normal;">长</th>
+                                <th style="width:2%;border:1px solid #000;font-weight:normal;">宽</th>
+                                <th style="width:2%;border:1px solid #000;font-weight:normal;">高</th>
+                                <th style="width:10%;border:1px solid #000;font-weight:normal;">制令单号</th>
+                                <th style="width:10%;border:1px solid #000;font-weight:normal;">PO#</th>
+                                <th style="width:10%;border:1px solid #000;font-weight:normal;">流水号</th>
+                                <th style="width:10%;min-width:70px;border:1px solid #000;font-weight:normal;">外铁框编号</th>
+                            </tr>
+                        </thead>
+                        <tbody class="price-table">
+                            @foreach (var item in Model[i].PrintItems)
+                            {
+                                <tr>
+                                    <th>@item.MRP_NO</th>
+                                    <th>@item.NAME_ENG</th>
+                                    <th>@item.SPC</th>
+                                    <th>@item.UT</th>
+                                    <th>@item.ACTUALLYNUM</th>
+                                    <th>@item.COUNT1</th>
+                                    <th>@item.PCSNUM</th>
+                                    <th>@item.GROWEI</th>
+                                    <th>@item.NETWEI</th>
+                                    <th>@item.LONG</th>
+                                    <th>@item.WIDTH</th>
+                                    <th>@item.HIGH</th>
+                                    <th>@item.MONO</th>
+                                    <th>@item.PONO</th>
+                                    <th>@item.REGOODNO.Substring(@item.REGOODNO.Length - 8)</th>
+                                    <th class="remark-cell" data-id="@item.ID">@item.REMARK</th>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="noboder">
+                                <td class="formValue">制单:</td>
+                                <td class="formValue" colspan="3"></td>
+                                <td class="formValue">QC:</td>
+                                <td class="formValue" colspan="8"></td>
+                                <td class="formValue">仓库:</td>
+                                <td class="formValue" colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+            else
+            {
+                var title = "title" + i;
+                <div id="@title" class="tableinfo" style="page-break-after: always;">
+                    <table>
+                        <thead style="display: table-header-group;">
+                            <tr>
+                                <th class="bill-title price-title tablehead" colspan="16" style="border:none;text-align:center;font-size:18px;font-weight:normal;">广州雄义精密五金有限公司</th>
+                            </tr>
+                            <tr>
+                                <th class="bill-title price-title tablehead" colspan="16" style="border:none;text-align:center;font-size:18px;font-weight:normal;">菲律宾物料交接表</th>
+                            </tr>
+                            <tr>
+                                <th class="formTitle" style="border:none;font-weight:normal;">生产单位‎:</th>
+                                <th class="formValue" style="border:none;text-align:left;font-weight:normal;" colspan="10">@Model[i].GROUPNO</th>
+                                <th class="formTitle" style="border:none;font-weight:normal;text-align:right;" colspan="3">入库日期:</th>
+                                <th class="formValue" style="border:none;text-align:center;font-weight:normal;" colspan="2">@DateTime.Parse(Model[0].PRODUCEDATE).ToString("yyyy-MM-dd")</th>
+                            </tr>
+                            <tr>
+                                <th style="width:10%;border:1px solid #000;font-weight:normal;">‎物料编码</th>
+                                <th style="width:15%;border:1px solid #000;font-weight:normal;">产品型号或名称‎</th>
+                                <th style="width:10%;border:1px solid #000;font-weight:normal;">规格‎</th>
+                                <th style="width:2%;border:1px solid #000;font-weight:normal;">单位‎</th>
+                                <th style="width:3%;border:1px solid #000;font-weight:normal;">入库数量</th>
+                                <th style="width:3%;border:1px solid #000;font-weight:normal;">每箱数量</th>
+                                <th style="width:3%;border:1px solid #000;font-weight:normal;">箱数</th>
+                                <th style="width:2%;border:1px solid #000;font-weight:normal;">毛重</th>
+                                <th style="width:2%;border:1px solid #000;font-weight:normal;">净重</th>
+                                <th style="width:2%;border:1px solid #000;font-weight:normal;">长</th>
+                                <th style="width:2%;border:1px solid #000;font-weight:normal;">宽</th>
+                                <th style="width:2%;border:1px solid #000;font-weight:normal;">高</th>
+                                <th style="width:10%;border:1px solid #000;font-weight:normal;">制令单号</th>
+                                <th style="width:10%;border:1px solid #000;font-weight:normal;">PO#</th>
+                                <th style="width:10%;border:1px solid #000;font-weight:normal;">流水号</th>
+                                <th style="width:10%;min-width:70px;border:1px solid #000;font-weight:normal;">外铁框编号</th>
+                            </tr>
+                        </thead>
+                        <tbody class="price-table">
+                            @foreach (var item in Model[i].PrintItems)
+                            {
+                                <tr>
+                                    <th>@item.MRP_NO</th>
+                                    <th>@item.NAME_ENG</th>
+                                    <th>@item.SPC</th>
+                                    <th>@item.UT</th>
+                                    <th>@item.ACTUALLYNUM</th>
+                                    <th>@item.COUNT1</th>
+                                    <th>@item.PCSNUM</th>
+                                    <th>@item.GROWEI</th>
+                                    <th>@item.NETWEI</th>
+                                    <th>@item.LONG</th>
+                                    <th>@item.WIDTH</th>
+                                    <th>@item.HIGH</th>
+                                    <th>@item.MONO</th>
+                                    <th>@item.PONO</th>
+                                    <th>@item.REGOODNO.Substring(@item.REGOODNO.Length - 8)</th>
+                                    <th class="remark-cell" data-id="@item.ID">@item.REMARK</th>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="noboder">
+                                <td class="formValue">制单:</td>
+                                <td class="formValue" colspan="3"></td>
+                                <td class="formValue">QC:</td>
+                                <td class="formValue" colspan="8"></td>
+                                <td class="formValue">仓库:</td>
+                                <td class="formValue" colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+        }
+        else if (i == Model.Count - 1)
+        {
+            var title = "title" + i;
+            <div id="@title" class="tableinfo" style="display:none;page-break-after:unset;">
+                <table>
+                    <thead style="display: table-header-group;">
+                        <tr>
+                            <th class="bill-title price-title tablehead" colspan="16" style="border:none;text-align:center;font-size:18px;font-weight:normal;">广州雄义精密五金有限公司</th>
+                        </tr>
+                        <tr>
+                            <th class="bill-title price-title tablehead" colspan="16" style="border:none;text-align:center;font-size:18px;font-weight:normal;">菲律宾物料交接表</th>
+                        </tr>
+                        <tr>
+                            <th class="formTitle" style="border:none;font-weight:normal;">生产单位‎:</th>
+                            <th class="formValue" style="border:none;text-align:left;font-weight:normal;" colspan="10">@Model[i].GROUPNO</th>
+                            <th class="formTitle" style="border:none;font-weight:normal;text-align:right;" colspan="3">入库日期:</th>
+                            <th class="formValue" style="border:none;text-align:center;font-weight:normal;" colspan="2">@DateTime.Parse(Model[0].PRODUCEDATE).ToString("yyyy-MM-dd")</th>
+                        </tr>
+                        <tr>
+                            <th style="width:10%;border:1px solid #000;font-weight:normal;">‎物料编码</th>
+                            <th style="width:15%;border:1px solid #000;font-weight:normal;">产品型号或名称‎</th>
+                            <th style="width:10%;border:1px solid #000;font-weight:normal;">规格‎</th>
+                            <th style="width:2%;border:1px solid #000;font-weight:normal;">单位‎</th>
+                            <th style="width:3%;border:1px solid #000;font-weight:normal;">入库数量</th>
+                            <th style="width:3%;border:1px solid #000;font-weight:normal;">每箱数量</th>
+                            <th style="width:3%;border:1px solid #000;font-weight:normal;">箱数</th>
+                            <th style="width:2%;border:1px solid #000;font-weight:normal;">毛重</th>
+                            <th style="width:2%;border:1px solid #000;font-weight:normal;">净重</th>
+                            <th style="width:2%;border:1px solid #000;font-weight:normal;">长</th>
+                            <th style="width:2%;border:1px solid #000;font-weight:normal;">宽</th>
+                            <th style="width:2%;border:1px solid #000;font-weight:normal;">高</th>
+                            <th style="width:10%;border:1px solid #000;font-weight:normal;">制令单号</th>
+                            <th style="width:10%;border:1px solid #000;font-weight:normal;">PO#</th>
+                            <th style="width:10%;border:1px solid #000;font-weight:normal;">流水号</th>
+                            <th style="width:10%;min-width:70px;border:1px solid #000;font-weight:normal;">外铁框编号</th>
+                        </tr>
+                    </thead>
+                    <tbody class="price-table">
+                        @foreach (var item in Model[i].PrintItems)
+                        {
+                            <tr>
+                                <th>@item.MRP_NO</th>
+                                <th>@item.NAME_ENG</th>
+                                <th>@item.SPC</th>
+                                <th>@item.UT</th>
+                                <th>@item.ACTUALLYNUM</th>
+                                <th>@item.COUNT1</th>
+                                <th>@item.PCSNUM</th>
+                                <th>@item.GROWEI</th>
+                                <th>@item.NETWEI</th>
+                                <th>@item.LONG</th>
+                                <th>@item.WIDTH</th>
+                                <th>@item.HIGH</th>
+                                <th>@item.MONO</th>
+                                <th>@item.PONO</th>
+                                <th>@item.REGOODNO.Substring(@item.REGOODNO.Length - 8)</th>
+                                <th class="remark-cell" data-id="@item.ID">@item.REMARK</th>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="noboder">
+                            <td class="formValue">制单:</td>
+                            <td class="formValue" colspan="3"></td>
+                            <td class="formValue">QC:</td>
+                            <td class="formValue" colspan="8"></td>
+                            <td class="formValue">仓库:</td>
+                            <td class="formValue" colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+        else
+        {
+            var title = "title" + i;
+            <div id="@title" class="tableinfo" style="display:none;page-break-after: always;">
+                <table>
+                    <thead style="display: table-header-group;">
+                        <tr>
+                            <th class="bill-title price-title tablehead" colspan="16" style="border:none;text-align:center;font-size:18px;font-weight:normal;">广州雄义精密五金有限公司</th>
+                        </tr>
+                        <tr>
+                            <th class="bill-title price-title tablehead" colspan="16" style="border:none;text-align:center;font-size:18px;font-weight:normal;">菲律宾物料交接表</th>
+                        </tr>
+                        <tr>
+                            <th class="formTitle" style="border:none;font-weight:normal;">生产单位‎:</th>
+                            <th class="formValue" style="border:none;text-align:left;font-weight:normal;" colspan="10">@Model[i].GROUPNO</th>
+                            <th class="formTitle" style="border:none;font-weight:normal;text-align:right;" colspan="3">入库日期:</th>
+                            <th class="formValue" style="border:none;text-align:center;font-weight:normal;" colspan="2">@DateTime.Parse(Model[0].PRODUCEDATE).ToString("yyyy-MM-dd")</th>
+                        </tr>
+                        <tr>
+                            <th style="width:10%;border:1px solid #000;font-weight:normal;">‎物料编码</th>
+                            <th style="width:15%;border:1px solid #000;font-weight:normal;">产品型号或名称‎</th>
+                            <th style="width:10%;border:1px solid #000;font-weight:normal;">规格‎</th>
+                            <th style="width:2%;border:1px solid #000;font-weight:normal;">单位‎</th>
+                            <th style="width:3%;border:1px solid #000;font-weight:normal;">入库数量</th>
+                            <th style="width:3%;border:1px solid #000;font-weight:normal;">每箱数量</th>
+                            <th style="width:3%;border:1px solid #000;font-weight:normal;">箱数</th>
+                            <th style="width:2%;border:1px solid #000;font-weight:normal;">毛重</th>
+                            <th style="width:2%;border:1px solid #000;font-weight:normal;">净重</th>
+                            <th style="width:2%;border:1px solid #000;font-weight:normal;">长</th>
+                            <th style="width:2%;border:1px solid #000;font-weight:normal;">宽</th>
+                            <th style="width:2%;border:1px solid #000;font-weight:normal;">高</th>
+                            <th style="width:10%;border:1px solid #000;font-weight:normal;">制令单号</th>
+                            <th style="width:10%;border:1px solid #000;font-weight:normal;">PO#</th>
+                            <th style="width:10%;border:1px solid #000;font-weight:normal;">流水号</th>
+                            <th style="width:10%;min-width:70px;border:1px solid #000;font-weight:normal;">外铁框编号</th>
+                        </tr>
+                    </thead>
+                    <tbody class="price-table">
+                        @foreach (var item in Model[i].PrintItems)
+                        {
+                            <tr>
+                                <th>@item.MRP_NO</th>
+                                <th>@item.NAME_ENG</th>
+                                <th>@item.SPC</th>
+                                <th>@item.UT</th>
+                                <th>@item.ACTUALLYNUM</th>
+                                <th>@item.COUNT1</th>
+                                <th>@item.PCSNUM</th>
+                                <th>@item.GROWEI</th>
+                                <th>@item.NETWEI</th>
+                                <th>@item.LONG</th>
+                                <th>@item.WIDTH</th>
+                                <th>@item.HIGH</th>
+                                <th>@item.MONO</th>
+                                <th>@item.PONO</th>
+                                <th>@item.REGOODNO.Substring(@item.REGOODNO.Length - 8)</th>
+                                <th class="remark-cell" data-id="@item.ID">@item.REMARK</th>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="noboder">
+                            <td class="formValue">制单:</td>
+                            <td class="formValue" colspan="3"></td>
+                            <td class="formValue">QC:</td>
+                            <td class="formValue" colspan="8"></td>
+                            <td class="formValue">仓库:</td>
+                            <td class="formValue" colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    }
+</div>

@@ -1,0 +1,38 @@
+﻿
+@{
+    ViewBag.Title = "MaterialFileForm";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    function submitForm() {
+        if (!$('#form1').formValid()) {
+            return false;
+        }
+        $.submitForm({
+            url: "/ProductTrackManage/Product/SubmitMaterialFile",
+            param: $("#form1").formSerialize(),
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        })
+    }
+</script>
+<form id="form1">
+    <div style="margin-top: 10px; margin-left: 10px; margin-right: 10px;">
+        <table class="form">
+            <tr>
+                <th class="formTitle">物料编码</th>
+                <td class="formValue">
+                    <input id="PRD_NO" name="PRD_NO" type="text" class="form-control required" />
+                </td>
+            </tr>
+            <tr>
+                <th class="formTitle">文件名称</th>
+                <td class="formValue">
+                    <input id="FILE_NAME" name="FILE_NAME" class="form-control required" />
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>
+

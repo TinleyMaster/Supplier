@@ -1,0 +1,909 @@
+﻿@{
+    ViewBag.Title = "ELeEquTypeForm";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script src="~/Content/js/tableExcel/jquery.table2excel.min.js"></script>
+<style>
+    td {
+        border: 1px #00A9FF solid;
+    }
+
+    .ui-jqgrid .ui-jqgrid-bdiv {
+        overflow: hidden;
+    }
+
+    .ui-jqgrid .ui-jqgrid-view input {
+        padding: 6px 0px 0px 0px !important;
+    }
+
+    .ui-jqgrid .table-bordered td {
+        line-height: unset;
+        padding-right: 0px;
+    }
+
+    .ui-jqgrid .ui-jqgrid-btable tbody tr.jqgrow td {
+        overflow: hidden;
+        white-space: unset;
+        padding-right: 0px;
+        word-wrap: unset;
+        word-break: unset;
+        line-height: unset;
+    }
+
+    .ui-jqgrid .ui-jqgrid-view input {
+        margin: unset;
+    }
+</style>
+<script>
+    var AllData, state, returnUrl, isLead = false;
+    var date = new Date(); var lastSel;//在顶部定义
+    var checkDate = date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate();
+    $(function () {
+        $('#newtab').on('click', top.$.ZFinetab.addTab);
+        $('#btnReturn').on('click', top.$.ZFinetab.closeTab);
+        GetParam();
+        initRole();
+        initCheckDate();
+        initForm();
+        gridList();
+        initButton(parseInt(AllData["CHE_ID"]));
+        if (AllData["CHE_ID"] == 2 || AllData["CHE_ID"] == 3 || AllData["CHE_ID"] == 6 || (AllData["CHE_ID"] == 7 && isLead)) {
+            $("#divEdit").show();
+            $("#divMsg").hide();
+        } else {
+            $("#divMsg").show();
+            $("#divEdit").hide();
+            $("#btnSave").attr("disabled", "disabled");
+        }
+        $('input[name="rablWheAcc"]').click(function () {
+            if ($(this).val() == "N") {
+                var total = $("#gridList1").jqGrid('getDataIDs');
+                for (var i = 0; i < total.length; i++) {
+                    var rowData = $("#gridList1").jqGrid('getRowData', total[i]);
+                    $("#gridList1").jqGrid('setRowData', total[i], { QTY_LOST: rowData.QTY_CHK, QTY_OK: "0.00" });
+                    rowData = $("#gridList1").jqGrid('getRowData', total[i]);
+                    if (rowData.QTY_QC != null && rowData.QTY_OK != null && rowData.TY_NO != null, rowData.ITM != null) {
+                        $.ajax({
+                            url: '/ExammineManage/Exammine/UpdateQty',
+                            type: 'POST',
+                            async: false,
+                            dataType: 'JSON',
+                            data: { QTY_QC: rowData.QTY_QC, QTY_OK: rowData.QTY_OK, QTY_CHK: rowData.QTY_CHK, TY_NO: rowData.TY_NO, ITM: rowData.ITM },
+                            success: function (resp) {
+                                top.$.modalMsg(resp.message, resp.state);
+                            },
+                            error: function (e) {
+                                $.modalMsg(e.responseText, "error");
+                            }
+                        });
+                    }
+                }
+                $("#gridList1").jqGrid('setGridParam', {
+                    postData: {
+                        TY_NO: AllData["TY_NO"]
+                    }
+                }).trigger('reloadGrid');
+            }
+
+        })
+    });
+    function newGuid() {
+        var guid = "";
+        for (var i = 1; i <= 32; i++) {
+            var n = Math.floor(Math.random() * 16.0).toString(16);
+            guid += n;
+            if ((i == 8) || (i == 12) || (i == 16) || (i == 20))
+                guid += "-";
+        }
+        return guid;
+    }
+    function initRole() {
+        $.ajax({
+            url: '/ExammineManage/Exammine/WhetherLead',
+            type: 'GET',
+            dataType: 'JSON',
+            async: false,
+            success: function (resp) {
+                isLead = resp;
+                if (!isLead) {
+                    $("#ddlChkDate").attr('disabled', 'disabled');
+                }
+            },
+            error: function () {
+            }
+        });
+    }
+    function GetParam() {
+        var param = location.search;
+        if (param != null && param != "") {
+            var param1 = param.split("&&");
+            state = param1[0].substring(param1[0].indexOf("=") + 1, param1[0].length);
+            AllData = param1[1].substring(param1[1].indexOf("=") + 1, param1[1].length);
+            AllData = eval('(' + decodeURIComponent(AllData) + ')');
+            returnUrl = param1[2].substring(param1[2].indexOf("=") + 1, param1[2].length);
+        }
+    }
+    function initForm() {
+        $("#lblChkNo").text(AllData["TY_NO"]);
+        $("#lblChkDate").text(AllData["TY_DD"]);
+        $("#lblCheckId").text(AllData["TY_NO"]);
+        $("#lblCheckDate").text(AllData["TY_DD"]);
+        $("#ITM").val(AllData["ITM"]);
+        $(".btninfo").removeAttr("disabled");
+        switch (parseInt(AllData["CHE_ID"])) {
+            case 2:
+                $("#btnLabelPrint").attr("disabled", "disabled");
+                $("#btnExport").attr("disabled", "disabled");
+                $("#btnPrint").attr("disabled", "disabled");
+                break;
+            case 3:
+                $("#btnLabelPrint").attr("disabled", "disabled");
+                break;
+            case 4:
+                $("#btnSave").attr("disabled", "disabled");
+                break;
+            case 5:
+                $("#btnSave").attr("disabled", "disabled");
+                break;
+            default:
+
+                break;
+        }
+        $("#ddlQCDate").html("<option value=''>==请选择==</option><option value='" + AllData["CHK_MAN"] + checkDate + "'>" + AllData["CHK_MAN"] + checkDate + "</option>");
+        $.ajax({
+            url: '/ExammineManage/Exammine/GetSupplier?TY_NO=' + AllData["TY_NO"],
+            type: 'GET',
+            dataType: 'JSON',
+            async: false,
+            success: function (resp) {
+                $("#lblSupplier").text(resp);
+                $("#lblSupplierId").html(resp);
+            },
+            error: function () { }
+        });
+
+        $.ajax({
+            url: '/ExammineManage/Exammine/SetTable?TY_NO=' + AllData["TY_NO"],
+            type: 'GET',
+            dataType: 'JSON',
+            async: false,
+            success: function (data) {
+                for (var i = 0; i < data.length; i++) {
+                    $("#lblQcDate").text(data[i].QC_DATE);
+                    $("#lblFinChkDate").text(data[i].CHK_DATE);
+                    $("#lblManDate").text(data[i].MAN_DATE);
+                    var whe_acc = data[i].WHE_ACC == "Y" ? "■接收 □不接收" : "□接收 ■不接收";
+                    var fin_wheacc = data[i].FIN_WHEACC == "" ? "□接收 □不接收" : data[i].FIN_WHEACC == "Y" ? "■接收 □不接收" : "□接收 ■不接收";
+                    $("#lblDisQuaDes").text(data[i].DISQUA_DES);
+                    $("#lblWheAcc").text(whe_acc);
+                    $("#lblDispose").text(data[i].DIS_WAY);
+                    $("#lblFinWheAcc").text(fin_wheacc);
+                    var ele_aut = data[i].ELE_AUT == "Y" ? "■符合 □不符合 □不适用" : data[i].ELE_AUT == "N" ? "□符合 ■不符合 □不适用" : "□符合 □不符合 ■不适用";
+                    var micplathi = data[i].MICPLA_THI == "Y" ? "■合格 □不合格" : "□合格 ■不合格";
+                    var mod_mat_spe = data[i].MOD_MAT_SPE == "Y" ? "■正确 □不正确 " : "□正确  ■不正确 ";
+                    var pack = data[i].PACK == "Y" ? "■合格 □不合格" : "□合格 ■不合格";
+                    var LAMP_BEAD = data[i].LAMP_BEAD == "N" ? "■不适用" : "□不适用";
+                    $("#lblEleAut").text(ele_aut);
+                    $("#lblMicplaThi").text(micplathi);
+                    $("#lblModMatSpc").text(mod_mat_spe);
+                    $("#lblVol").text(data[i].VOL);
+                    $("#lblPow").text(data[i].POW);
+                    $("#LAMP_BEAD").text(LAMP_BEAD);
+                    $("#lblLamWireTra").text(data[i].LAM_WIRE_TRA == "Y" ? "■符合 □不符合 □不适用" : data[i].LAM_WIRE_TRA == "N" ? "□符合 ■不符合 □不适用" : "□符合 □不符合 ■不适用");
+                    $("#lblLigonTes").text(data[i].LIGON_TES == "Y" ? "■合格 □不合格" : "□合格 ■不合格");
+                    $("#lblWireLen").text(data[i].WIRE_LEN == "Y" ? "■符合 □不符合 □不适用" : data[i].WIRE_LEN == "N" ? "□符合 ■不符合 □不适用" : "□符合 □不符合 ■不适用");
+                    $("#lblLinparDegoftig").text(data[i].LINPAR_DEGOFTIG == "Y" ? "■合格 □不合格" : "□合格 ■不合格");
+                    $("#lblCoreOfCab").text(data[i].COREOFCAB == "Y" ? "■符合 □不符合 □不适用" : data[i].COREOFCAB == "N" ? "□符合 ■不符合 □不适用" : "□符合 □不符合 ■不适用");
+                    $("#lblAcc").text(data[i].ACC == "Y" ? "■合格 □不合格" : "□合格 ■不合格");
+                    $("#lblLamWei").text(data[i].LAM_WEI == "Y" ? "■符合 □不符合 □不适用" : data[i].LAM_WEI == "N" ? "□符合 ■不符合 □不适用" : "□符合 □不符合 ■不适用");
+                    $("#lblSur").text(data[i].SUR == "Y" ? "■合格 □不合格" : "□合格 ■不合格");
+                    $("#lblLamshrThi").text(data[i].LAMSHR_THI == "Y" ? "■符合 □不符合 □不适用" : data[i].LAMSHR_THI == "N" ? "□符合 ■不符合 □不适用" : "□符合 □不符合 ■不适用");
+                    $("#lblPackWhePro").text(data[i].PACK_WHE_PRO == "Y" ? "■合格 □不合格" : "□合格 ■不合格");
+                    $("#sltDispose").val(data[i].DIS_WAY); 
+                    if (data[i].QC_DATE != "") {
+                        $("#ddlQCDate").html("<option value='" + data[i].QC_DATE + "'>" + data[i].QC_DATE + "</option>");
+                    }
+                    $("#ddlChkDate").val(data[i].CHK_DATE);
+                    $("#txtManDate").val(data[i].MAN_DATE);
+                    $("#txtDisQuaDes").html(data[i].DISQUA_DES);
+                    $("#txtVol").val(data[i].VOL);
+                    $("#txtPow").val(data[i].POW);
+                    $("input[name='rablWheAcc'][value='" + data[i].WHE_ACC + "']").attr("checked", true);
+                    $("input[name='rablFinWheAcc'][value='" + data[i].FIN_WHEACC + "']").attr("checked", true);
+                    $("input[name='rablEleAut'][value='" + data[i].ELE_AUT + "']").attr("checked", true);
+                    $("input[name='rablMicPlaThi'][value='" + data[i].MICPLA_THI + "']").attr("checked", true);
+                    $("input[name='rablkModMatSpc'][value='" + data[i].MOD_MAT_SPE + "']").attr("checked", true);
+                    $("input[name='rablFinWheAcc'][value='" + data[i].PACK + "']").attr("checked", true);
+                    $("input[name='rablLamWireTra'][value='" + data[i].LAM_WIRE_TRA + "']").attr("checked", true);
+                    $("input[name='rablLigOnTes'][value='" + data[i].LIGON_TES + "']").attr("checked", true);
+                    $("input[name='rablWireLen'][value='" + data[i].WIRE_LEN + "']").attr("checked", true);
+                    $("input[name='rablLinParDegOfTig'][value='" + data[i].LINPAR_DEGOFTIG + "']").attr("checked", true);
+                    $("input[name='rablCoreOfCab'][value='" + data[i].COREOFCAB + "']").attr("checked", true);
+                    $("input[name='rablAcc'][value='" + data[i].ACC + "']").attr("checked", true);
+                    $("input[name='rablLamWei'][value='" + data[i].LAM_WEI + "']").attr("checked", true);
+                    $("input[name='rablSur'][value='" + data[i].SUR + "']").attr("checked", true);
+                    $("input[name='rablLamShrThi'][value='" + data[i].LAMSHR_THI + "']").attr("checked", true);
+                    $("input[name='rablPackWhePro'][value='" + data[i].PACK_WHE_PRO + "']").attr("checked", true);
+                    $("input[name='LAMP_BEAD'][value='" + data[i].LAMP_BEAD + "']").attr("checked", true);
+
+                }
+
+            },
+            error: function () { }
+        });
+    }
+    function initCheckDate() {
+        var str = "<option value=''>==请选择==</option>";
+        str += "<option value='陆永列" + checkDate + "'  >陆永列" + checkDate + "</option>";
+        $("#ddlChkDate").html(str);
+    }
+    function initButton(keyValue) {
+        switch (keyValue) {
+            case 2:
+                $("#btnLabelPrint").attr("disabled", "disabled");
+                $("#btnExport").attr("disabled", "disabled");
+                $("#btnPrint").attr("disabled", "disabled");
+                break;
+            case 3:
+                $("#btnLabelPrint").attr("disabled", "disabled");
+                break;
+            case 4:
+                if (!parseInt(AllData["QTY_LOST_RTN"]) > 0) {
+                    $("#btnSave").attr("disabled", "disabled");
+                }
+                break;
+            case 7:
+                break;
+            default:
+
+                break;
+        }
+    }
+    function ExportAreaWord() {
+        initForm();
+        $("#divMsg").wordExport(AllData["TY_NO"]);
+    }
+    function gridList() {
+        var $gridList = $("#gridList1");
+        $gridList.dataGrid({
+            url: "/ExammineManage/Exammine/GetEleEquTypeList",
+            height: 'auto',
+            width: '85%',
+            postData: {
+                TY_NO: AllData["TY_NO"]
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: 'TY_NO', name: 'TY_NO', hidden: true },
+                { label: 'ITM', name: 'ITM', hidden: true },
+                { label: '物料编码', name: 'PRD_NO', width: 110, align: 'left' },
+                { label: '产品名称', name: 'PRD_NAME', width: 120, align: 'left' },
+                { label: '产品规格', name: 'SPC', width: 120, align: 'left' },
+                {
+                    label: '数量', name: 'QTY_CHK', width: 40, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '抽检数量', name: '', width: 60, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        var num = parseFloat(rowObject.QTY_CHK);
+                        var result;
+                        if (num < 2.0) {
+                            result = num;
+                        }
+                        else if (num >= 2.0 && num <= 8.0) {
+                            result = 2.0;
+                        }
+                        else if (num >= 9.0 && num <= 15.0) {
+                            result = 3.0;
+                        }
+                        else if (num >= 16.0 && num <= 25.0) {
+                            result = 5.0;
+                        }
+                        else if (num >= 26.0 && num <= 50.0) {
+                            result = 8.0;
+                        }
+                        else if (num >= 51.0 && num <= 90.0) {
+                            result = 13.0;
+                        }
+                        else if (num >= 91.0 && num <= 150.0) {
+                            result = 20.0;
+                        }
+                        else if (num >= 151.0 && num <= 280.0) {
+                            result = 32.0;
+                        }
+                        else if (num >= 281.0 && num <= 500.0) {
+                            result = 50.0;
+                        }
+                        else if (num >= 501.0 && num <= 1200.0) {
+                            result = 80.0;
+                        }
+                        else if (num >= 1201.0 && num <= 3200.0) {
+                            result = 125.0;
+                        }
+                        else if (num >= 3201.0 && num <= 10000.0) {
+                            result = 200.0;
+                        }
+                        else if (num >= 10001.0 && num <= 35000.0) {
+                            result = 315.0;
+                        }
+                        else if (num >= 35001.0 && num <= 150000.0) {
+                            result = 500.0;
+                        }
+                        else if (num >= 150001.0 && num <= 500000.0) {
+                            result = 800.0;
+                        }
+                        else {
+                            result = 1250.0;
+                        }
+                        return result;
+                    }
+                },
+                {
+                    label: '合格数量', name: 'QTY_OK', width: 60, align: 'left', editable: true, editrules: { number: true },
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '报废数量', name: 'QTY_QC', width: 60, align: 'left', editable: true, editrules: { number: true },
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '不合格数量', name: 'QTY_LOST', width: 80, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: '采购单号', name: 'BIL_NO', width: 90, align: 'left' },
+                { label: '送检区', name: 'CHK_AREA', width: 60, align: 'left' }
+            ],
+            cellEdit: false,
+            cellsubmit: 'clientArray',
+            onCellSelect: function (rowid, index, contents, event) {
+                var total = $("#gridList1").jqGrid('getDataIDs');
+                for (var i = 0; i < total.length; i++) {
+                    $("#gridList1").editRow(total[i]);
+                }
+                $(".ui-jqgrid .ui-jqgrid-view #gridList1 input[type=text]").focus(function () {
+                    $(this).get(0).select();
+                });
+                $(".ui-jqgrid .ui-jqgrid-view #gridList1 input[type=text]").keydown(function (e) {
+                    if (e.keyCode == 13) {
+                        var name = $(this).attr("name");
+                        var rowid = $(this).attr("rowid");
+                        var rowData = $("#gridList1").jqGrid('getRowData', rowid);
+                        var obj = $("#gridList1").jqGrid("getDataIDs");
+                        for (var i = 0; i < obj.length; i++) {
+                            var row = $("#gridList1").jqGrid('getRowData', obj[i]);
+                            var parameter = {
+                                url: "/ExammineManage/Exammine/UpdateQty",
+                                mtype: "POST",
+                                extraparam: {
+                                    "TY_NO": row.TY_NO,
+                                    "ITM": row.ITM,
+                                    "QTY_CHK": row.QTY_CHK,
+                                },
+                                successfunc: function (XHR) {
+                                    var data = $.parseJSON(XHR.responseText);
+                                    $.modalMsg(data.message, data.state);
+                                }
+                            }
+                            $("#gridList1").saveRow(obj[i], parameter);
+                        }
+                        $("#gridList1").jqGrid('setGridParam', {
+                            postData: {
+                                TY_NO: AllData["TY_NO"]
+                            }
+                        }).trigger('reloadGrid');
+                    }
+                });
+            }
+        });
+        $.ajax({
+            url: '/ExammineManage/Exammine/GetEleEquTypeList',
+            type: 'GET',
+            data: { TY_NO: AllData["TY_NO"] },
+            dataType: 'JSON',
+            success: function (data) {
+                var trs = "";
+                for (var i = 0; i < data.length; i++) {
+                    var QTY_CHK = data[i].QTY_CHK == null ? 0 : parseFloat(data[i].QTY_CHK).toFixed(2);
+                    var QTY_OK = data[i].QTY_OK == null ? 0 : parseFloat(data[i].QTY_OK).toFixed(2);
+                    var QTY_LOST = data[i].QTY_LOST == null ? 0 : parseFloat(data[i].QTY_LOST).toFixed(2);
+                    var QTY_QC = data[i].QTY_QC == null ? 0 : parseFloat(data[i].QTY_QC).toFixed(2);
+                    var CHK_AREA = data[i].CHK_AREA == null ? "" : data[i].CHK_AREA;
+                    if (i != data.length - 1) {
+                        trs += "<tr><td class='td_left' style='border: 1px #00A9FF solid;border-left:none;'>" + data[i].PRD_NO + "</td><td style='border: 1px #00A9FF solid;'>" + data[i].PRD_NAME + "</td><td style='border: 1px #00A9FF solid;'>" +
+                            data[i].SPC + "</td><td style='border: 1px #00A9FF solid;'>"
+                            + QTY_CHK + "</td><td style='border: 1px #00A9FF solid;'>" + QTY_QC + "</td><td style='border: 1px #00A9FF solid;'>" + QTY_OK + "</td><td style='border: 1px #00A9FF solid;'>"
+                            + QTY_LOST + "</td><td style='border: 1px #00A9FF solid;'>" + data[i].BIL_NO + "</td><td style='border: 1px #00A9FF solid;'>" + CHK_AREA + "</td></tr>";
+                    } else {
+                        trs += "<tr><td class='td_left' style='border: 1px #00A9FF solid;border-left:none;border-bottom:none;'>" + data[i].PRD_NO + "</td><td style='border: 1px #00A9FF solid;border-bottom:none;'>" +
+                            data[i].PRD_NAME + "</td><td style='border: 1px #00A9FF solid;border-bottom:none;'>" + data[i].SPC + "</td><td style='border: 1px #00A9FF solid;border-bottom:none;'>"
+                            + QTY_CHK + "</td><td style='border: 1px #00A9FF solid;border-bottom:none;'>" + QTY_QC + "</td><td style='border: 1px #00A9FF solid;border-bottom:none;'>" + QTY_OK + "</td><td style='border: 1px #00A9FF solid;border-bottom:none;'>"
+                            + QTY_LOST + "</td><td style='border: 1px #00A9FF solid;border-bottom:none;'>" + data[i].BIL_NO + "</td><td style='border: 1px #00A9FF solid;border-bottom:none;'>" + CHK_AREA + "</td></tr>";
+                    }
+
+                }
+                $(trs).insertAfter("#tbody");
+                $("#tbody").remove();
+            }
+
+        });
+    }
+    function btn_back() {
+        //top.$(".content-tabs .page-tabs .active.menuTab i").click();
+        window.location.href = returnUrl;
+    }
+    function SaveElectrical() {
+        if (isLead && parseInt(AllData["CHE_ID"]) == 7) {
+            if ($("#ddlChkDate").val() == "") {
+                $("#ddlChkDate").get(0).selectedIndex = 1;
+            }
+        }
+        var postdata = $("#form1").formSerialize();
+        $.submitForm({
+            url: "/ExammineManage/Exammine/SaveElectrical",
+            param: postdata,
+            dataType: 'JSON',
+            success: function (resp) {
+                AllData["CHE_ID"] = 7;
+                initForm();
+                if (resp.state == "success") {
+                    $("#btnLabelPrint").removeAttr("disabled");
+                    $("#btnExport").removeAttr("disabled");
+                    $("#btnPrint").removeAttr("disabled");
+                    $("#btnSave").attr("disabled", "disabled");
+                    initForm();
+                } else {
+                    $.modalMsg(resp.message, "error");
+                }
+            },
+            error: function (resp) {
+                console.log(resp);
+            }
+        })
+    }
+    function btn_tagPrint() {
+        var href = "/ExammineManage/Exammine/LabelPrint?TY_NO=" + AllData["TY_NO"] + "&&prdNo=" + AllData["PRD_NO"];
+        window.location.href = href;
+    }
+    function btn_print() {
+        var href = "/ExammineManage/Exammine/ELeEquTypePrint?items=" + AllData["TY_NO"] + "&&returnUrl=" + returnUrl;
+        window.location.href = href;
+    }
+    function ExportExcel() {
+        $("#exceltable").table2excel({
+            //exceltable为存放数据的table
+            // 不被导出的表格行的CSS class类
+            preserveColors: true,
+            // 导出的Excel文档的名称
+            name: AllData["TY_NO"],
+            // Excel文件的名称
+            filename: AllData["TY_NO"] + ".xls",
+            bootstrap: true
+        });
+    }
+</script>
+<div>
+    <div id="divEdit">
+        <form id="form1">
+            <table cellpadding="0" cellspacing="0" align="center" style="border:1px #00A9FF solid;width: 85%;">
+                <tr><td colspan="6" style="font-size:15pt; font-weight:bold; border-bottom:1px #00A9FF solid; text-align:center;">广州雄义精密五金有限公司</td></tr>
+                <tr><td colspan="6" style="font-size:12pt; font-weight:bold; text-align:center; border-bottom:1px #00A9FF solid;">电器类检验报告</td></tr>
+                <tr>
+                    <td class="right bottom">供应商</td>
+                    <td class="right bottom"><label id="lblSupplier"></label></td>
+                    <td class="right bottom">检验单号</td>
+                    <td class="right bottom"><label id="lblChkNo"></label><input type="hidden" id="ITM" /></td>
+                    <td class="right bottom">检验日期</td>
+                    <td class="bottom"><label id="lblChkDate"></label></td>
+                </tr>
+                <tr>
+                    <td colspan="6" class="bottom">
+                        <table id="gridList1"></table>
+                    </td>
+                </tr>
+                <tr>
+                    <td rowspan="10" style="vertical-align:middle; text-align:center;" class="bottom right">检<br />验<br />项<br />目</td>
+                    <td colspan="5" class="bottom">产品各部分材料及规格：</td>
+                </tr>
+                <tr>
+                    <td>1.电器认证：</td>
+                    <td colspan="2" class="right">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablEleAut" value="Y" checked="checked" />符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablEleAut" value="N" />不符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablEleAut" value="F" />不适用
+                            </label>
+                        </div>
+                    </td>
+                    <td>8.云母片厚度符合样板：</td>
+                    <td colspan="2">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablMicPlaThi" value="Y" checked="checked" />符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablMicPlaThi" value="N" />不符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablMicPlaThi" value="F" />不适用
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>2.型号、材料、规格：</td>
+                    <td colspan="2" class="right">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablkModMatSpc" value="Y" checked="checked" />正确
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablkModMatSpc" value="N" />不正确
+                            </label>
+                        </div>
+                    </td>
+                    <td colspan="2">
+                        9.灯头、灯珠标识：电压<input type="text" id="txtVol" class="txt width" />V，功率<input type="text" id="txtPow" class="txt width" />W
+                        <div class="checkbox-inline">
+                            <label class="checkbox">
+                                <input type="checkbox" name="LAMP_BEAD" value="N" />不适用
+                            </label>
+                        </div>
+                    </td>
+
+                </tr>
+                <tr>
+                    <td>3.灯头/电线/变压器等标识：</td>
+                    <td colspan="2" class="right">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLamWireTra" value="Y" checked="checked" />符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLamWireTra" value="N" />不符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLamWireTra" value="F" />不适用
+                            </label>
+                        </div>
+                    </td>
+                    <td>10.点灯测试：</td>
+                    <td colspan="2">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLigOnTes" value="Y" checked="checked" />合格
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLigOnTes" value="N" />不合格
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>4.电线长度：</td>
+                    <td colspan="2" class="right">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablWireLen" value="Y" checked="checked" />符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablWireLen" value="N" />不符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablWireLen" value="F" />不适用
+                            </label>
+                        </div>
+                    </td>
+                    <td>11.连接部位松紧度是否达到要求：</td>
+                    <td colspan="2">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLinParDegOfTig" value="Y" checked="checked" />合格
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLinParDegOfTig" value="N" />不合格
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>5.线芯：</td>
+                    <td colspan="2" class="right">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablCoreOfCab" value="Y" checked="checked" />符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablCoreOfCab" value="N" />不符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablCoreOfCab" value="F" />不适用
+                            </label>
+                        </div>
+                    </td>
+                    <td>12.附件是否正确：</td>
+                    <td colspan="2">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablAcc" value="Y" checked="checked" />正确
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablAcc" value="N" />不正确
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>6.灯头吊重测试（单针250g，双针500g）：</td>
+                    <td colspan="2" class="right">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLamWei" value="Y" checked="checked" />符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLamWei" value="N" />不符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLamWei" value="F" />不适用
+                            </label>
+                        </div>
+                    </td>
+                    <td>13.表面是否达到要求：</td>
+                    <td colspan="2">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablSur" value="Y" checked="checked" />合格
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablSur" value="N" />不合格
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="bottom">7.灯头弹片厚度与样板相符：</td>
+                    <td colspan="2" class="right bottom">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLamShrThi" value="Y" checked="checked" />符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLamShrThi" value="N" />不符合
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablLamShrThi" value="F" />不适用
+                            </label>
+                        </div>
+                    </td>
+                    <td class="bottom">14.包装是否可以保护产品：</td>
+                    <td colspan="2" class="bottom">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablPackWhePro" value="Y" checked="checked" />合格
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablPackWhePro" value="N" />不合格
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+                <tr><td colspan="5" class="bottom">*不合格内容描述：</td></tr>
+                <tr><td colspan="5" class="bottom" style="overflow:hidden;"><textarea id="txtDisQuaDes" class="form-control" style="width:100%;"></textarea></td></tr>
+                <tr>
+                    <td class="bottom right" style="width:100px; text-align:center;">检验判定</td>
+                    <td class="bottom right">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablWheAcc" value="Y" checked="checked" />接收
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablWheAcc" value="N" />不接收
+                            </label>
+                        </div>
+                    </td>
+                    <td class="bottom right" align="center">不良品处理</td>
+                    <td class="bottom right">
+                        <select id="sltDispose" enableviewstate="true">
+                            <option selected="selected" value="">==请选择==</option>
+                            <option value="退货">退货</option>
+                            <option value="入不良品仓">入不良品仓</option>
+                            <option value="报废">报废</option>
+                        </select>
+                    </td>
+                    <td class="bottom right" align="center">最终判定（组长以上人员）</td>
+                    <td class="bottom">
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablFinWheAcc" value="Y" />接收
+                            </label>
+                        </div>
+                        <div class="radio-inline">
+                            <label class="radio">
+                                <input type="radio" name="rablFinWheAcc" value="N" />不接收
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="right">QC/日期：<select id="ddlQCDate" Width="150px"></select></td>
+                    <td class="right">审核/日期：<select id="ddlChkDate" Width="150px"></select></td>
+                    <td class="right"><input type="radio" name="rablAgree" value="Y" checked="checked" />同意<input type="radio" name="rablAgree" value="N" />不同意</td>
+                    <td colspan="2" style="text-align:center;">主管/日期：<input type="text" id="txtManDate" class="txt" /></td>
+                </tr>
+            </table>
+        </form>
+    </div>
+    <div id="divMsg">
+        <table id="exceltable" align="center" style="border:1px solid #00A9FF;font-size:10px;width:90%;table-layout: fixed;">
+            <tr>
+            <th colspan="9" align='center' style="font-size:15pt; font-weight:bold; border-bottom:1px #00A9FF solid; text-align:center;border-right:1px #00A9FF solid;">广州雄义精密五金有限公司</th>
+            </tr>
+            <tr>
+            <th colspan="9" align='center'  style="font-size:12pt; font-weight:bold; text-align:center; border-bottom:1px #00A9FF solid;border-right:1px #00A9FF solid;">电器类检验报告</th>
+            </tr>
+            <tr>
+                <td style="border-right:1px solid #00A9FF;border-bottom:1px solid #00A9FF;">供应商</td>
+                <td style="border-right:1px solid #00A9FF;border-bottom:1px solid #00A9FF" colspan="2"><label id="lblSupplierId"></label></td>
+                <td style="border-right:1px solid #00A9FF;border-bottom:1px solid #00A9FF">检验单号</td>
+                <td style="border-right:1px solid #00A9FF;border-bottom:1px solid #00A9FF" colspan="2"><label id="lblCheckId"></label></td>
+                <td style="border-right:1px solid #00A9FF;border-bottom:1px solid #00A9FF">检验日期</td>
+                <td style="border-right:1px solid #00A9FF;" colspan="2"><label id="lblCheckDate" ></label></td>
+            </tr>
+            <tr>
+                <td style="border: 1px #00A9FF solid;border-top:none;border-left:none;">物料编码</td>
+                <td style="border: 1px #00A9FF solid;border-top:none;">产品名称</td>
+                <td style="border: 1px #00A9FF solid;border-top:none;">产品规格</td>
+                <td style="width:40px;border: 1px #00A9FF solid;border-top:none;">数量‎</td>
+                <td style="width:55px;border: 1px #00A9FF solid;border-top:none;">抽检数量‎</td>
+                <td style="width:55px;border: 1px #00A9FF solid;border-top:none;">合格数量‎</td>
+                <td style="width:65px;border: 1px #00A9FF solid;border-top:none;">不合格数‎量</td>
+                <td style="width:83px;border: 1px #00A9FF solid;border-top:none;">采购单号‎</td>
+                <td style="width:40px;border: 1px #00A9FF solid;border-top:none;border-right:1px #00A9FF solid;">送检区‎‎</td>
+            </tr>
+            <tr id="tbody"></tr>
+            <tr>
+                <td rowspan="10" style="border-right:1px #00A9FF solid; border-bottom:1px #00A9FF solid; vertical-align:middle; text-align:center;">检验项目</td>
+                <td colspan="8" style="border-bottom:1px #00A9FF solid;border-right:1px #00A9FF solid;">产品各部分材料及规格：</td>
+            </tr>
+            <tr>
+                <td style="border-right:1px #00A9FF solid;">1.电器认证：</td>
+                <td colspan="3" style="border-right:1px #00A9FF solid;"><label id="lblEleAut"></label></td>
+                <td style="border-right:1px #00A9FF solid;">8.云母片厚度符合样板：</td>
+                <td colspan="3"><label id="lblMicplaThi"></label></td>
+            </tr>
+            <tr>
+                <td style="border:1px #00A9FF solid;border-left:none;">2.型号、材料、规格：</td>
+                <td colspan="3" style="border:1px solid #00A9FF;"><label id="lblModMatSpc"></label></td>
+                <td colspan="3" style="border:1px solid #00A9FF;">9.灯头、灯珠标识：电压 <label id="lblVol"></label>V，功率 <label id="lblPow"></label>W</td>
+                <td><label id="LAMP_BEAD"></label></td>
+            </tr>
+            <tr>
+                <td style="border:1px #00A9FF solid;border-left:none;">3.灯头/电线/变压器等标识：</td>
+                <td colspan="3" style="border:1px #00A9FF solid;"><label id="lblLamWireTra"></label></td>
+                <td style="border:1px #00A9FF solid;">10.点灯测试：</td>
+                <td colspan="3" style="border:1px #00A9FF solid;"><label id="lblLigonTes"></label></td>
+            </tr>
+            <tr>
+                <td style="border:1px #00A9FF solid;border-left:none;">4.电线长度：</td>
+                <td colspan="3" style="border:1px #00A9FF solid;"><label id="lblWireLen"></label></td>
+                <td style="border:1px #00A9FF solid;">11.连接部位松紧度是否达到要求：</td>
+                <td colspan="3" style="border:1px #00A9FF solid;"><label id="lblLinparDegoftig"></label></td>
+            </tr>
+            <tr>
+                <td style="border:1px #00A9FF solid;border-left:none;">5.线芯：</td>
+                <td colspan="3" style="border:1px #00A9FF solid;"><label id="lblCoreOfCab"></label></td>
+                <td style="border:1px #00A9FF solid;">12.附件是否正确：</td>
+                <td colspan="3" style="border:1px #00A9FF solid;"><label id="lblAcc"></label></td>
+            </tr>
+            <tr>
+                <td style="border:1px #00A9FF solid;border-left:none;">6.灯头吊重测试（单针250g，双针500g）：</td>
+                <td colspan="3" style="border:1px #00A9FF solid;"><label id="lblLamWei"></label></td>
+                <td style="border:1px #00A9FF solid;">13.表面是否达到要求：</td>
+                <td colspan="3" style="border:1px #00A9FF solid;"><label id="lblSur"></label></td>
+            </tr>
+            <tr>
+                <td style="border:1px #00A9FF solid;border-left:none;">7.灯头弹片厚度与样板相符：</td>
+                <td colspan="3" style="border:1px #00A9FF solid; border-bottom:1px #00A9FF solid;"><label id="lblLamshrThi"></label></td>
+                <td style="border:1px #00A9FF solid;">14.包装是否可以保护产品：</td>
+                <td colspan="3" style="border:1px #00A9FF solid;"><label id="lblPackWhePro"></label></td>
+            </tr>
+            <tr><td colspan="8" style="border-right:1px #00A9FF solid;">*不合格内容描述：</td></tr>
+            <tr><td colspan="8" style="border-bottom:1px #00A9FF solid;border-right:1px #00A9FF solid;"><label id="lblDisQuaDes"></label></td></tr>
+            <tr>
+                <td style="border-bottom:1px #00A9FF solid; border-right:1px #00A9FF solid;  text-align:center;">检验判定</td>
+                <td style="border-bottom:1px #00A9FF solid; border-right:1px #00A9FF solid;" colspan="2"><label id="lblWheAcc"></label></td>
+                <td style="border-bottom:1px #00A9FF solid; border-right:1px #00A9FF solid; text-align:center;">不良品处理</td>
+                <td style="border-bottom:1px #00A9FF solid; border-right:1px #00A9FF solid;" colspan="2">&nbsp;<label id="lblDispose"></label></td>
+                <td style="border-bottom:1px #00A9FF solid; border-right:1px #00A9FF solid;">最终判定（组长以上人员）</td>
+                <td style="border-bottom:1px #00A9FF solid;border-right:1px #00A9FF solid;" colspan="2"><label id="lblFinWheAcc"></label></td>
+            </tr>
+            <tr>
+                <td colspan="3" style="border-right:1px #00A9FF solid;">QC/日期：<label id="lblQcDate"></label></td>
+                <td colspan="3" style="border-right:1px #00A9FF solid;">审核/日期：<label id="lblFinChkDate"></label></td>
+                <td colspan="3" style="text-align:center;border-right:1px #00A9FF solid;">主管/日期：<label id="lblManDate"></label></td>
+            </tr>
+        </table>
+    </div><br />
+    <div style="margin-left:15%;">
+        <div style="float:left; margin-left:15%;">
+            <input type="submit" id="btnSave" value="保存" class="btn btninfo" onclick="SaveElectrical()" />&nbsp;&nbsp;
+            <input type="button" id="btnLabelPrint" value="标签打印" class="btn btninfo" style="width:60px;" onclick="btn_tagPrint()" />&nbsp;&nbsp;
+            <input type="button" id="btnExport" value="导出Word" class="btn btninfo" onclick="ExportAreaWord()" />&nbsp;&nbsp;
+            <input type="button" id="btnExport1" value="导出Excel" class="btn btninfo" onclick="ExportExcel()" />&nbsp;&nbsp;
+            <input type="button" id="btnPrint" value="打印" class="btn btninfo" onclick="btn_print()" />&nbsp;&nbsp;
+            <input type="button" id="btnReturn" value="返回" class="btn btninfo" onclick="btn_back()" />
+        </div>
+        <a id="newtab" class="menuItem" style="display:none" data-id="" href="" data-index="3"></a>
+    </div>
+</div>

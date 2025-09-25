@@ -1,0 +1,194 @@
+﻿@{
+    ViewBag.Title = "厂商更改";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        $("#OrderNO").blur(function () {
+            $.ajax({
+                url: '/PurchaseManage/Purchase/GetOldSNM',
+                type: 'GET',
+                data: { OrderNO: $("#OrderNO").val() },
+                dataType: 'json',
+                success: function (data) {
+                    if (data.oldNo != null && data.oldSNM != null) {
+                        $("#oldNo").html(data.oldNo);
+                        $("#oldSNM").html(data.oldSNM);
+                        gridList();
+                    } else {
+                        $("#OLD_CUS_NAME").css("color","red").html("无此订单");
+                    }
+                },
+                error: function () { }
+            });
+        });
+    });
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            height: $(window).height() - 178,
+            url: "/PurchaseManage/Purchase/GetOrderDetail",
+            postData: {
+                OrderNO: $("#OrderNO").val() 
+            },
+            colModel: [
+                { label: "主键", name: "ID", hidden: true, key: true },
+                { label: "采购单号", name: "os_no", width: 80, align: "left" },
+                { label: "项次", name: "itm", width: 40, align: "left" },
+                { label: "品号", name: "prd_no", width: 120, align: "left" },
+                { label: "品名", name: "prd_name", width: 200, align: "left" },
+                {
+                    label: "数量", name: "qty", width: 50, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                {
+                    label: "入库累积", name: "qty_rk", width: 60, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "验收累积", name: "qty_ys", width: 60, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "已交数量", name: "qty_ps", width: 60, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "单价", name: "up", width: 50, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "金额", name: "amt", width: 50, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                {
+                    label: "税率", name: "tax_rto", width: 50, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                {
+                    label: "是否外发", name: "IsOut", width: 60, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return cellvalue == "N" ? "否" : "是";
+                        } else {
+                            return "";
+                        }
+
+                    }
+                },
+                {
+                    label: "是否确认", name: "IsAfirm", width: 60, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return cellvalue == "N" ? "否" : "是";
+                        } else {
+                            return "";
+                        }
+
+                    }
+                }
+            ],
+            rowNum:-1
+        });
+    }
+    function btn_confirm() {
+        $.submitForm({
+            url: "/PurchaseManage/Purchase/ChangeSupplier",
+            param: { newSupplier: $("#newSupplier").val(), oldSupplier: $("#oldNo").text(), orderNo: $("#OrderNO").val()},
+            success: function () {
+               $("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+</script>
+<div class="topPanel" style="height:200px;overflow: hidden;">
+    <table style="margin:10px 18%">
+        <tr>
+            <td>
+                <form class="form-inline" role="form">
+                    <div class="form-group">
+                        <label>采购单号：</label>
+                        <div class="input-group">
+                            <input type="text" id="OrderNO" class="form-control" placeholder="请输入采购单号" />
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-left: 15px;">
+                        <label>新厂商代号：</label>
+                        <div class="input-group">
+                            <input id="newSupplier" type="text" value="" class="form-control" />
+                        </div>
+                    </div>
+                </form>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <form class="form-inline">
+                    <div class="form-group" style="margin-left: 15px;">
+                        <label>原厂商：</label>
+                        <div class="input-group">
+                            <label id="oldNo"></label>
+                            <label id="oldSNM"></label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="btn-group">
+                            <a id="snm_confirm" class="btn btn-primary dropdown-text" onclick="btn_confirm()">确认</a>
+                        </div>
+                    </div>
+                </form>
+            </td>
+        </tr>
+    </table>
+
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+</div>
+

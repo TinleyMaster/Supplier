@@ -1,0 +1,306 @@
+﻿@{
+    ViewBag.Title = "检验派单";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        initDate();
+        gridList();
+        smallGridList();
+        GetQualityMan();
+    });
+    function hideTable()
+    {
+        $("#smallTable").css('display', 'none');
+        $("#gridList").setGridHeight($(window).height() - 178);
+    }
+    function initDate() {
+        var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth() + 1;
+        var date = d.getDate() - 7;
+        if (date <= 0) {
+            month = month - 1;
+            if (month == 0) {
+                month = 12;
+                year = year - 1;
+            }
+
+            switch (month) {
+                case 1:
+                case 3:
+                case 5:
+                case 7:
+                case 8:
+                case 10:
+                case 12:
+                    date = 31 + date;
+                    break;
+                case 4:
+                case 6:
+                case 9:
+                case 11:
+                    date = 30 + date;
+                    break;
+                case 2:
+                    if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                        date = 29 + date;
+                    } else {
+                        date = 28 + date;
+                    }
+                    break;
+            }
+
+        }
+        var start = year + '-' + lay.digit(month) + '-' + lay.digit(date);
+        var end = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+       $.rangeDate("#startDate", "#endDate");
+        $('#startDate').val(start);
+        $('#endDate').val(end);
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ExammineManage/Exammine/GetExammineList",
+            height: $(window).height() - 400,
+            postData: {
+                startDate: $.trim($("#startDate").val()),
+                endDate: $.trim($("#endDate").val()),
+                prdNo: $.trim($("#prdNo").val()),
+                supplier: $.trim($("#supplier").val()),
+                tag: $.trim($("#tag").val())
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: "检验单号", name: "TY_NO", hidden: true },
+                { label: "BIL_NO", name: "BIL_NO", hidden: true },
+                {
+                    label: "QTY1", name: "QTY1", hidden: true,
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "0.00";
+                        }
+                    }
+                },
+                {
+                    label: "QTY_RTN", name: "QTY_RTN", hidden: true,
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "0.00";
+                        }
+                    }
+                },
+                { label: "项次", name: "ITM", hidden: true },
+                {
+                    label: "入库日期", name: "TI_DD", width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: '入库单号', name: 'TI_NO', width: 75, align: 'left' },
+                { label: '厂商', name: 'SNM', width: 55, align: 'left' },
+                { label: '厂商代号', name: 'CUS_NO', width: 55, align: 'left' },
+                { label: '物料编码', name: 'PRD_NO', width: 90, align: 'left' },
+                { label: '物料名称', name: 'PRD_NAME', width: 120, align: 'left' },
+                { label: '规格', name: 'SPC', width: 150, align: 'left' },
+                { label: '收货仓', name: 'WH', width: 45, align: 'left' },
+                {
+                    label: '数量', name: 'QTY', width: 45, align: 'left',
+                    formatter: function (cellvalue,option,rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "0.00";
+                        }
+                    }
+                },
+                { label: '送检区', name: 'CHK_AREA', width: 40, align: 'left' },
+                { label: '单位', name: 'UT', width: 35, align: 'left' },
+                {
+                    label: '状态', name: 'CHK_ID', width: 50, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        var text = cellvalue == "2" ? "已派单" : "未派单";
+                        return text;
+                    }
+                },
+                { label: '检验员', name: 'CHK_MAN', width: 40, align: 'left' },
+                {
+                    label: '送检类型', name: 'TI_ID', width: 55, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        var text = cellvalue == "TI" ? "进货送检" : "托工送检";
+                        return text;
+                    }
+                },
+                { label: '优先级', name: 'REM', width: 40, align: 'left' }
+            ],
+            loadComplete: function () {
+                $("#gridList").setGridWidth($(window).width());
+            },
+            rowNum: -1,
+            multiselect: true,
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    startDate: $.trim($("#startDate").val()),
+                    endDate: $.trim($("#endDate").val()),
+                    prdNo: $.trim($("#prdNo").val()),
+                    supplier: $.trim($("#supplier").val()),
+                    tag: $.trim($("#tag").val())
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function smallGridList() {
+        var $gridList = $("#smallGridList");
+        $gridList.dataGrid({
+            url: "/ExammineManage/Exammine/GetQualityStatistics",
+            caption: '当天派单统计',
+            height: 150,
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: '检验员', name: 'CHK_MAN', width: 75, align: 'left' },
+                { label: '已派单', name: 'ReAsn', width: 80, align: 'left' },
+                { label: '已检验', name: 'ReTest', width: 90, align: 'left' }
+            ],
+            rowNum: -1
+        });
+    }
+    function GetQualityMan() {
+        $.ajax({
+            url: '/ExammineManage/Exammine/GetQulityMan',
+            type: 'GET',
+            dataType: 'json',
+            success: function (data) {
+                var options = '';
+                for (var i = 0; i < data.length; i++) {
+                    options += '<option value="' + data[i].CNAME + '">' + data[i].CNAME + '</option>';
+                }
+                $("#qualityMan").html(options);
+            },
+            error: function () {
+
+            }
+        });
+    }
+    function changeLabel() {
+        if ($("#tag").val() == "1") {
+            $("#lab_date").html("入库日期");
+        } else {
+            $("#lab_date").html("检验日期");
+        }
+    }
+    function btn_distribute() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.submitForm({
+            url: "/ExammineManage/Exammine/DistributeBill",
+            param: { AllData: AllData, tag: $("#tag").val(), qualityMan: $("#qualityMan").val() },
+            success: function () {
+                $("#gridList").jqGrid('setGridParam', {
+                    postData: {
+                        startDate: $("#startDate").val(),
+                        endDate: $("#endDate").val(),
+                        supplier: $("#supplier").val(),
+                        prdNo: $("#prdNo").val(),
+                        tag: $("#tag").val()
+                    }
+                }).trigger('reloadGrid');
+                $("#smallGridList").trigger("reloadGrid");
+            }
+        });
+    }
+</script>
+<div class="topPanel" style="height:100px;">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label id="lab_date">入库日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>厂商：</label>
+                            <div class="input-group">
+                                <input type="text" id="supplier" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>物料编码：</label>
+                            <div class="input-group">
+                                <input type="text" id="prdNo" class="form-control" />
+                            </div>
+                        </div>
+                    </form>
+
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>状态：</label>
+                            <div class="input-group">
+                                <select id="tag" class="form-control" onchange="changeLabel()">
+                                    <option value="1" selected="selected">未派单</option>
+                                    <option value="2">已派单</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>检验员：</label>
+                            <div class="input-group">
+                                <select id="qualityMan" class="form-control"></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group sumbit ">
+            <a id="quality_distribute" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_distribute()">派单</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+    <div id="smallTable" class="table" style="width:320px;height:200px;float:right;">
+        <a style=" position: absolute;z-index: 999;font-size: 20px;right: 6px;color: #000;cursor:pointer;" onclick="hideTable()">×</a>
+        <table id="smallGridList"></table>
+    </div>
+</div>
+
+

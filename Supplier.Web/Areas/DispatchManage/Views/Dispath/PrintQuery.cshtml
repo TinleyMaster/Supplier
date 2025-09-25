@@ -1,0 +1,681 @@
+﻿@{
+    ViewBag.Title = "打印";
+    Layout = "~/Views/Shared/_Form.cshtml";
+}
+<script src="~/Content/js/jqprint/jquery.jqprint-0.3.js"></script>
+<link media="print" href="~/Content/js/jqprint/jquery.jqprint.css" rel="stylesheet" />
+<link href="~/Content/js/jqprint/productStyle.css" rel="stylesheet" media="print" />
+<script src="~/Content/js/qrcode/jquery.qrcode.js"></script>
+
+<style>
+
+    .form {
+        table-layout: fixed;
+        word-wrap: break-word;
+        word-wrap: break-word;
+        word-break: break-all;
+    }
+
+    .price-table th {
+        width: auto;
+        white-space: pre-wrap;
+        padding:3px;
+        height: 20px;
+        border: 1px solid #000;
+        text-align: left;
+        font-family: 'SimHei';
+        font-size: 0.9em;
+        color: #000;
+        font-weight: normal;
+    }
+
+    .form .formTitle {
+        position: relative;
+        left: 0px;
+        text-align: left;
+        white-space: nowrap;
+        font-weight: normal;
+        width: 90px;
+        padding-right: 15px;
+    }
+
+    table .thead {
+        font-size: 14px;
+        border: 1px solid #000;
+        text-align: center;
+    }
+
+    .qrcode {
+        display: inline-block !important;
+        width: 80px;
+        height: 80px;
+        float:left;
+    }
+
+    @@media print {
+
+        #price-box {
+            width:99%;
+        }
+
+        table th, td {
+            margin:0;
+            padding:0;
+        }
+
+        table .title-font,.price-title {
+            border:0px;
+        }
+
+        .title-lg {
+            font-size: 19px;
+            padding-bottom: 2px;
+            line-height: 19px;
+        }
+
+        .price-table th {
+            height: 20px;
+            white-space: pre-wrap;
+            border: 1px solid #000;
+            text-align: left;
+            font-family: 'SimHei';
+            font-size: 0.9em;
+            color: #000;
+            font-weight: normal;
+        }
+
+        table th, td {
+            padding: 2px;
+            margin: 0;
+            font-size: 0.8em;
+        }
+
+        table .thead {
+            font-size: 14px;
+            border: 1px solid #000;
+            text-align: center;
+        }
+
+        .price-table th, td {
+            border: 1px solid #000;
+            text-align: left;
+            font-family: 'SimHei';
+            font-size: 13px;
+            color: #000;
+            font-weight: normal;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .title-font {
+            font-size: 14px;
+        }
+
+        .normalTitle {
+            border:0px;
+        }
+
+        .price-title {
+            color: #000;
+            font-size: 17px;
+            font-weight: normal;
+        }
+
+        .qrcode {
+            display: inline-block !important;
+            width: 80px;
+            height: 80px;
+        }
+
+        @@page {
+            margin-bottom: 30px; /* 为页脚留出空间 */
+        }
+
+        @@page {
+            @@bottom-right {
+                content: "第 " counter(page) " 页/共 " counter(pages) " 页";
+            }
+        }
+
+    }
+</style>
+
+<script>
+    var HKEY_Root, HKEY_Path, HKEY_Key;
+
+    HKEY_Root = "HKEY_CURRENT_USER";
+
+    HKEY_Path = "\\Software\\Microsoft\\Internet Explorer\\PageSetup\\";
+
+    var keyValue = $.request("keyValue");
+    $(function () {
+        top.$(".content-iframe").css("background-color", "#f9f9f9");
+        createqrcode();
+    })
+    function PageSetup_Null() {
+        try {
+            var Wsh = new ActiveXObject("WScript.Shell");
+            HKEY_Key = "header";
+            Wsh.RegWrite(HKEY_Root + HKEY_Path + HKEY_Key, "");
+            HKEY_Key = "footer";
+            Wsh.RegWrite(HKEY_Root + HKEY_Path + HKEY_Key, "");
+        }
+        catch (e) { }
+
+    }
+    function printitIE(MyDiv) {
+
+        PageSetup_Null();
+
+        //提示窗口
+
+        if (confirm('确定打印吗？')) {
+
+            var newstr = document.getElementById("price-box").innerHTML;
+
+            document.body.innerHTML = "<div style='position:absolute;left:20px;top:20px;'>" + newstr + "</div>";
+
+            window.print();
+
+            return false;
+
+        }
+
+    }
+    function btn_print() {
+        $(".tableinfo").css("display", "block");
+        $("#billList").css("display", "none");
+        $("#btnList").css("display", "none");
+        $("#price-box").css("width", "99%");
+        var printArea = document.querySelector(".tableinfo");
+        printArea.style.display = "block";
+        printArea.style.width = "100%";
+        printArea.style.height = "100%";
+        document.title = "";
+        window.print();
+        $("#price-box").css("width", "80%");
+        $("#billList").css("display", "block");
+        $("#btnList").css("display", "block");
+        $(".price-table td").css("font-size", "13px");
+
+    }
+    function changeBill(key) {
+        $(".tableinfo").css("display", "none");
+        $("#title" + key).css("display", "block");
+    }
+    function createqrcode() {
+        let tdElements = $(".MRP_NO");
+        for (var i = 0; i < tdElements.length; i++) {
+            let value = tdElements.eq(i).text().replace("产品编号:", "");
+            $("#qrcodeTable_" + i).qrcode({
+                text: value,
+                width: 80,
+                height: 80
+            });
+        }
+    }
+
+</script>
+<div id="billList"  style="position: absolute; top: 22px; left: 8px;">
+    @for (int i = 0; i < Model.Count; i++)
+    {
+        <div><a onclick="changeBill(@i)">@Model[i].ML_NO</a></div>
+    }
+</div>
+<div id="btnList" style="position: absolute; top: 22px; right: 8px;">
+    <a class="btn btn-default " onclick="btn_print()"><i class="fa fa-print" style="margin-right: 5px; font-size: 13px;"></i>直接打印</a>
+    <a class="btn btn-default" href="javascript:window.opener=null;window.open('','_self');window.close();">退出</a>
+</div>
+<div id="price-box" style="width:80%;margin:auto;">
+    @for (int i = 0; i < Model.Count; i++)
+    {
+
+
+        if (i == 0)
+        {
+            if (Model.Count == 1)
+            {
+                var title = "title" + i;
+                <div id="@title" class="tableinfo" style="width:100%;">
+                    <table class="form" style="width:100%;">
+                        <thead style="display: table-header-group;">
+                            <tr>
+                                <td class="normalTitle" style="width:20%;"></td>
+                                <td class="normalTitle" style="width:10%;"></td>
+                                <td class="normalTitle" style="width:9%;"></td>
+                                <td class="normalTitle" style="width:12%;"></td>
+                                <td class="normalTitle" style="width:19%;"></td>
+                                <td class="normalTitle" style="width:3%;"></td>
+                                <td class="normalTitle" style="width:4%;"></td>
+                                <td class="normalTitle" style="width:6%;"></td>
+                                <td class="normalTitle" style="width:5%;"></td>
+                                <td class="normalTitle" style="width:12%;"></td>
+                            </tr>
+                            <tr>
+                                <th colspan="10" class="price-title title-lg">
+                                    广州雄义精密五金有限公司(产品生产领料单)
+                                </th>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="normalTitle">
+                                    PO#:@Model[i].CUS_OS_NO
+                                </td>
+                                <th colspan="3" class="" style="text-align:left;"></th>
+                                <td colspan="4" class="normalTitle"></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="title-font">部门:@Model[i].NAME</td>
+                                <td colspan="3" class="title-font" style="text-align: left;">下单人:@Model[i].SANAME</td>
+                                <td colspan="4" class="title-font">打印时间:@DateTime.Now.ToString("HH:mm:ss")</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="title-font">受订单号:@Model[i].SO_NO</td>
+                                <td colspan="3" class="title-font" style="text-align: left;">制令单号:@Model[i].MO_NO</td>
+                                <td colspan="4" class="title-font">产品数量:@Math.Round(double.Parse(Model[i].uqty ?? "0"), 2)</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="title-font MRP_NO">产品编号:@Model[i].MRP_NO</td>
+                                <td colspan="3" class="title-font" style="text-align: left;">领料单号:@Model[i].ML_NO</td>
+                                <td colspan="4" class="title-font">领料日期:@DateTime.Now.ToShortDateString()</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="title-font">产品型号:@Model[i].NAME_ENG</td>
+                                <td colspan="7" class="title-font" style="text-align: left;">
+                                    总工时:
+                                    @if (double.Parse(Model[i].ZZGS ?? "0") == 0)
+                                    {
+                                        @(double.Parse(Model[i].uqty ?? "0") * double.Parse(Model[i].used_time ?? "0"))
+                                    }
+                                    else if (double.Parse(Model[i].ZZGS ?? "0") != 0)
+                                    {
+                                        string str = double.Parse(Model[i].uqty ?? "0") * double.Parse(Model[i].used_time ?? "0") + "组装工时:" + Math.Round(double.Parse(Model[i].ZZGS ?? "0"), 2) + "包装工时:" + Math.Round(double.Parse(Model[i].BZGS ?? "0"), 2);
+                                        @str
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="thead" style="width:10%;">制令单号/数量/客户订单号/预入仓库</td>
+                                <td class="thead" style="width:10%;">物料编码</td>
+                                <td class="thead" style="width:9%;">&lrm;零件型号&lrm;</td>
+                                <td class="thead" style="width:12%;">名称&lrm;&lrm;</td>
+                                <td class="thead" style="width:19%;">规格&lrm;&lrm;</td>
+                                <td class="thead" style="width:3%;">单位</td>
+                                <td class="thead" style="width:3%;">数量</td>
+                                <td class="thead" style="width:4%;">现存量</td>
+                                <td class="thead" style="width:4%;">未领量</td>
+                                <td class="thead" style="width:13%;">仓位</td>
+                            </tr>
+                        </thead>
+                        <tbody class="price-table">
+                            @foreach (var item in Model[i].Body)
+                            {
+                                <tr>
+                                    <th>@item.MO_STR</th>
+                                    <th>@item.PRD_NO</th>
+                                    <th>@item.NAME_ENG</th>
+                                    <th>@item.PRD_NAME</th>
+                                    <th>@item.SPC</th>
+                                    <th>@item.UT</th>
+                                    <th>@Math.Round(double.Parse(item.TFQTY ?? "0"))</th>
+                                    <th>@Math.Round(double.Parse(item.PTQTY ?? "0"))</th>
+                                    <th>@Math.Round(double.Parse(item.WLQTY ?? "0"))</th>
+                                    <th>@item.REM</th>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot style="display:table-footer-group;">
+                            <tr>
+                                <td class="formTitle normalTitle" style="text-align:left;">制单:</td>
+                                <td class="formValue normalTitle" colspan="2"></td>
+                                <td class="formTitle normalTitle" style="text-align:left;">领料:</td>
+                                <td class="formValue normalTitle" colspan="3"></td>
+                                <td class="formTitle normalTitle" style="text-align:left;">发料:</td>
+                                <td class="formValue normalTitle" colspan="2"></td>
+                            </tr>
+                            <tr>
+                                <td class="formTitle normalTitle" colspan="2" style="text-align:left;">第一联:白联(存根)</td>
+                                <td class="formValue normalTitle"></td>
+                                <td class="formTitle normalTitle" style="text-align:left;" colspan="2">第二联:红联(财务)</td>
+                                <td class="formValue normalTitle" colspan="2"></td>
+                                <td class="formTitle normalTitle" colspan="3" style="text-align:left;">第三联:绿联(仓库)</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+
+                </div>
+            }
+            else
+            {
+                var title = "title" + i;
+                <div id="@title" class="tableinfo" style="page-break-after: always;width:100%;">
+                    <table class="form" style="width:100%;">
+                        <thead style="display: table-header-group;">
+                            <tr>
+                                <td class="normalTitle" style="width:20%;"></td>
+                                <td class="normalTitle" style="width:10%;"></td>
+                                <td class="normalTitle" style="width:9%;"></td>
+                                <td class="normalTitle" style="width:12%;"></td>
+                                <td class="normalTitle" style="width:19%;"></td>
+                                <td class="normalTitle" style="width:3%;"></td>
+                                <td class="normalTitle" style="width:4%;"></td>
+                                <td class="normalTitle" style="width:6%;"></td>
+                                <td class="normalTitle" style="width:5%;"></td>
+                                <td class="normalTitle" style="width:12%;"></td>
+                            </tr>
+                            <tr>
+                                <th colspan="10" class="price-title title-lg">
+                                    广州雄义精密五金有限公司(产品生产领料单)
+                                </th>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="normalTitle">
+                                    PO#:@Model[i].CUS_OS_NO
+                                </td>
+                                <th colspan="3" class="" style="text-align:left;"></th>
+                                <td colspan="4" class="normalTitle"></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="title-font">部门:@Model[i].NAME</td>
+                                <td colspan="3" class="title-font" style="text-align: left;">下单人:@Model[i].SANAME</td>
+                                <td colspan="4" class="title-font">打印时间:@DateTime.Now.ToString("HH:mm:ss")</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="title-font">受订单号:@Model[i].SO_NO</td>
+                                <td colspan="3" class="title-font" style="text-align: left;">制令单号:@Model[i].MO_NO</td>
+                                <td colspan="4" class="title-font">产品数量:@Math.Round(double.Parse(Model[i].uqty ?? "0"), 2)</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="title-font MRP_NO">产品编号:@Model[i].MRP_NO</td>
+                                <td colspan="3" class="title-font" style="text-align: left;">领料单号:@Model[i].ML_NO</td>
+                                <td colspan="4" class="title-font">领料日期:@DateTime.Now.ToShortDateString()</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="title-font">产品型号:@Model[i].NAME_ENG</td>
+                                <td colspan="7" class="title-font" style="text-align: left;">
+                                    总工时:
+                                    @if (double.Parse(Model[i].ZZGS ?? "0") == 0)
+                                    {
+                                        @(double.Parse(Model[i].uqty ?? "0") * double.Parse(Model[i].used_time ?? "0"))
+                                    }
+                                    else if (double.Parse(Model[i].ZZGS ?? "0") != 0)
+                                    {
+                                        string str = double.Parse(Model[i].uqty ?? "0") * double.Parse(Model[i].used_time ?? "0") + "组装工时:" + Math.Round(double.Parse(Model[i].ZZGS ?? "0"), 2) + "包装工时:" + Math.Round(double.Parse(Model[i].BZGS ?? "0"), 2);
+                                        @str
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="thead" style="width:10%;">制令单号/数量/客户订单号/预入仓库</td>
+                                <td class="thead" style="width:10%;">物料编码</td>
+                                <td class="thead" style="width:9%;">&lrm;零件型号&lrm;</td>
+                                <td class="thead" style="width:12%;">名称&lrm;&lrm;</td>
+                                <td class="thead" style="width:19%;">规格&lrm;&lrm;</td>
+                                <td class="thead" style="width:3%;">单位</td>
+                                <td class="thead" style="width:3%;">数量</td>
+                                <td class="thead" style="width:4%;">现存量</td>
+                                <td class="thead" style="width:4%;">未领量</td>
+                                <td class="thead" style="width:13%;">仓位</td>
+                            </tr>
+                        </thead>
+                        <tbody class="price-table">
+                            @foreach (var item in Model[i].Body)
+                            {
+                                <tr>
+                                    <th>@item.MO_STR</th>
+                                    <th>@item.PRD_NO</th>
+                                    <th>@item.NAME_ENG</th>
+                                    <th>@item.PRD_NAME</th>
+                                    <th>@item.SPC</th>
+                                    <th>@item.UT</th>
+                                    <th>@Math.Round(double.Parse(item.TFQTY ?? "0"))</th>
+                                    <th>@Math.Round(double.Parse(item.PTQTY ?? "0"))</th>
+                                    <th>@Math.Round(double.Parse(item.WLQTY ?? "0"))</th>
+                                    <th>@item.REM</th>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot style="display:table-footer-group;">
+                            <tr>
+                                <td class="formTitle normalTitle" style="text-align:left;">制单:</td>
+                                <td class="formValue normalTitle" colspan="2"></td>
+                                <td class="formTitle normalTitle" style="text-align:left;">领料:</td>
+                                <td class="formValue normalTitle" colspan="3"></td>
+                                <td class="formTitle normalTitle" style="text-align:left;">发料:</td>
+                                <td class="formValue normalTitle" colspan="2"></td>
+                            </tr>
+                            <tr>
+                                <td class="formTitle normalTitle" colspan="2" style="text-align:left;">第一联:白联(存根)</td>
+                                <td class="formValue normalTitle"></td>
+                                <td class="formTitle normalTitle" style="text-align:left;" colspan="2">第二联:红联(财务)</td>
+                                <td class="formValue normalTitle" colspan="2"></td>
+                                <td class="formTitle normalTitle" colspan="3" style="text-align:left;">第三联:绿联(仓库)</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+
+        }
+        else if (i == Model.Count - 1)
+        {
+            var title = "title" + i;
+            <div id="@title" class="tableinfo" style="display:none;width:100%;">
+                <table class="form" style="width:100%;">
+                    <thead style="display: table-header-group;">
+                        <tr>
+                            <td class="normalTitle" style="width:20%;"></td>
+                            <td class="normalTitle" style="width:10%;"></td>
+                            <td class="normalTitle" style="width:9%;"></td>
+                            <td class="normalTitle" style="width:12%;"></td>
+                            <td class="normalTitle" style="width:19%;"></td>
+                            <td class="normalTitle" style="width:3%;"></td>
+                            <td class="normalTitle" style="width:4%;"></td>
+                            <td class="normalTitle" style="width:6%;"></td>
+                            <td class="normalTitle" style="width:5%;"></td>
+                            <td class="normalTitle" style="width:12%;"></td>
+                        </tr>
+                        <tr>
+                            <th colspan="10" class="price-title title-lg">
+                                广州雄义精密五金有限公司(产品生产领料单)
+                            </th>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="normalTitle">
+                                PO#:@Model[i].CUS_OS_NO
+                            </td>
+                            <th colspan="3" class="" style="text-align:left;"></th>
+                            <td colspan="4" class="normalTitle"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="title-font">部门:@Model[i].NAME</td>
+                            <td colspan="3" class="title-font" style="text-align: left;">下单人:@Model[i].SANAME</td>
+                            <td colspan="4" class="title-font">打印时间:@DateTime.Now.ToString("HH:mm:ss")</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="title-font">受订单号:@Model[i].SO_NO</td>
+                            <td colspan="3" class="title-font" style="text-align: left;">制令单号:@Model[i].MO_NO</td>
+                            <td colspan="4" class="title-font">产品数量:@Math.Round(double.Parse(Model[i].uqty ?? "0"), 2)</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="title-font MRP_NO">产品编号:@Model[i].MRP_NO</td>
+                            <td colspan="3" class="title-font" style="text-align: left;">领料单号:@Model[i].ML_NO</td>
+                            <td colspan="4" class="title-font">领料日期:@DateTime.Now.ToShortDateString()</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="title-font">产品型号:@Model[i].NAME_ENG</td>
+                            <td colspan="7" class="title-font" style="text-align: left;">
+                                总工时:
+                                @if (double.Parse(Model[i].ZZGS ?? "0") == 0)
+                                {
+                                    @(double.Parse(Model[i].uqty ?? "0") * double.Parse(Model[i].used_time ?? "0"))
+                                }
+                                else if (double.Parse(Model[i].ZZGS ?? "0") != 0)
+                                {
+                                    string str = double.Parse(Model[i].uqty ?? "0") * double.Parse(Model[i].used_time ?? "0") + "组装工时:" + Math.Round(double.Parse(Model[i].ZZGS ?? "0"), 2) + "包装工时:" + Math.Round(double.Parse(Model[i].BZGS ?? "0"), 2);
+                                    @str
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="thead" style="width:10%;">制令单号/数量/客户订单号/预入仓库</td>
+                            <td class="thead" style="width:10%;">物料编码</td>
+                            <td class="thead" style="width:9%;">&lrm;零件型号&lrm;</td>
+                            <td class="thead" style="width:12%;">名称&lrm;&lrm;</td>
+                            <td class="thead" style="width:19%;">规格&lrm;&lrm;</td>
+                            <td class="thead" style="width:3%;">单位</td>
+                            <td class="thead" style="width:3%;">数量</td>
+                            <td class="thead" style="width:4%;">现存量</td>
+                            <td class="thead" style="width:4%;">未领量</td>
+                            <td class="thead" style="width:13%;">仓位</td>
+                        </tr>
+                    </thead>
+                    <tbody class="price-table">
+                        @foreach (var item in Model[i].Body)
+                        {
+                            <tr>
+                                <th>@item.MO_STR</th>
+                                <th>@item.PRD_NO</th>
+                                <th>@item.NAME_ENG</th>
+                                <th>@item.PRD_NAME</th>
+                                <th>@item.SPC</th>
+                                <th>@item.UT</th>
+                                <th>@Math.Round(double.Parse(item.TFQTY ?? "0"))</th>
+                                <th>@Math.Round(double.Parse(item.PTQTY ?? "0"))</th>
+                                <th>@Math.Round(double.Parse(item.WLQTY ?? "0"))</th>
+                                <th>@item.REM</th>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot style="display:table-footer-group;">
+                        <tr>
+                            <td class="formTitle normalTitle" style="text-align:left;">制单:</td>
+                            <td class="formValue normalTitle" colspan="2"></td>
+                            <td class="formTitle normalTitle" style="text-align:left;">领料:</td>
+                            <td class="formValue normalTitle" colspan="3"></td>
+                            <td class="formTitle normalTitle" style="text-align:left;">发料:</td>
+                            <td class="formValue normalTitle" colspan="2"></td>
+                        </tr>
+                        <tr>
+                            <td class="formTitle normalTitle" colspan="2" style="text-align:left;">第一联:白联(存根)</td>
+                            <td class="formValue normalTitle"></td>
+                            <td class="formTitle normalTitle" style="text-align:left;" colspan="2">第二联:红联(财务)</td>
+                            <td class="formValue normalTitle" colspan="2"></td>
+                            <td class="formTitle normalTitle" colspan="3" style="text-align:left;">第三联:绿联(仓库)</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+        else
+        {
+            var title = "title" + i;
+            <div id="@title" class="tableinfo" style="display:none;page-break-after: always;width:100%;">
+                <table class="form" style="width:100%;">
+                    <thead style="display: table-header-group;">
+                        <tr>
+                            <td class="normalTitle" style="width:20%;"></td>
+                            <td class="normalTitle" style="width:10%;"></td>
+                            <td class="normalTitle" style="width:9%;"></td>
+                            <td class="normalTitle" style="width:12%;"></td>
+                            <td class="normalTitle" style="width:19%;"></td>
+                            <td class="normalTitle" style="width:3%;"></td>
+                            <td class="normalTitle" style="width:4%;"></td>
+                            <td class="normalTitle" style="width:6%;"></td>
+                            <td class="normalTitle" style="width:5%;"></td>
+                            <td class="normalTitle" style="width:12%;"></td>
+                        </tr>
+                        <tr>
+                            <th colspan="10" class="price-title title-lg">
+                                广州雄义精密五金有限公司(产品生产领料单)
+                            </th>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="normalTitle">
+                                PO#:@Model[i].CUS_OS_NO
+                            </td>
+                            <th colspan="3" class="" style="text-align:left;"></th>
+                            <td colspan="4" class="normalTitle"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="title-font">部门:@Model[i].NAME</td>
+                            <td colspan="3" class="title-font" style="text-align: left;">下单人:@Model[i].SANAME</td>
+                            <td colspan="4" class="title-font">打印时间:@DateTime.Now.ToString("HH:mm:ss")</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="title-font">受订单号:@Model[i].SO_NO</td>
+                            <td colspan="3" class="title-font" style="text-align: left;">制令单号:@Model[i].MO_NO</td>
+                            <td colspan="4" class="title-font">产品数量:@Math.Round(double.Parse(Model[i].uqty ?? "0"), 2)</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="title-font MRP_NO">产品编号:@Model[i].MRP_NO</td>
+                            <td colspan="3" class="title-font" style="text-align: left;">领料单号:@Model[i].ML_NO</td>
+                            <td colspan="4" class="title-font">领料日期:@DateTime.Now.ToShortDateString()</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="title-font">产品型号:@Model[i].NAME_ENG</td>
+                            <td colspan="7" class="title-font" style="text-align: left;">
+                                总工时:
+                                @if (double.Parse(Model[i].ZZGS ?? "0") == 0)
+                                {
+                                    @(double.Parse(Model[i].uqty ?? "0") * double.Parse(Model[i].used_time ?? "0"))
+                                }
+                                else if (double.Parse(Model[i].ZZGS ?? "0") != 0)
+                                {
+                                    string str = double.Parse(Model[i].uqty ?? "0") * double.Parse(Model[i].used_time ?? "0") + "组装工时:" + Math.Round(double.Parse(Model[i].ZZGS ?? "0"), 2) + "包装工时:" + Math.Round(double.Parse(Model[i].BZGS ?? "0"), 2);
+                                    @str
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="thead" style="width:10%;">制令单号/数量/客户订单号/预入仓库</td>
+                            <td class="thead" style="width:10%;">物料编码</td>
+                            <td class="thead" style="width:9%;">&lrm;零件型号&lrm;</td>
+                            <td class="thead" style="width:12%;">名称&lrm;&lrm;</td>
+                            <td class="thead" style="width:19%;">规格&lrm;&lrm;</td>
+                            <td class="thead" style="width:3%;">单位</td>
+                            <td class="thead" style="width:3%;">数量</td>
+                            <td class="thead" style="width:4%;">现存量</td>
+                            <td class="thead" style="width:4%;">未领量</td>
+                            <td class="thead" style="width:13%;">仓位</td>
+                        </tr>
+                    </thead>
+                    <tbody class="price-table">
+                        @foreach (var item in Model[i].Body)
+                        {
+                            <tr>
+                                <th>@item.MO_STR</th>
+                                <th>@item.PRD_NO</th>
+                                <th>@item.NAME_ENG</th>
+                                <th>@item.PRD_NAME</th>
+                                <th>@item.SPC</th>
+                                <th>@item.UT</th>
+                                <th>@Math.Round(double.Parse(item.TFQTY ?? "0"))</th>
+                                <th>@Math.Round(double.Parse(item.PTQTY ?? "0"))</th>
+                                <th>@Math.Round(double.Parse(item.WLQTY ?? "0"))</th>
+                                <th>@item.REM</th>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot style="display:table-footer-group;">
+                        <tr>
+                            <td class="formTitle normalTitle" style="text-align:left;">制单:</td>
+                            <td class="formValue normalTitle" colspan="2"></td>
+                            <td class="formTitle normalTitle" style="text-align:left;">领料:</td>
+                            <td class="formValue normalTitle" colspan="3"></td>
+                            <td class="formTitle normalTitle" style="text-align:left;">发料:</td>
+                            <td class="formValue normalTitle" colspan="2"></td>
+                        </tr>
+                        <tr>
+                            <td class="formTitle normalTitle" colspan="2" style="text-align:left;">第一联:白联(存根)</td>
+                            <td class="formValue normalTitle"></td>
+                            <td class="formTitle normalTitle" style="text-align:left;" colspan="2">第二联:红联(财务)</td>
+                            <td class="formValue normalTitle" colspan="2"></td>
+                            <td class="formTitle normalTitle" colspan="3" style="text-align:left;">第三联:绿联(仓库)</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    }
+</div>

@@ -1,0 +1,184 @@
+﻿@{
+    ViewBag.Title = "订单反确认";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        gridList();
+        $.rangeDate("#txtStartDate", "#txtEndDate");
+        $.rangeDate("#txtJiaoStart", "#txtJiaoEnd");
+    })
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/PurchaseManage/Order/GetRegretConfirmList",
+            height: $(window).height() - 150,
+            postData: {
+                txtStartDate: $("#txtStartDate").val(),
+                txtEndDate: $("#txtEndDate").val(),
+                txtOSDD: $("#txtOSDD").val(),
+                ddlState: $("#ddlState").val(),
+                txtJiaoStart: $("#txtJiaoStart").val(),
+                txtJiaoEnd: $("#txtJiaoEnd").val(),
+                txtPRDNO: $("#txtPRDNO").val()
+            },
+            colModel: [
+                { label: "主键", name: "id", index: 'id', hidden: true, key: true, rownumbers: true },
+                { label: "序列", name: "ITM", hidden: true },
+                {
+                    label: '单据日期', name: 'os_dd', width: 75, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "厂商代号", name: "cus_no", width: 75, align: "left" },
+                { label: '采购单号', name: 'os_no', width: 75, align: 'left' },
+                { label: "物料编码", name: "prd_no", width: 85, align: "left" },
+                { label: '物料名称', name: 'prd_name', width: 150, align: 'left' },
+                //{ label: '型号', name: 'NAME_ENG', width: 50, align: 'left' },
+                { label: "规格", name: "spc", width: 150, align: "left" },
+                {
+                    label: '采购数量', name: 'qty', width: 90, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        return parseFloat(cellvalue).toFixed(4);
+                    }
+                },
+                { label: '单位', name: 'ut', width: 50, align: 'left' },
+                //{
+                //    label: "单价", name: "UP", width: 50, align: "left",
+                //    formatter: function (cellvalue, options, rowObject) {
+                //        if (cellvalue != null && cellvalue != "") {
+                //             return parseFloat(cellvalue).toFixed(4);
+                //        } else {
+                //            return "";
+                //        }
+
+                //   }
+                //},
+                {
+                    label: "交期", name: "est_dd", width: 70, align: "left",
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: '确认时间', name: 'affirmdate', width: 75, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                }
+            ],
+            multiselect: true,
+            rowNum:-1,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    txtStartDate: $("#txtStartDate").val(),
+                    txtEndDate: $("#txtEndDate").val(),
+                    txtOSDD: $("#txtOSDD").val(),
+                    ddlState: $("#ddlState").val(),
+                    txtJiaoStart: $("#txtJiaoStart").val(),
+                    txtJiaoEnd: $("#txtJiaoEnd").val(),
+                    txtPRDNO: $("#txtPRDNO").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_reconfirm() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.submitForm({
+            url: "/PurchaseManage/Order/RegretConfirm",
+            param: { AllData: AllData },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+    function editParam() {
+        var status = $("#ddlState").val();
+        if (status != 0) {
+            $(".action-hope").css("display", "none");
+        } else {
+            $(".action-hope").css("display", "inline-block");
+        }
+        $("#gridList").jqGrid('setGridParam', {
+            postData: {
+                txtIDStart: $("#txtIDStart").val(),
+                txtIDEnd: $("#txtIDEnd").val(),
+                txtName: $("#txtName").val(),
+                txtAnalysis: $("#txtAnalysis").val(),
+                ddlState: $("#ddlState").val(),
+                txtDateStart: $("#txtDateStart").val(),
+                txtDateEnd: $("#txtDateEnd").val(),
+                txtTitcks: $("#txtTitcks").val(),
+                ddlDays: $("#ddlDays").val()
+            },
+        }).trigger('reloadGrid');
+    }
+    function btn_export() {
+        var keyValue = ".xls";
+        $.ajax({
+            url: '/PurchaseManage/Purchase/ExportExcel',
+            type: "GET",
+            data: {
+                keyValue:keyValue,
+                txtIDStart: $("#txtIDStart").val(),
+                txtIDEnd: $("#txtIDEnd").val(),
+                txtName: $("#txtName").val(),
+                txtAnalysis: $("#txtAnalysis").val(),
+                ddlState: $("#ddlState").val(),
+                txtDateStart: $("#txtDateStart").val(),
+                txtDateEnd: $("#txtDateEnd").val(),
+                txtTitcks: $("#txtTitcks").val(),
+                ddlDays: $("#ddlDays").val()
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel">
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <panel class="action-hope">
+            <div class="btn-group">
+                <a id="order_reconfirm" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_reconfirm()">反确认</a>
+            </div>
+            <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>

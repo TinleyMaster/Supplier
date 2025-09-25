@@ -1,0 +1,175 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+
+<script>
+    $(function () {
+        gridList();
+        $.rangeDate("#startDate", "#endDate");
+    })
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/DeliveryManage/Delivery/GetDeliveryList",
+            height: $(window).height() - 128,
+            postData: {
+                orderId: $("#orderId").val(),
+                prdNo: $("#prdNo").val(),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val()
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: "主键", name: "OS_ID", hidden: true},
+                { label: "项次", name: "EST_ITM", hidden: true },
+                { label: '订单号', name: 'OS_NO', width: 100, align: 'left' },
+                { label: "物料编码", name: "PRD_NO", width: 100, align: "left" },
+                { label: '名称', name: 'NAME', width: 150, align: 'left' },
+                { label: "规格", name: "SPC", width: 135, align: "left" },
+                { label: '收货仓', name: 'WH', width: 40, align: 'left' },
+                { label: '货架号', name: 'WARE', width: 90, align: 'left' },
+                {
+                    label: '预交日期', name: 'HOPE_DD', width: 80, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: '周转备注', name: 'REM', width: 60, align: 'left'
+                },
+                { label: '单位', name: 'UT', width: 60, align: 'left' },
+                {
+                    label: "订单数量", name: "QTY", width: 80, align: "left",
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                             return parseFloat(cellvalue).toFixed(4);
+                        } else {
+                            return "";
+                        }
+
+                   }
+                },
+                {
+                    label: '已送数量', name: 'QTY_RK', width: 80, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue!="") {
+                            return parseFloat(cellvalue).toFixed(3);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '已预送数量', name: 'QTY_REDAY1', width: 80, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(3);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: '未送数量', name: 'SEND_QTY', width: 80, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(3);
+                        } else {
+                            return "";
+                        }
+                    }
+                }
+            ],
+            pager:"#gridPager",
+            multiselect: true,
+            rowNum: 20,
+            rowList: [10, 20, 30],
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    orderId: $("#orderId").val(),
+                    prdNo: $("#prdNo").val(),
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_addsendorder() {
+        var ids = $("#gridList").jqGrid('getGridParam', 'selarrrow');// 获取 多行数据
+        if (ids == "") {
+            return false;
+        }
+        var AllData = "[";
+        for (var i = 0; i < ids.length; i++) {
+            var rowData = $("#gridList").jqGrid('getRowData', ids[i]);
+            AllData += JSON.stringify(rowData);
+            if (i != ids.length - 1) {
+                AllData += ",";
+            }
+        }
+        AllData += "]";
+        $.submitForm({
+            url: "/DeliveryManage/Delivery/AddSendOrder",
+            param: { AllData: AllData },
+            success: function () {
+                $.currentWindow().$("#gridList").trigger("reloadGrid");
+            }
+        });
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>订单号：</label>
+                            <div class="input-group">
+                                <input type="text" id="orderId" class="form-control" style="width:100px"/>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>预交日期：</label>
+                            <div class="input-group"> 
+                                <input type="text" id="startDate" class="form-control"  style="width:80px"/>
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" style="width:80px"/>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>物料编码：</label>
+                            <div class="input-group">
+                                <input type="text" id="prdNo" class="form-control" style="width:100px" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <span>
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </span>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <panel class="action-hope">
+            <div class="btn-group">
+                <a id="order_addsendorder" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_addsendorder()">加入送货单</a>
+            </div>
+            <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>

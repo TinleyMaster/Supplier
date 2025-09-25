@@ -1,0 +1,254 @@
+﻿@{
+    ViewBag.Title = "退货检验报告";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    var date = new Date();
+    var checkDate = date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate();
+    $(function () {
+        $('#newtab').on('click', top.$.ZFinetab.addTab);
+        initDate();
+        gridList();
+    });
+    function initDate() {
+        var d = new Date();
+        var year = d.getFullYear();
+        var month = d.getMonth() + 1;
+        var date = d.getDate() - 3;
+        if (date <= 0) {
+            month = month - 1;
+            if (month == 0) {
+                month = 12;
+                year = year - 1;
+            }
+
+            switch (month) {
+                case 1:
+                case 3:
+                case 5:
+                case 7:
+                case 8:
+                case 10:
+                case 12:
+                    date = 31 + date;
+                    break;
+                case 4:
+                case 6:
+                case 9:
+                case 11:
+                    date = 30 + date;
+                    break;
+                case 2:
+                    if ((year % 4 == 0 && year.toString().indexOf("00") == -1) || (year % 400 == 0 && year.toString().indexOf("00") != -1)) {
+                        date = 29 + date;
+                    } else {
+                        date = 28 + date;
+                    }
+                    break;
+            }
+        }
+        var start = year + '-' + lay.digit(month) + '-' + lay.digit(date);
+        var end = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        $.rangeDate("#startDate", "#endDate");
+        $('#startDate').val(start);
+        $('#endDate').val(end);
+    }
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/ExammineManage/Exammine/GetReturnGoodsList",
+            height: $(window).height() - 128,
+            postData: {
+                startDate: $.trim($("#startDate").val()),
+                endDate: $.trim($("#endDate").val()),
+                prdNo: $.trim($("#prdNo").val()),
+                filte: $.trim($("#filte").val()),
+                inputVal: $.trim($("#inputVal").val())
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                { label: "厂商", name: "SNM", width: 40, align: "left" },
+                {
+                    label: "验收日期", name: "TY_DD", width: 70, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: '验收单号', name: 'TY_NO', width: 75, align: 'left' },
+                { label: '来源单号', name: 'BIL_NO', width: 75, align: 'left' },
+                { label: '物料编码', name: 'PRD_NO', width: 90, align: 'left' },
+                { label: "物料名称", name: "PRD_NAME", width: 100, align: 'left' },
+                { label: "规格", name: "SPC", width: 100, align: 'left'  },
+                {
+                    label: '验货数量', name: 'QTY_CHK', width: 50, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "不合格数", name: "QTY_LOST", width: 50, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: '单位', name: 'UT', width: 35, align: 'left' },
+                {
+                    label: '退货原因', name: 'DISQUA_DES', width: 70, align: 'left'
+                },
+                {
+                    label: '退货单号', name: 'BUILD_BIL', width: 80, align: 'left'
+                },
+                {
+                    label: '质检', name: 'QC_DATE', width: 70, align: 'left'
+                },
+                { label: '主管', name: 'MAN_DATE', width: 70, align: 'left' },
+                { label: '采购员', name: 'CGNAME', width: 50, align: 'left' },
+                { label: 'CHK_KND', name: 'CHK_KND', hidden: true },
+                { label: 'ITM', name: 'ITM', hidden: true },
+            ],
+            ondblClickRow: function (rowId) {
+                var rowData = $gridList.jqGrid('getRowData', rowId);
+                var type = rowData.CHK_KND;
+                var href = "";
+                if (type == "1")
+                    href = "/ExammineManage/Exammine/AccessoryTypeForm?state=" + encodeURIComponent($("#state").val()) + "&&AllData=" + encodeURIComponent(JSON.stringify(rowData)) + "&&returnUrl=/ExammineManage/Exammine/ReturnGoodsReportIndex&&CHE_ID=" + rowData.CHE_ID;
+                else if (type == "2")
+                    href = "/ExammineManage/Exammine/ELeEquTypeForm?state=" + encodeURIComponent($("#state").val()) + "&&AllData=" + encodeURIComponent(JSON.stringify(rowData)) + "&&returnUrl=/ExammineManage/Exammine/ReturnGoodsReportIndex&&CHE_ID=" + rowData.CHE_ID;
+                else if (type == "3")
+                    href = "/ExammineManage/Exammine/SurfaceTreatmentForm?state=" + encodeURIComponent($("#state").val()) + "&&AllData=" + encodeURIComponent(JSON.stringify(rowData)) + "&&returnUrl=/ExammineManage/Exammine/ReturnGoodsReportIndex&&CHE_ID=" + rowData.CHE_ID;
+                else
+                    href = "/ExammineManage/Exammine/PartForm?state=" + encodeURIComponent($("#state").val()) + "&&AllData=" + encodeURIComponent(JSON.stringify(rowData)) + "&&returnUrl=/ExammineManage/Exammine/ReturnGoodsReportIndex&&CHE_ID=" + rowData.CHE_ID;
+
+                $("#newtab").attr("data-id", rowData.TY_NO);
+                $("#newtab").attr("href", href);
+                $("#newtab").text(rowData.TY_NO);
+                $("#newtab").click();
+            },
+            rowNum: -1,
+            multiselect: true,
+            autowidth: true,
+            viewrecords: true
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    startDate: $.trim($("#startDate").val()),
+                    endDate: $.trim($("#endDate").val()),
+                    prdNo: $.trim($("#prdNo").val()),
+                    filte: $.trim($("#filte").val()),
+                    inputVal: $.trim($("#inputVal").val())
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function btn_export() {
+        var keyValue = ".xls";
+        $.ajax({
+            url: '/ExammineManage/Exammine/ExportReturnGoods',
+            type: "GET",
+            data: {
+                keyValue: keyValue,
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                prdNo: $("#prdNo").val(),
+                filte: $("#filte").val(),
+                inputVal: $("#inputVal").val()
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>查询条件：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="filte" onchange="QueryType()">
+                                    <option selected="selected" Value="0">=请选择=</option>
+                                    <option value="1">厂商</option>
+                                    <option value="2">验收单号</option>
+                                    <option value="3">物料编码</option>
+                                    <option value="4">来源单号</option>
+                                    <option value="5">退货单号</option>
+                                    <option value="6">采购员</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" id="inputVal" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label id="lab_date">入库日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+
+                </td>
+            </tr>
+        </table>
+
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group visible ">
+            <a id="return_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+    <a id="newtab" class="menuItem" style="display:none" data-id="" href="" data-index="3"></a>
+</div>

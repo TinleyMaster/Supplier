@@ -1,0 +1,136 @@
+﻿@{
+    ViewBag.Title = "对账申请";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        bindYear();
+    });
+    function fileUpload() {
+
+        var fileObj = document.getElementById("picpath").files; 
+        var form = new FormData();
+        form.append("ddlYear", $("#ddlYear").val());
+        form.append("ddlMonth", $("#ddlMonth").val());
+        form.append("lblNo", $("#lblNo").val());
+        form.append("txtMan", $("#txtMan").val());
+        if (fileObj.length != 0) {
+            var i = fileObj.length;
+            for (var j = 0; j < i; j++) {
+                form.append("file" + j, fileObj[j]); // 文件对象
+            }
+        }
+        $.ajax({
+            url: "/ReconciliationManage/Supplier/UploadFile",
+            type: "post",
+            data: form,
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                var icon = "";
+                if (data.state == "success") {
+                    icon = "fa-check-circle";
+                    top.layer.msg(data.message, { icon: icon, time: 4000, shift: 5 });
+                    top.$(".layui-layer-msg").find('i.' + icon).parents('.layui-layer-msg').addClass('layui-layer-msg-' + data.state);
+                } else {
+                    top.layer.msg(data.message);
+                }
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $.loading(false);
+                $.modalMsg(errorThrown, "error");
+            }
+        });
+
+        //var url = '/MouldManage/Mould/DownloadMould?keyValue=' + $("#MOULDID").text();
+        //var form = $('<form method="POST" action="' + url + '">');
+        //$.each(param, function (k, v) {
+        //    form.append($('<input type="hidden" name="' + k +
+        //        '" value="' + v + '">'));
+        //});
+        //$('body').append(form);
+        //form.submit(); 
+    }
+    function bindYear()
+    {
+        var date = new Date();
+        var month = date.getMonth() < 10 ? "0" + date.getMonth() : date.getMonth();
+        var options = '';
+        for (var i = 2018; i <= date.getFullYear(); i++)
+        {
+            options += "<option value='"+ i +"'>"+i+"</option>";
+        }
+        $("#ddlYear").html(options);
+        $("#ddlYear").val(date.getFullYear());
+        $("#ddlMonth").val(month);
+    }
+    function btn_download(value) {
+        $.downloadAttach("/File/Temp/", value);
+    }
+</script>
+<div class="gridPanel">
+    <table style="margin:50px 23%">
+        <tr>
+            <td colspan="2" style="color:#CC0000;font-size:22px;">
+                <h4>
+                    致友好供应商：<br />
+                    你好，现全电发票已在全国各地推广，请把全电发票电子档上传到平台（发票文件格式最好是OFD或者PDF,且命名为：公司名称+货款月份）；另外，还需提供以下纸质资料及相关注意事项，谢谢！<br />
+                    1.产品在8行以内请用A5纸横着打印，超8行请用A4纸竖着打一式两份（黑白即可），不用盖发票专用章;并与纸质对账单一起邮寄我司；<br />
+                    2.如后面继续开全电发票，请在发票备注栏，录入贵司开户银行及银行账号，以便付款，谢谢！--见下图我司开给客户的样版，谢谢！<br />
+                </h4>
+                <img src="~/Content/img/ticket.png"  style="width:80%;height:80%;"/>
+            </td>
+        </tr>
+        <tr><td colspan="2"></td></tr>
+        <tr>
+            <td>&nbsp;&nbsp;&nbsp;请选择对帐的年</td>
+            <td>
+                <select id="ddlYear"></select>年&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+            </td>
+        </tr>
+        <tr>
+            <td>&nbsp;&nbsp;&nbsp;请选择对帐的月</td>
+            <td>
+                <select id="ddlMonth">
+                    <option value="01">01</option>
+                    <option value="02">02</option>
+                    <option value="03">03</option>
+                    <option value="04">04</option>
+                    <option value="05">05</option>
+                    <option value="06">06</option>
+                    <option value="07">07</option>
+                    <option value="08">08</option>
+                    <option value="09">09</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                </select>月&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+            </td>
+        </tr>
+        <tr class="height"><td style="width:22%;">&nbsp;&nbsp;&nbsp;对帐申请单号</td><td><label id="lblNo" style="float:right; margin-right:105px;"></label></td></tr>
+        <tr class="height"><td style="width:22%;">&nbsp;&nbsp;&nbsp;对帐申请人</td><td><input type="text" id="txtMan" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>
+        <tr>
+            <td style="width:22%;">&nbsp;&nbsp;&nbsp;添加EXCEL文件</td>
+            <td>
+                <form name="form" id="myForm" enctype="multipart/form-data" method="post">
+                    <input type="file" name="picpath" id="picpath" style="display:none;" multiple="multiple" onchange="document.form.path.value=this.value" />
+                    <input name="path" readonly="readonly" class="form-inline">
+                    <a id="apply_import" authorize="yes" class="btn btn-primary dropdown-text" onclick="document.form.picpath.click()">选择文件</a>
+                    <input class="btn" type="button" value="导入对账单" onclick="fileUpload()" />
+                </form>
+            </td>
+        </tr>
+
+        <tr><td colspan="2" style="font-size:22px;">模板下载：<a download="模板.xls" id="template" onclick="btn_download('模板.xls')" style="color:#1776ba">模板.xls</a></td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">说明:</td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">1、请每月5号前导入上月对帐单申请对帐</td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">2、对帐单模板共9列：送货日期、送货单号、雄义单号、物料编码、物料名称、数量、单价、金额、备注，且顺序不能改变</td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">3、送货单号每一行都需输入，不能因送货单号相同而只输一次送货单号或合并单元格</td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">4、退货部分不需要录入送货单号与送货日期，但雄义单号列应该录入开头为PB或TC的单号，而非其他单号</td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">5、模具费等其他费用只需要在物料名称处录入模具费或其他费用，并在金额处录入相应金额，其他栏位无需录入</td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">6、表尾不需要金额合计等汇总栏位数据</td></tr>
+        <tr><td colspan="2" style="color:#CC0000;">7、整月的数据要整合到一个EXCEL文件中导入，不要拆分成多个EXCEL文件</td></tr>
+    </table>
+    
+</div>

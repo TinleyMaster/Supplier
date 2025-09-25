@@ -1,0 +1,239 @@
+﻿@{
+    ViewBag.Title = "订单明细表";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+<script>
+    $(function () {
+        initDate();
+        gridList();
+        gridList1();
+    })
+    function gridList() {
+        var $gridList = $("#gridList");
+        $gridList.dataGrid({
+            url: "/PurchaseManage/Order/GetBuyInfoChangeList",
+            height: 200,
+            caption: '订单变更记录',
+            postData: {
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val()
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    label: "变更日期", name: "bg_dd", width: 90, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "变更单号", name: "bg_no", width: 90, align: 'left' },
+                { label: "采购单号", name: "os_no", width: 90, align: 'left' },
+                { label: "采购单项次", name: "bil_itm", width: 90, align: 'left' },
+                { label: "变更方式", name: "ChangeWay", width: 90, align: 'left' },
+                { label: "物料名称", name: "prd_name", width: 90, align: 'left' },
+                { label: "原物料编码", name: "prd_no", width: 90, align: 'left' },
+                { label: "现物料编码", name: "NowGoodsID", width: 90, align: 'left' },
+                {
+                    label: "原数量", name: "qty", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "现数量", name: "NowSum", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "原单价", name: "up", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "现单价", name: "NowPrice", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "原交期", name: "FormerDeliery", width: 90, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: "现交期", name: "NowDeliery", width: 90, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                }
+            ],
+            rowNum: -1
+        });
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val()
+                },
+            }).trigger('reloadGrid');
+            $("#gridList1").jqGrid('setGridParam', {
+                postData: {
+                    startDate: $("#startDate").val(),
+                    endDate: $("#endDate").val()
+                },
+            }).trigger('reloadGrid');
+        });
+    }
+    function gridList1() {
+        var $gridList = $("#gridList1");
+        $gridList.dataGrid({
+            url: "/PurchaseManage/Order/GetBuyInfoEndList",
+            height: 200,
+            caption: '订单终止记录',
+            postData: {
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val()
+            },
+            colModel: [
+                { name: 'rownumbers', index: 'rownumbers', width: '1', hidden: true },
+                {
+                    label: "变更日期", name: "bg_dd", width: 90, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { label: "变更单号", name: "bg_no", width: 90, align: 'left' },
+                { label: "采购单号", name: "os_no", width: 90, align: 'left' },
+                { label: "变更方式", name: "ChangeWay", width: 90, align: 'left' },
+                { label: "物料编码", name: "prd_no", width: 90, align: 'left' },
+                { label: "物料名称", name: "prd_name", width: 90, align: 'left' },
+                { label: "规格", name: "spc", width: 90, align: 'left' },
+                {
+                    label: "采购数量", name: "qty", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                { label: "单位", name: "ut", width: 90, align: 'left' },
+                {
+                    label: "交期", name: "est_dd", width: 90, align: 'left',
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    label: "已送数量", name: "YiSongSum", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "在检数量", name: "ZaiJianSum", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "已接收数量", name: "YiJieSongSum", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "判退数量", name: "PanTuiSum", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    label: "未送数量", name: "WenSongSum", width: 90, align: 'left',
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                }
+            ],
+            rowNum: -1
+        });
+    }
+    function initDate()
+    {
+        var d = new Date();
+        var date = d.getFullYear() + '-' + lay.digit(d.getMonth() + 1) + '-' + lay.digit(d.getDate());
+        $.rangeDate("#startDate", "#endDate");
+        $("#startDate").val(date);
+        $("#endDate").val(date);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group box" id="date">
+                            <label>变更日期：</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="dispath_print" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_print()">打印</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <table id="gridList1"></table>
+</div>

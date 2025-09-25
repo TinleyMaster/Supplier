@@ -1,0 +1,301 @@
+﻿@{
+    ViewBag.Title = "车间任务明细";
+    Layout = "~/Views/Shared/_Index.cshtml";
+}
+
+<script>
+    $(function(){
+        initDate();
+        $("#btn_search").on("click",function () {
+            gridList();
+        });
+    });
+    function gridList() {
+        var $gridList = $("#gridList");
+        var options = {
+            url: "/ProductionPlanManage/ProductionPlan/GetWorkShopTaskList",
+            height: $(window).height() - 108,
+            postData: {
+                condition: $.trim($("#condition").val()),
+                startDate: $.trim($("#startDate").val()),
+                endDate: $.trim($("#endDate").val()),
+                hint: $.trim($("#hint").val()),
+                selectValue: $.trim($("#selectValue").val())
+            },
+            colModel: [
+                { name: "DEP", label: "部门", align: "left", width: 40 },
+                { name: "PRD_NO", label: "物料编码", align: "left", width: 90 },
+                { name: "PRD_NAME", label: "品名", align: "left", width: 100 },
+                { name: "NEED_SQTY", label: "总需求量", align: "left", width: 50 },
+                { name: "NEED_QTY", label: "净需求量", align: "left", width: 50 },
+                { name: "SQTY", label: "仓存量", align: "left", width: 45 },
+                {
+                    name: "PLAN_DD", label: "开工日期", align: "left", width: 70,
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    name: "NEED_DATE", label: "需求日", align: "left", width: 70,
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                {
+                    name: "NEWS_ID", label: "提示", align: "left", width: 45,
+                    formatter: function (cellvalue, option, rowObject) {
+                        var value = "";
+                        switch (cellvalue) {
+                            case "0":
+                                value = "待料中";
+                                break;
+                            case "2":
+                                value = "生产中";
+                                break;
+                            case "3":
+                                value = "可生产";
+                                break;
+                            case "4":
+                                value = "已出货";
+                                break;
+                        }
+                        return value;
+                    }
+                },
+                {
+                    name: "TW_ID", label: "加工方式", align: "left", width: 50,
+                    formatter: function (cellvalue, option, rowObject) {
+                        var value = "";
+                        switch (cellvalue) {
+                            case "1":
+                                value = "托外";
+                                break;
+                            case "2":
+                                value = "自制";
+                                break;
+                            case "5":
+                                value = "外购";
+                                break;
+                        }
+                        return value;
+                    }
+                },
+                { name: "SUF", label: "表面要求", align: "left", width: 130 },
+                { name: "CUS_NAME", label: "主供应商", align: "left", width: 50 },
+                { name: "MO_NO", label: "单号", align: "left", width: 75 },
+                {
+                    name: "QTY", label: "数量", align: "left", width: 40,
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "QTY_FIN", label: "已交量", align: "left", width: 40,
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "QTY_RK", label: "在检量", align: "left", width: 40,
+                    formatter: function (cellvalue, option, rowObject) {
+                        if (cellvalue != null && cellvalue != "") {
+                            return parseFloat(cellvalue).toFixed(2);
+                        } else {
+                            return "";
+                        }
+                    }
+                },
+                {
+                    name: "EST_DD", label: "交期", align: "left", width: 70,
+                    formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { name: "SNM", label: "加工车间", align: "left", width: 70 },
+                {
+                    name: "CF_ID", label: "生产状态", align: "left", width: 50,
+                    formatter: function (cellvalue, option, rowObject) {
+                        var value = "";
+                        switch (cellvalue) {
+                            case "1":
+                                value = "托外";
+                                break;
+                            case "2":
+                                value = "自制";
+                                break;
+                            case "5":
+                                value = "外购";
+                                break;
+                        }
+                        return value;
+                    }
+                },
+                { name: "NAME", label: "采购员", align: "left", width: 40 },
+                { name: "NEW_ML_NO", label: "领料单", align: "left", width: 75 }
+            ],
+            rowNum: -1,
+            autowidth: true,
+            viewrecords: true
+        };
+        $gridList.dataGrid(options);
+        $("#btn_search").click(function () {
+            $gridList.jqGrid('setGridParam', {
+                postData: {
+                    condition: $.trim($("#condition").val()),
+                    startDate: $.trim($("#startDate").val()),
+                    endDate: $.trim($("#endDate").val()),
+                    hint: $.trim($("#hint").val()),
+                    selectValue: $.trim($("#selectValue").val())
+                },
+                page: 1
+            }).trigger('reloadGrid');
+        });
+    }
+    function ChangeCondition() {
+       var tag=$("#selectValue").val();
+       $(".box").css("display","none");
+       switch(tag) {
+          case "0":
+                $("#inputVal").css("display","inline-block");
+                $("#lab_name").text("开工日期");
+                $("#date").css("display","inline-block");
+                break;
+          case "1":
+                $("#inputVal").css("display","inline-block");
+                break;
+          case "2":
+               $("#inputVal1").css("display","inline-block");
+               $("#inputVal").css("display","none");
+                break;
+          case "3":
+                $("#inputVal").css("display","inline-block");
+                $("#lab_name1").text("提示");
+                $("#inputVal1").css("display","inline-block");
+                break;
+          case "4":
+                $("#inputVal").css("display","inline-block");
+                break;
+          case "5":
+                $("#lab_name").text("开工日期");
+                $("#date").css("display","inline-block");
+                break;
+          case "6":
+                $("#lab_name").text("需求日");
+                $("#date").css("display","inline-block");
+                break;
+
+       }
+    }
+    function initDate() {
+        $.rangeDate("#startDate", "#endDate");
+    }
+    function btn_export() {
+         var keyValue = ".xls";
+        $.ajax({
+            url: '/ProductionPlanManage/ProductionPlan/ExportWorkShopTaskExcel',
+            type: "GET",
+            data: {
+                keyValue: keyValue,
+                condition: $("#condition").val(),
+                startDate: $("#startDate").val(),
+                endDate: $("#endDate").val(),
+                hint: $("#hint").val(),
+                selectValue: $("#selectValue").val()
+            },
+            contentType: 'application/octet-stream',
+            success: function (resp) {
+                var filename = resp.substr(resp.lastIndexOf('\\') + 1);
+                var doc = resp.match(/([^\\]+)(\.[^\(]+)/i);
+                var h5Down = !/Trident|MSIE/.test(navigator.userAgent); //浏览器是否支持download
+                if (h5Down) {
+                    openDownloadDialog("http://" + window.location.host + "/Excel/" + filename, filename);
+                } else {
+                    window.open("http://" + window.location.host + "/Excel/" + filename);
+                }
+            },
+            error: function () {
+                $.modalAlert("导出失败！");
+            }
+        })
+    }
+    function openDownloadDialog(url, saveName) {
+        if (typeof url == 'object' && url instanceof Blob) {
+            url = URL.createObjectURL(url); // 创建blob地址
+        }
+        var aLink = document.createElement('a');
+        aLink.href = url;
+        aLink.download = saveName || '';
+        var event;
+        event = document.createEvent('MouseEvents');
+        event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+        aLink.dispatchEvent(event);
+    }
+</script>
+<div class="topPanel">
+    <div class="search">
+        <table>
+            <tr>
+                <td>
+                    <form class="form-inline" role="form">
+                        <div class="form-group">
+                            <label>查询条件：</label>
+                            <div class="input-group">
+                                <select class="form-control" id="selectValue" onchange="ChangeCondition()">
+                                    <option value="0">部门</option>
+                                    <option value="1">物料编码</option>
+                                    <option value="2">提示</option>
+                                    <option value="3">部门+提示</option>
+                                    <option value="4">加工方式</option>
+                                    <option value="5">开工日期</option>
+                                    <option value="6">需求日</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group box" id="inputVal">
+                            <div class="input-group">
+                                <input type="text" id="condition" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group box" id="inputVal1" style="display:none;">
+                            <label id="lab_name1"></label>
+                            <div class="input-group">
+                                <input type="text" id="hint" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group box" id="date">
+                            <label id="lab_name">开工日期</label>
+                            <div class="input-group">
+                                <input type="text" id="startDate" class="form-control" />
+                            </div>
+                            —
+                            <div class="input-group">
+                                <input type="text" id="endDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label></label>
+                            <div class="input-group">
+                                <button id="btn_search" type="button" class="btn  btn-primary"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="toolbar">
+        <div class="btn-group">
+            <a class="btn btn-primary" onclick="$.reload()"><span class="glyphicon glyphicon-refresh"></span></a>
+        </div>
+        <div class="btn-group">
+            <a id="workshop_export" authorize="yes" class="btn btn-primary dropdown-text" onclick="btn_export()">导出</a>
+        </div>
+        <script>$('.toolbar').authorizeButton()</script>
+    </div>
+</div>
+<div class="gridPanel">
+    <table id="gridList"></table>
+    <div id="gridPager"></div>
+</div>
